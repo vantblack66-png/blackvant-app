@@ -1,0 +1,3 @@
+# SPA fallback — semua laluan dihantar ke index.html
+# Berfungsi untuk Netlify & Cloudflare Pages (fail ini berada dalam folder output)
+/*    /index.html   200
