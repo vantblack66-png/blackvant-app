@@ -1,0 +1,41 @@
+import type { AssetSymbol } from '../types/market';
+
+interface CoinIconProps {
+  symbol: AssetSymbol;
+  size?: number;
+}
+
+/** Warna + teks jenama bagi setiap aset */
+const COIN_CONFIG: Record<AssetSymbol, { text: string; color: string }> = {
+  BTCUSD: { text: '₿', color: '#f7931a' },
+  ETHUSD: { text: 'Ξ', color: '#627eea' },
+  XAUUSD: { text: 'Au', color: '#f0b90b' },
+  XAGUSD: { text: 'Ag', color: '#c0c0c0' },
+  SOLUSD: { text: 'S', color: '#14f195' },
+  BNBUSD: { text: 'B', color: '#f3ba2f' },
+  XRPUSD: { text: 'X', color: '#23292f' },
+  ADAUSD: { text: 'A', color: '#0033ad' },
+  DOGEUSD: { text: 'D', color: '#c2a633' },
+  LINKUSD: { text: 'L', color: '#2a5ada' },
+};
+
+/** Lencana bulat berwarna untuk setiap aset (ganti ikon coin) */
+export default function CoinIcon({ symbol, size = 24 }: CoinIconProps) {
+  const config = COIN_CONFIG[symbol];
+  if (!config) return null;
+
+  return (
+    <div
+      className="flex items-center justify-center rounded-full shrink-0 font-bold"
+      style={{
+        width: size,
+        height: size,
+        background: config.color,
+        color: '#fff',
+        fontSize: size * 0.45,
+      }}
+    >
+      {config.text}
+    </div>
+  );
+}

@@ -1,0 +1,93 @@
+# Changelog
+
+Semua perubahan penting projek ini didokumentasikan dalam fail ini.
+Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
+
+## [1.5.0] - 2026-10-17
+
+### Changed
+- **Logo baru: gaya chrome + gold** (rujukan: logam premium 3D)
+  - `public/branding/logo.svg` — wordmark "BLACKVANT" (800×100)
+    - "BLACK" = gradien **silver/chrome** · "VANT" = gradien **gold/amber**
+    - Huruf geometrik **dilukis sebagai path vektor** (bukan `<text>`) — tiada kebergantungan pada font luaran (Orbitron/Michroma)
+    - Huruf **"A" tanpa bar (Λ)** dibina secara geometri
+    - **Bevel 3D**: sisi gelap (bawah-kanan) + highlight (atas-kiri) + bentuk utama bergradien
+  - Kandungan berpusat: lebar 612 unit, offset x=94, y=15
+
+### Nota
+- Header aplikasi masih guna teks HTML (Inter, ungu/putih) — belum menggunakan aset logo baharu ini.
+
+## [1.4.0] - 2026-10-16
+
+### Changed
+- **Logo ditukar ke gaya tipografi tulen** (rujukan: Bloomberg / Reuters / Stripe) — tiada ikon, tiada monogram dalam kotak
+  - `public/branding/logo.svg` — wordmark tulen 200×50 ("Black" ungu #7c3aed + "vant" kelabu #e5e7eb), Inter Bold, tracking ketat
+  - Header — gantikan `<img>` dengan **masthead tipografi** dwi-warna (tiada aset imej diperlukan)
+  - `public/favicon.svg` / `favicon.ico` / `apple-touch-icon.png` — kini huruf tunggal **"B"** bergradien atas rounded square gelap
+- **Dibuang:** `logo-mark.svg`, `logo-mono.svg` (mark geometrik B+V tidak lagi digunakan)
+
+## [1.3.0] - 2026-10-16
+
+### Added
+- **Branding Blackvant (Fasa 1 — Identity)**
+  - `public/branding/logo.svg` — wordmark "Blackvant" (Black = #7c3aed, vant = #e5e7eb), 200×50
+  - `public/branding/logo-mono.svg` — monogram "BV" (rounded square ungu), 100×100
+  - `public/favicon.svg` + `favicon.ico` (64×64) + `apple-touch-icon.png` (180×180)
+  - `index.html`: pautan favicon, apple-touch-icon, `theme-color` = #7c3aed, meta description
+
+### Changed
+- **UI rebrand (Fasa 2)** — "Market AI" → **Blackvant** di seluruh aplikasi
+  - Tajuk halaman: `Blackvant — Market Analysis Dashboard`
+  - Header: aset `logo-mono.svg` menggantikan kotak teks "AI"; tajuk jadi "Blackvant"
+  - Terjemahan `app.title`/`app.description`/`header.title` (ID & EN)
+  - Prompt sistem Chatbot: "Blackvant Assistant"
+  - README, `package.json` description, komen kod
+- `package.json` versi → 1.3.0
+
+## [1.2.0] - 2026-10-16
+
+### Added
+- **Emas (XAUUSD) kini LIVE** melalui Binance PAXG/USDT — 500 candle sejarah + WebSocket real-time
+- **Perak (XAGUSD) kini LIVE** melalui `gold-api.com` (spot percuma tanpa kunci), disegarkan setiap 20 saat
+- `src/services/metalService.ts` — harga spot logam (gold-api + sandaran metals.live) + pembina siri candle berlabuh
+- `src/hooks/useMetalData.ts` — pengurusan data perak
+- Sumber disemak: Yahoo Finance, Stooq, Kraken dan metals.live **tidak** berfungsi dari persekitaran ini
+
+### Changed
+- `SYMBOL_TO_BINANCE` kini memetakan `XAUUSD → paxgusdt`
+- `useBinanceData` tidak lagi menetapkan status "disconnected" untuk aset bukan crypto (diserahkan kepada hook berkaitan)
+
+### Fixed
+- **LivePrice beku** — harga di sidebar/ticker tidak dikemas kini bila harga berubah (effect pulang awal sebelum `setCurrentPrice`). Kini harga sentiasa dikemas kini + flash berfungsi.
+
+## [1.1.0] - 2026-10-16
+
+### Changed
+- Chatbot AI: backend ditukar dari OpenRouter (DeepSeek) ke **Groq**
+  - Model lalai: `qwen/qwen3.8-27b` (pantas, tanpa token reasoning)
+  - Boleh diubah melalui `VITE_GROQ_MODEL` dalam `.env`
+  - Kunci API: `GROQ_API_KEY` (proxy `/api/groq`)
+- `src/services/deepseekService.ts` → dinamakan semula `src/services/chatService.ts`
+
+## [1.0.0] - 2026-10-16
+
+### Added
+- Initial release
+- Chart live (Binance WebSocket + REST klines), candlestick `lightweight-charts` v5
+- Radar AI — pindai 10 aset setiap 30 saat, deteksi 9 pola (RSI, MACD cross, golden/death cross, volume spike, breakout/breakdown), badge prioritas + toast
+- Chatbot AI (DeepSeek melalui OpenRouter) dengan konteks pasar, alert, dan berita; jawapan streaming
+- Bilingual (Indonesia / English) — toggle dengan persistensi localStorage
+- 10 aset watchlist (2 komoditas + 8 crypto)
+- Metrik Teknikal live (RSI, MACD, MA20/50, Volume) dengan badge status & indikator trend
+- Berita pasar dari Cointelegraph RSS (fallback ralat + butang cuba lagi)
+- Mobile responsive (drawer sidebar, bottom navigation, chart & metrik adaptif)
+- Skrip `dev.ps1` — mulakan dev server dengan selamat (tutup port 5173 sahaja)
+- Unit test Vitest untuk indikator teknikal (10 ujian)
+
+### Fixed
+- MACD/MA dummy tidak realistik — volatiliti candle dummy diturunkan 1% → 0.15%
+- RSI untuk siri harga mendatar memulangkan 100 → kini 50 (neutral)
+- Ralat React "Maximum update depth exceeded" — kemas kini WebSocket di-batch (flush 500ms) dan selector store disempitkan
+- REST Binance memerlukan `symbol` huruf besar (`BTCUSDT`)
+- Amaran WebSocket "connection failed" ketika tukar timeframe
+- Tab Berita terpasang (sebelum ini komponen ada tetapi tidak digunakan)

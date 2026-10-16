@@ -1,0 +1,112 @@
+# Blackvant — Market Analysis Dashboard
+
+Dashboard analisis pasaran peribadi dengan AI. Memantau emas, perak,
+dan 8 kripto secara real-time.
+
+## Fitur
+
+- 📊 Chart candlestick live (Binance WebSocket)
+- 🔍 Radar AI — pindai 10 aset, deteksi 9 pola
+- 💬 Chatbot AI (DeepSeek) dengan konteks pasar
+- 📈 Metrik Teknikal live (RSI, MACD, MA, Volume)
+- 📰 Berita Cointelegraph RSS
+- 🌐 Bilingual (ID/EN)
+- 📱 Mobile responsive
+
+## Cara Install
+
+```bash
+git clone <repo-url>
+cd market-ai-dashboard
+npm install
+```
+
+> Sudah ada projek di lokal? Cukup `cd` ke folder `market-ai-dashboard`.
+> Syarat: Node.js 20.19+ atau 22.12+.
+
+## Setup API Key
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env`:
+
+```env
+GROQ_API_KEY=gsk_xxxxx
+```
+
+Dapatkan key percuma di https://console.groq.com/keys
+
+> ℹ️ Model lalai ialah `qwen/qwen3.8-27b` (pantas, tanpa token reasoning).
+> Untuk model lebih berkemampuan, tetapkan `VITE_GROQ_MODEL=openai/gpt-oss-120b`
+> dalam `.env` (model ini guna token reasoning — jawapan sedikit lebih lambat).
+> Alternatif lain: `openai/gpt-oss-20b`.
+
+## Cara Jalankan
+
+```bash
+npm run dev
+```
+
+Buka http://localhost:5173
+
+Atau guna skrip:
+
+```powershell
+.\dev.ps1
+```
+
+> `dev.ps1` menutup **hanya** port 5173 (tidak mengganggu projek lain) lalu
+> memulakan dev server.
+> Jika Windows menyekat skrip:
+> `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
+
+## Cara Test
+
+```bash
+npx tsc -b        # pemeriksaan TypeScript sebenar
+npm test          # 10 unit test indikator teknikal
+npm run build     # build produksi
+```
+
+> ⚠️ Jangan guna `npx tsc --noEmit` untuk verifikasi — `tsconfig.json` memakai
+> `references` + `files: []`, jadi perintah itu tidak memeriksa apa pun.
+
+## Teknologi
+
+- Vite + React 19 + TypeScript
+- Tailwind CSS v3
+- Zustand (state)
+- Lightweight Charts (TradingView)
+- Binance WebSocket
+- Groq AI
+- Vitest
+
+## Struktur Folder
+
+```
+src/
+├── components/   # UI (Header, Sidebar, Chart, Metrics, Radar, Chat, News, dll)
+├── hooks/        # useBinanceData, useMetalData, useRadar, useChat, useLiveMetrics, dll
+├── services/     # binance, metal (emas/perak), radar, chat (Groq), news
+├── store/        # Zustand: market, radar, chat, news, lang
+├── utils/        # indicators (RSI/MACD/MA), signals + unit test
+├── types/        # market, radar, chat, news
+└── i18n/         # translations (ID + EN)
+```
+
+## Disclaimer
+
+⚠️ BUKAN nasihat keuangan. Semua keputusan trading adalah
+tanggungjawab pengguna.
+
+Data komoditas kini **live**:
+- **Emas (XAUUSD)** — Binance PAXG/USDT (token emas sebagai proksi, dengan WebSocket real-time)
+- **Perak (XAGUSD)** — gold-api.com (harga spot percuma tanpa kunci; sejarah candle bersifat sintetik-dilabuhkan pada harga sebenar)
+
+Data kripto adalah live dari Binance.
+
+## Lisensi
+
+Private — untuk kegunaan peribadi.

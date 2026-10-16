@@ -1,0 +1,383 @@
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import type { AssetSymbol, Timeframe, AISignal, Candle, Metrics, PredictionEntry, ConnectionStatus } from '../types/market';
+
+/** Data dummy untuk inisialisasi */
+const generateDummyCandles = (count: number, basePrice: number): Candle[] => {
+  const now = Math.floor(Date.now() / 1000);
+  const candles: Candle[] = [];
+  let price = basePrice;
+  // Volatiliti realistik ~0.15% per candle (dulu 1% — terlalu ekstrem, buat MACD/MA nampak pelik)
+  const volatility = basePrice * 0.0015;
+
+  for (let i = 0; i < count; i++) {
+    const time = now - (count - i) * 3600; // 1 jam interval
+    const open = price;
+    const change = (Math.random() - 0.5) * 2 * volatility;
+    const close = open + change;
+    const high = Math.max(open, close) + Math.random() * volatility;
+    const low = Math.min(open, close) - Math.random() * volatility;
+
+    candles.push({
+      time,
+      open,
+      high,
+      low,
+      close,
+      volume: Math.random() * 1000
+    });
+
+    price = close;
+  }
+
+  return candles;
+};
+
+/** Harga dasar dummy bagi setiap aset (realistik mengikut aset) */
+const BASE_PRICES: Record<AssetSymbol, number> = {
+  XAUUSD: 1800,
+  XAGUSD: 23,
+  BTCUSD: 48000,
+  ETHUSD: 2600,
+  SOLUSD: 100,
+  BNBUSD: 300,
+  XRPUSD: 0.55,
+  ADAUSD: 0.45,
+  DOGEUSD: 0.08,
+  LINKUSD: 15,
+};
+
+/** Semua simbol aset (tersusun: komoditas dahulu, kemudian crypto) */
+export const ALL_ASSETS: AssetSymbol[] = [
+  'XAUUSD', 'XAGUSD',
+  'BTCUSD', 'ETHUSD', 'SOLUSD', 'BNBUSD', 'XRPUSD', 'ADAUSD', 'DOGEUSD', 'LINKUSD',
+];
+
+/** Had maksimum candle disimpan bagi setiap aset */
+const MAX_CANDLES = 500;
+
+/**
+ * Gabungkan candle baharu ke dalam siri sedia ada.
+ * - Masa sama → gantikan candle terakhir
+ * - Masa lebih baharu → tambah di hujung
+ * - Masa lama → abaikan
+ * Return null kalau tiada perubahan (elak render tak perlu).
+ */
+function mergeCandle(prev: Candle[], candle: Candle): Candle[] | null {
+  const lastIdx = prev.length - 1;
+  let next: Candle[];
+
+  if (lastIdx < 0) {
+    next = [candle];
+  } else if (prev[lastIdx].time === candle.time) {
+    next = [...prev.slice(0, lastIdx), candle];
+  } else if (candle.time > prev[lastIdx].time) {
+    next = [...prev, candle];
+  } else {
+    return null;
+  }
+
+  if (next.length > MAX_CANDLES) {
+    next = next.slice(next.length - MAX_CANDLES);
+  }
+  return next;
+}
+
+const dummyMetrics: Record<AssetSymbol, Metrics> = {
+  'XAUUSD': { rsi: 64.2, macd: 2.5, macdSignal: 2.1, ma20: 1812.3, ma50: 1798.7, volume: 1250.5 },
+  'XAGUSD': { rsi: 58.7, macd: 0.8, macdSignal: 0.6, ma20: 23.45, ma50: 23.12, volume: 980.2 },
+  'BTCUSD': { rsi: 72.1, macd: 350, macdSignal: 320, ma20: 48500, ma50: 47200, volume: 28500 },
+  'ETHUSD': { rsi: 61.8, macd: 85, macdSignal: 80, ma20: 2650, ma50: 2580, volume: 15200 },
+  'SOLUSD': { rsi: 55.4, macd: 1.2, macdSignal: 1.0, ma20: 102.4, ma50: 97.8, volume: 52000 },
+  'BNBUSD': { rsi: 57.9, macd: 2.6, macdSignal: 2.3, ma20: 303.5, ma50: 291.2, volume: 41000 },
+  'XRPUSD': { rsi: 52.3, macd: 0.006, macdSignal: 0.004, ma20: 0.56, ma50: 0.53, volume: 1050000 },
+  'ADAUSD': { rsi: 49.1, macd: 0.003, macdSignal: 0.0025, ma20: 0.46, ma50: 0.44, volume: 820000 },
+  'DOGEUSD': { rsi: 60.5, macd: 0.0012, macdSignal: 0.0009, ma20: 0.081, ma50: 0.076, volume: 5200000 },
+  'LINKUSD': { rsi: 56.3, macd: 0.22, macdSignal: 0.18, ma20: 15.2, ma50: 14.6, volume: 260000 }
+};
+
+const dummyAISignals: Record<AssetSymbol, AISignal> = {
+  'XAUUSD': { 
+    symbol: 'XAUUSD', 
+    direction: 'BUY', 
+    confidence: 0.82, 
+    score: 75, 
+    sentiment: 'bullish',
+    summary: 'Trend bullish kuat dengan momentum positif',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'XAGUSD': { 
+    symbol: 'XAGUSD', 
+    direction: 'NEUTRAL', 
+    confidence: 0.65, 
+    score: 15, 
+    sentiment: 'neutral',
+    summary: 'Market sideways dengan volatilitas rendah',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'BTCUSD': { 
+    symbol: 'BTCUSD', 
+    direction: 'BUY', 
+    confidence: 0.91, 
+    score: 85, 
+    sentiment: 'bullish',
+    summary: 'Breakout pattern dengan volume tinggi',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'ETHUSD': { 
+    symbol: 'ETHUSD', 
+    direction: 'SELL', 
+    confidence: 0.74, 
+    score: -60, 
+    sentiment: 'bearish',
+    summary: 'Resistance kuat dengan momentum bearish',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'SOLUSD': { 
+    symbol: 'SOLUSD', 
+    direction: 'BUY', 
+    confidence: 0.68, 
+    score: 42, 
+    sentiment: 'bullish',
+    summary: 'Momentum naik dengan sokongan MA20',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'BNBUSD': { 
+    symbol: 'BNBUSD', 
+    direction: 'NEUTRAL', 
+    confidence: 0.55, 
+    score: 10, 
+    sentiment: 'neutral',
+    summary: 'Konsolidasi pada zon sokongan',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'XRPUSD': { 
+    symbol: 'XRPUSD', 
+    direction: 'SELL', 
+    confidence: 0.61, 
+    score: -35, 
+    sentiment: 'bearish',
+    summary: 'Tekanan jual di kawasan resistance',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'ADAUSD': { 
+    symbol: 'ADAUSD', 
+    direction: 'NEUTRAL', 
+    confidence: 0.5, 
+    score: 5, 
+    sentiment: 'neutral',
+    summary: 'Pasaran sisi tanpa arah jelas',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'DOGEUSD': { 
+    symbol: 'DOGEUSD', 
+    direction: 'BUY', 
+    confidence: 0.66, 
+    score: 38, 
+    sentiment: 'bullish',
+    summary: 'Kenaikan dipacu volume sederhana',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'LINKUSD': { 
+    symbol: 'LINKUSD', 
+    direction: 'BUY', 
+    confidence: 0.64, 
+    score: 30, 
+    sentiment: 'bullish',
+    summary: 'Trend naik mampan di atas MA20',
+    updatedAt: Math.floor(Date.now() / 1000)
+  }
+};
+
+const dummyPredictions: PredictionEntry[] = [
+  {
+    id: 'pred-1',
+    symbol: 'XAUUSD',
+    direction: 'BUY',
+    confidence: 0.81,
+    entryPrice: 1795.3,
+    createdAt: Math.floor(Date.now() / 1000) - 86400,
+    resolvedAt: Math.floor(Date.now() / 1000) - 43200,
+    result: 'WIN',
+    pnlPercent: 1.2
+  },
+  {
+    id: 'pred-2',
+    symbol: 'BTCUSD',
+    direction: 'SELL',
+    confidence: 0.73,
+    entryPrice: 47800,
+    createdAt: Math.floor(Date.now() / 1000) - 172800,
+    result: 'PENDING'
+  }
+];
+
+/** Interface untuk store market */
+interface MarketState {
+  // State aplikasi
+  activeSymbol: AssetSymbol;
+  timeframe: Timeframe;
+  isLive: boolean;
+  
+  // Data market
+  candles: Record<AssetSymbol, Candle[]>;
+  metrics: Record<AssetSymbol, Metrics>;
+  aiSignals: Record<AssetSymbol, AISignal>;
+  predictions: PredictionEntry[];
+  lastUpdated: number;
+  connectionStatus: ConnectionStatus;
+  
+  // Actions
+  setActiveSymbol: (symbol: AssetSymbol) => void;
+  setTimeframe: (timeframe: Timeframe) => void;
+  toggleLive: () => void;
+  addPrediction: (prediction: Omit<PredictionEntry, 'id'>) => void;
+  updatePrediction: (id: string, updates: Partial<PredictionEntry>) => void;
+  refreshData: () => void;
+  updateAISignalWithNews: (symbol: AssetSymbol, sentiment: number | null) => void;
+  setCandles: (symbol: AssetSymbol, candles: Candle[]) => void;
+  appendCandle: (symbol: AssetSymbol, candle: Candle) => void;
+  appendCandles: (updates: { symbol: AssetSymbol; candle: Candle }[]) => void;
+  setConnectionStatus: (status: ConnectionStatus) => void;
+}
+
+/** Store untuk manajemen state market */
+export const useMarketStore = create<MarketState>()(
+  persist(
+    (set) => ({
+      // Initial state
+      activeSymbol: 'XAUUSD',
+      timeframe: '1h',
+      isLive: false,
+      
+      candles: Object.fromEntries(
+        ALL_ASSETS.map((symbol) => [symbol, generateDummyCandles(100, BASE_PRICES[symbol])])
+      ) as Record<AssetSymbol, Candle[]>,
+      metrics: dummyMetrics,
+      aiSignals: dummyAISignals,
+      predictions: dummyPredictions,
+      lastUpdated: Math.floor(Date.now() / 1000),
+      connectionStatus: 'disconnected',
+      
+      // Actions implementation
+      setActiveSymbol: (symbol) => set({ activeSymbol: symbol }),
+      
+      setTimeframe: (timeframe) => set({ timeframe }),
+      
+      toggleLive: () => set((state) => ({ isLive: !state.isLive })),
+      
+      addPrediction: (prediction) => set((state) => ({
+        predictions: [
+          ...state.predictions,
+          {
+            ...prediction,
+            id: `pred-${Date.now()}`
+          }
+        ]
+      })),
+      
+      updatePrediction: (id, updates) => set((state) => ({
+        predictions: state.predictions.map(pred => 
+          pred.id === id ? { ...pred, ...updates } : pred
+        )
+      })),
+      
+      refreshData: () => {
+        // Simulasi refresh data dengan update timestamp
+        const now = Math.floor(Date.now() / 1000);
+        set((state) => ({
+          aiSignals: Object.fromEntries(
+            Object.entries(state.aiSignals).map(([symbol, signal]) => [
+              symbol,
+              { ...signal, updatedAt: now }
+            ])
+          ) as Record<AssetSymbol, AISignal>,
+          lastUpdated: now
+        }));
+      },
+      
+      updateAISignalWithNews: (symbol: AssetSymbol, sentiment: number | null) => {
+        if (sentiment === null) return;
+        
+        set((state) => {
+          const currentSignal = state.aiSignals[symbol];
+          if (!currentSignal) return state;
+          
+          // Adjust AI signal based on news sentiment
+          const newsScore = sentiment * 50; // Map -1..1 to -50..50
+          const newScore = Math.max(-100, Math.min(100, currentSignal.score + newsScore));
+          
+          // Update confidence based on sentiment strength
+          const sentimentStrength = Math.abs(sentiment);
+          const newConfidence = Math.min(1, currentSignal.confidence + sentimentStrength * 0.1);
+          
+          // Determine direction based on score
+          let newDirection: typeof currentSignal.direction = 'NEUTRAL';
+          if (newScore > 20) newDirection = 'BUY';
+          else if (newScore < -20) newDirection = 'SELL';
+          
+          // Determine sentiment
+          let newSentiment: typeof currentSignal.sentiment = 'neutral';
+          if (newScore > 30) newSentiment = 'bullish';
+          else if (newScore < -30) newSentiment = 'bearish';
+          
+          return {
+            aiSignals: {
+              ...state.aiSignals,
+              [symbol]: {
+                ...currentSignal,
+                direction: newDirection,
+                confidence: newConfidence,
+                score: newScore,
+                sentiment: newSentiment,
+                updatedAt: Math.floor(Date.now() / 1000),
+                summary: `${currentSignal.summary} (News sentiment: ${sentiment > 0 ? 'positive' : 'negative'})`
+              }
+            }
+          };
+        });
+      },
+
+      // Ganti semua candle untuk satu simbol (cth: hasil REST klines)
+      setCandles: (symbol, candles) => set((state) => ({
+        candles: { ...state.candles, [symbol]: candles }
+      })),
+
+      // Tambah/kemas kini candle terakhir dari WebSocket
+      appendCandle: (symbol, candle) => set((state) => {
+        const next = mergeCandle(state.candles[symbol] ?? [], candle);
+        if (!next) return state;
+        return { candles: { ...state.candles, [symbol]: next } };
+      }),
+
+      // Batch: kemas kini banyak simbol dalam SATU set (elak render berlebihan)
+      appendCandles: (updates) => set((state) => {
+        if (updates.length === 0) return state;
+
+        const merged = { ...state.candles };
+        let changed = false;
+
+        for (const { symbol, candle } of updates) {
+          const next = mergeCandle(merged[symbol] ?? [], candle);
+          if (next) {
+            merged[symbol] = next;
+            changed = true;
+          }
+        }
+
+        return changed ? { candles: merged } : state;
+      }),
+
+      // Set status koneksi WebSocket
+      setConnectionStatus: (status) => set({ connectionStatus: status })
+    }),
+    {
+      name: 'market-storage', // Key untuk localStorage
+      partialize: (state) => ({
+        activeSymbol: state.activeSymbol,
+        timeframe: state.timeframe,
+        predictions: state.predictions
+      })
+    }
+  )
+);

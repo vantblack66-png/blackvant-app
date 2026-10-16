@@ -1,0 +1,125 @@
+import React from 'react';
+import { Menu, Search, RefreshCw } from 'lucide-react';
+import { useLangStore } from '../store/useLangStore';
+import { useMarketStore } from '../store/useMarketStore';
+import { LivePrice } from './LivePrice';
+import { LiveClock } from './LiveClock';
+import type { Timeframe } from '../types/market';
+
+interface HeaderProps {
+  onMenuClick: () => void;
+}
+
+/** Timeframe yang tersedia */
+const TIMEFRAMES: Timeframe[] = ['1m', '5m', '15m', '1h', '4h', '1d'];
+
+export const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
+  const { t, language, toggleLanguage } = useLangStore();
+  const { activeSymbol, timeframe, setTimeframe, connectionStatus, refreshData, lastUpdated } =
+    useMarketStore();
+
+  // Warna dot ikut status koneksi
+  const dotClass: Record<typeof connectionStatus, string> = {
+    connected: 'bg-up animate-pulse-soft motion-reduce:animate-none',
+    connecting: 'bg-gold',
+    disconnected: 'bg-text-tertiary',
+    error: 'bg-down',
+  };
+
+  return (
+    <header className="h-14 flex items-center justify-between gap-3 px-4 md:px-6 border-b border-bg-border bg-bg-base">
+      {/* ══ Kiri: menu (mobile) + jenama + aset aktif ══ */}
+      <div className="flex items-center gap-3 min-w-0">
+        <button
+          onClick={onMenuClick}
+          title={t('nav.menu')}
+          className="p-2 -ml-2 text-text-secondary hover:text-text-primary hover:bg-bg-hover rounded-md transition-colors md:hidden shrink-0"
+        >
+          <Menu size={16} strokeWidth={1.5} />
+        </button>
+
+        <h1 className="flex items-center shrink-0">
+          <img
+            src="/branding/logo-full.svg"
+            alt="BlackVant — AI-Powered Investment Intelligence"
+            className="h-10 hidden md:block object-contain"
+          />
+          <img
+            src="/branding/logo-icon.svg"
+            alt="BlackVant"
+            className="h-8 w-8 md:hidden object-contain"
+          />
+        </h1>
+
+        <span className="hidden md:inline text-xs text-text-secondary truncate">
+          {activeSymbol} · {t('timeframe.' + timeframe)}
+        </span>
+        <span className="hidden md:inline">
+          <LivePrice symbol={activeSymbol} />
+        </span>
+      </div>
+
+      {/* ══ Tengah: timeframe (desktop) ══ */}
+      <div className="hidden md:flex items-center gap-1">
+        {TIMEFRAMES.map((tf) => (
+          <button
+            key={tf}
+            onClick={() => setTimeframe(tf)}
+            className={`px-4 py-1.5 text-sm font-medium rounded-md transition-colors ${
+              timeframe === tf
+                ? 'bg-accent-primary text-bg-base'
+                : 'text-text-secondary hover:text-text-primary hover:bg-bg-hover'
+            }`}
+          >
+            {t('timeframe.' + tf)}
+          </button>
+        ))}
+      </div>
+
+      {/* ══ Timeframe (mobile): dropdown ══ */}
+      <select
+        value={timeframe}
+        onChange={(e) => setTimeframe(e.target.value as Timeframe)}
+        className="md:hidden bg-bg-panel border border-bg-border rounded-md px-2 py-1.5 text-xs text-text-primary shrink-0"
+      >
+        {TIMEFRAMES.map((tf) => (
+          <option key={tf} value={tf}>{tf}</option>
+        ))}
+      </select>
+
+      {/* ══ Kanan ══ */}
+      <div className="flex items-center gap-2 md:gap-3 shrink-0">
+        {/* Toggle bahasa — teks sahaja */}
+        <button
+          onClick={toggleLanguage}
+          className="text-xs text-text-secondary hover:text-text-primary uppercase font-semibold tracking-wider transition-colors"
+        >
+          {language}
+        </button>
+
+        {/* Ikon — desktop sahaja */}
+        <button className="hidden md:block p-2 text-text-secondary hover:text-text-primary hover:bg-bg-hover rounded-md transition-colors">
+          <Search size={16} strokeWidth={1.5} />
+        </button>
+        <button
+          onClick={refreshData}
+          title={t('header.refresh')}
+          className="hidden md:block p-2 text-text-secondary hover:text-text-primary hover:bg-bg-hover rounded-md transition-colors"
+        >
+          <RefreshCw size={16} strokeWidth={1.5} />
+        </button>
+
+        {/* Status koneksi + jam */}
+        <div className="flex items-center gap-2 pl-2 md:pl-3 border-l border-bg-border">
+          <span className={`w-1.5 h-1.5 rounded-full ${dotClass[connectionStatus]}`} />
+          <span className="text-xs text-text-secondary font-mono">
+            {t('header.connection.' + connectionStatus)}
+          </span>
+          <span className="hidden md:block">
+            <LiveClock lastUpdated={lastUpdated} />
+          </span>
+        </div>
+      </div>
+    </header>
+  );
+};

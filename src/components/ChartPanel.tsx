@@ -1,0 +1,214 @@
+import { useEffect, useRef } from 'react';
+import { createChart, CandlestickSeries } from 'lightweight-charts';
+import type { IChartApi, ISeriesApi, Time } from 'lightweight-charts';
+import { useMarketStore } from '../store/useMarketStore';
+import { useMediaQuery } from '../hooks/useMediaQuery';
+import type { AssetSymbol, Candle } from '../types/market';
+
+type CandlePoint = { time: Time; open: number; high: number; low: number; close: number };
+
+/** Bilangan candle dipaparkan secara lalai pada mobile (elak nampak "sesak") */
+const MOBILE_VISIBLE_CANDLES = 50;
+
+/** Lebar minimum paksi harga — elak label harga bertindih */
+const PRICE_AXIS_MIN_WIDTH = 64;
+
+/** Rujukan kosong yang stabil (elak re-render tak henti) */
+const EMPTY_CANDLES: Candle[] = [];
+
+/** Format & bersihkan candle untuk lightweight-charts (detik, OHLC nombor, unik, menaik) */
+function formatCandles(symbolCandles: Candle[]): CandlePoint[] {
+  const formatted = symbolCandles.map((c) => ({
+    time: Math.floor(c.time > 1e12 ? c.time / 1000 : c.time) as Time,
+    open: Number(c.open),
+    high: Number(c.high),
+    low: Number(c.low),
+    close: Number(c.close),
+  }));
+  formatted.sort((a, b) => (a.time as number) - (b.time as number));
+  return formatted.filter((c, i, arr) => i === 0 || c.time !== arr[i - 1].time);
+}
+
+/** Tetapkan julat paparan: 50 candle pada mobile, semua pada desktop */
+function applyVisibleRange(chart: IChartApi, count: number, isMobile: boolean): void {
+  if (isMobile) {
+    const from = Math.max(0, count - MOBILE_VISIBLE_CANDLES);
+    chart.timeScale().setVisibleLogicalRange({ from, to: count + 2 });
+  } else {
+    chart.timeScale().fitContent();
+  }
+}
+
+export default function ChartPanel() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const chartRef = useRef<IChartApi | null>(null);
+  const seriesRef = useRef<ISeriesApi<'Candlestick'> | null>(null);
+  const roRef = useRef<ResizeObserver | null>(null);
+  // Jejak data terakhir untuk kemas kini inkremental
+  const lastMetaRef = useRef<{
+    symbol: AssetSymbol;
+    length: number;
+    firstTime: number;
+    mobile: boolean;
+  } | null>(null);
+
+  const activeSymbol = useMarketStore((s) => s.activeSymbol);
+  // Langgan hanya candle aset AKTIF sahaja
+  const activeCandles = useMarketStore((s) => s.candles[s.activeSymbol]);
+  const isMobile = useMediaQuery('(max-width: 767px)');
+
+  // Nilai terkini untuk digunakan di dalam efek "sekali sahaja"
+  const isMobileRef = useRef(isMobile);
+  isMobileRef.current = isMobile;
+
+  // Efek 1: Bina chart sekali sahaja
+  useEffect(() => {
+    if (!containerRef.current) return;
+    const container = containerRef.current;
+
+    const initTimer = setTimeout(() => {
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+      if (width === 0 || height === 0) return;
+
+      try {
+        const mobile = isMobileRef.current;
+
+        const chart = createChart(container, {
+          width,
+          height,
+          layout: {
+            background: { color: '#151a21' },
+            textColor: '#9ca3af',
+            // Logo TradingView: kecil pada mobile (jimat ruang)
+            attributionLogo: !mobile,
+          },
+          grid: {
+            vertLines: { color: '#232a35' },
+            horzLines: { color: '#232a35' },
+          },
+          timeScale: {
+            timeVisible: true,
+            secondsVisible: false,
+            borderColor: '#232a35',
+          },
+          rightPriceScale: {
+            borderColor: '#232a35',
+            minimumWidth: PRICE_AXIS_MIN_WIDTH,
+          },
+          crosshair: {
+            vertLine: { color: '#4b5563', width: 1, style: 2, labelBackgroundColor: '#374151' },
+            horzLine: { color: '#4b5563', width: 1, style: 2, labelBackgroundColor: '#374151' },
+          },
+        });
+
+        // API lightweight-charts v5
+        const candleSeries = chart.addSeries(CandlestickSeries, {
+          upColor: '#26a69a',
+          downColor: '#ef5350',
+          borderVisible: false,
+          wickUpColor: '#26a69a',
+          wickDownColor: '#ef5350',
+        });
+
+        chartRef.current = chart;
+        seriesRef.current = candleSeries;
+        console.log('ChartPanel: sedia');
+
+        // Muat data semasa sebaik chart siap
+        const state = useMarketStore.getState();
+        const initial = state.candles[state.activeSymbol] ?? [];
+        if (initial.length > 0) {
+          const data = formatCandles(initial);
+          candleSeries.setData(data);
+          applyVisibleRange(chart, data.length, mobile);
+          lastMetaRef.current = {
+            symbol: state.activeSymbol,
+            length: data.length,
+            firstTime: data[0].time as number,
+            mobile,
+          };
+        }
+
+        const ro = new ResizeObserver((entries) => {
+          const entry = entries[0];
+          if (!entry || !chartRef.current) return;
+          const { width: w, height: h } = entry.contentRect;
+          if (w > 0 && h > 0) chartRef.current.applyOptions({ width: w, height: h });
+        });
+        ro.observe(container);
+        roRef.current = ro;
+      } catch (error) {
+        console.error('ChartPanel: ralat init chart:', error);
+      }
+    }, 50);
+
+    return () => {
+      clearTimeout(initTimer);
+      roRef.current?.disconnect();
+      roRef.current = null;
+      if (chartRef.current) chartRef.current.remove();
+      chartRef.current = null;
+      seriesRef.current = null;
+      lastMetaRef.current = null;
+    };
+  }, []);
+
+  // Efek 2: Kemas kini data bila candles/symbol/mobile berubah
+  useEffect(() => {
+    const series = seriesRef.current;
+    const chart = chartRef.current;
+    if (!series || !chart) return;
+
+    const symbolCandles = activeCandles ?? EMPTY_CANDLES;
+    if (symbolCandles.length === 0) {
+      series.setData([]);
+      lastMetaRef.current = null;
+      return;
+    }
+
+    const data = formatCandles(symbolCandles);
+    const firstTime = data[0].time as number;
+    const meta = lastMetaRef.current;
+
+    // Guna setData penuh bila: tukar simbol / timeframe / tetingkap bergeser / tukar mod mobile
+    const canIncremental =
+      meta !== null &&
+      meta.symbol === activeSymbol &&
+      meta.firstTime === firstTime &&
+      meta.mobile === isMobile &&
+      meta.length > 0 &&
+      data.length >= meta.length;
+
+    try {
+      if (canIncremental) {
+        // Hanya kemas kini candle terakhir (atau yang baharu ditambah)
+        for (let i = Math.max(0, meta!.length - 1); i < data.length; i++) {
+          series.update(data[i]);
+        }
+      } else {
+        series.setData(data);
+        applyVisibleRange(chart, data.length, isMobile);
+      }
+      lastMetaRef.current = {
+        symbol: activeSymbol,
+        length: data.length,
+        firstTime,
+        mobile: isMobile,
+      };
+    } catch (e) {
+      console.error('ChartPanel: ralat set data:', e);
+    }
+  }, [activeCandles, activeSymbol, isMobile]);
+
+  // Efek 3: Logo TradingView ikut saiz skrin
+  useEffect(() => {
+    chartRef.current?.applyOptions({ layout: { attributionLogo: !isMobile } });
+  }, [isMobile]);
+
+  return (
+    <div className="w-full h-full bg-panel">
+      <div ref={containerRef} className="w-full h-full" style={{ minHeight: 300 }} />
+    </div>
+  );
+}
