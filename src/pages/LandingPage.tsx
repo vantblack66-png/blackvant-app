@@ -379,7 +379,12 @@ export const LandingPage: React.FC = () => {
             </div>
           </div>
 
-          <p className="mt-6 text-[11px] text-text-tertiary">{t('landing.pricing.note')}</p>
+          <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 text-[11px] text-text-tertiary">
+            <span>{t('landing.pricing.note')}</span>
+            <span className="rounded-full border border-white/10 px-2 py-0.5 uppercase tracking-wider">
+              {t('landing.pricing.currencyNote')}
+            </span>
+          </div>
         </div>
       </section>
 

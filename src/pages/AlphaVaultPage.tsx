@@ -15,6 +15,7 @@ import { useTreasury } from '../hooks/useTreasury';
 import { useActiveBot } from '../hooks/useActiveBot';
 import type { BotAsset, BotErrorCode, BotSettlement, BotStrategy } from '../hooks/useActiveBot';
 import { useBinanceData } from '../hooks/useBinanceData';
+import { formatCredits as formatCreditsUtil } from '../utils/format';
 import { UserMenu } from '../components/UserMenu';
 
 const STRATEGIES: ReadonlyArray<{
@@ -91,7 +92,7 @@ export const AlphaVaultPage: React.FC = () => {
     return () => clearInterval(timer);
   }, [bot, updatePnl]);
 
-  const formatCredits = (value: number): string => Math.round(value).toLocaleString(locale);
+  const formatCredits = (value: number): string => formatCreditsUtil(value, language);
   const formatPrice = (value: number): string =>
     value.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 

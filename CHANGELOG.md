@@ -3,6 +3,19 @@
 Semua perubahan penting projek ini didokumentasikan dalam fail ini.
 Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.13.1] - 2026-10-18
+
+### Fixed
+- **Format mata wang diseragamkan di seluruh app**
+  - `src/utils/format.ts`:
+    - `formatCurrency(amount, 'MYR')` → `RM 1,234.50` (ms-MY)
+    - `formatCurrency(amount, 'USD')` → `$1,234.50` (en-US)
+    - `formatCredits(amount, 'id' | 'en')` → pemisah locale
+  - Treasury: **Settlement Vault guna MYR** (tiada lagi “RM … RM” berganda)
+  - Ledger: settlement guna format MYR; kredit guna format kredit
+  - Landing Pricing: badge **“Harga dalam USD”**
+  - 6 ujian baharu untuk format (jumlah 16)
+
 ## [1.13.0] - 2026-10-18
 
 ### Added

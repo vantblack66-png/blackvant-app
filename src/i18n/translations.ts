@@ -160,7 +160,8 @@ export const translations = {
         proPrice: 'Akan datang',
         proDesc: 'AI tanpa had, alert keutamaan, dan banyak lagi.',
         proCta: 'Sertai senarai menunggu',
-        note: 'Tiada kad kredit diperlukan. Data anda kekal milik anda.'
+        note: 'Tiada kad kredit diperlukan. Data anda kekal milik anda.',
+        currencyNote: 'Harga dalam USD'
       },
       affiliate: {
         eyebrow: 'Affiliate',
@@ -621,7 +622,8 @@ export const translations = {
         proPrice: 'Coming soon',
         proDesc: 'Unlimited AI, priority alerts, and more.',
         proCta: 'Join the waitlist',
-        note: 'No credit card required. Your data stays yours.'
+        note: 'No credit card required. Your data stays yours.',
+        currencyNote: 'Prices in USD'
       },
       affiliate: {
         eyebrow: 'Affiliate',

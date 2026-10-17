@@ -12,6 +12,7 @@ import {
 import { useLangStore } from '../store/useLangStore';
 import { useTreasury } from '../hooks/useTreasury';
 import type { LedgerRow, TreasuryErrorCode, WalletKey } from '../hooks/useTreasury';
+import { formatCredits, formatCurrency } from '../utils/format';
 import { UserMenu } from '../components/UserMenu';
 
 interface Message {
@@ -76,11 +77,6 @@ export const TreasuryPage: React.FC = () => {
     formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
-  const formatCredits = (value: number): string => value.toLocaleString(locale);
-
-  const formatMoney = (value: number): string =>
-    value.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
   const totalCredits = useMemo(
     () => (treasury ? treasury.vant_reserve + treasury.core_node + treasury.alpha_vault : 0),
     [treasury],
@@ -123,9 +119,6 @@ export const TreasuryPage: React.FC = () => {
     const translated = t(key);
     return translated === key ? row.type : translated;
   };
-
-  const walletUnit = (wallet: WalletKey): string =>
-    wallet === 'settlement_vault' ? t('treasury.unit.rm') : t('treasury.unit.credit');
 
   return (
     <div className="min-h-screen bg-bg-base text-text-primary">
@@ -199,7 +192,7 @@ export const TreasuryPage: React.FC = () => {
                 {t('treasury.totalCredits')}
               </span>
               <span className="font-mono text-2xl text-accent-primary tabular-nums">
-                {formatCredits(totalCredits)}
+                {formatCredits(totalCredits, language)}
               </span>
               <span className="text-[11px] text-text-tertiary">{t('treasury.unit.credit')}</span>
             </div>
@@ -209,7 +202,9 @@ export const TreasuryPage: React.FC = () => {
               {WALLETS.map((wallet) => {
                 const balance = treasury[wallet.key];
                 const value =
-                  wallet.unit === 'rm' ? formatMoney(balance) : formatCredits(balance);
+                  wallet.unit === 'rm'
+                    ? formatCurrency(balance, 'MYR')
+                    : formatCredits(balance, language);
 
                 return (
                   <div
@@ -240,9 +235,11 @@ export const TreasuryPage: React.FC = () => {
                     </p>
                     <p className="mt-1 font-mono text-xl text-text-primary tabular-nums">
                       {value}{' '}
-                      <span className="text-[10px] font-sans text-text-tertiary">
-                        {wallet.unit === 'rm' ? t('treasury.unit.rm') : t('treasury.unit.credit')}
-                      </span>
+                      {wallet.unit === 'credit' && (
+                        <span className="text-[10px] font-sans text-text-tertiary">
+                          {t('treasury.unit.credit')}
+                        </span>
+                      )}
                     </p>
                     <p className="mt-1 text-[11px] leading-snug text-text-tertiary">
                       {t('treasury.wallets.' + wallet.key + '.desc')}
@@ -386,7 +383,7 @@ export const TreasuryPage: React.FC = () => {
                   <p className="mt-1.5 text-[11px] text-text-tertiary">
                     {targets.length === 0
                       ? t('treasury.wallets.core_node.note')
-                      : t('treasury.transfer.available', { value: formatCredits(available) })}
+                      : t('treasury.transfer.available', { value: formatCredits(available, language) })}
                   </p>
 
                   {message && (
@@ -436,8 +433,8 @@ export const TreasuryPage: React.FC = () => {
                       const positive = row.amount >= 0;
                       const isMoney = row.wallet === 'settlement_vault';
                       const display = isMoney
-                        ? formatMoney(Math.abs(row.amount))
-                        : formatCredits(Math.abs(row.amount));
+                        ? formatCurrency(Math.abs(row.amount), 'MYR')
+                        : formatCredits(Math.abs(row.amount), language);
 
                       return (
                         <li key={row.id} className="flex items-center justify-between gap-3 py-2.5">
@@ -459,10 +456,12 @@ export const TreasuryPage: React.FC = () => {
                             }`}
                           >
                             {positive ? '+' : '−'}
-                            {display}{' '}
-                            <span className="font-sans text-[9px] text-text-tertiary">
-                              {walletUnit(row.wallet)}
-                            </span>
+                            {display}
+                            {!isMoney && (
+                              <span className="font-sans text-[9px] text-text-tertiary">
+                                {' '}{t('treasury.unit.credit')}
+                              </span>
+                            )}
                           </span>
                         </li>
                       );
