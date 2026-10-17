@@ -43,7 +43,7 @@ export const WatchlistItem: React.FC<WatchlistItemProps> = ({
       onClick={onClick}
       className={`w-full px-4 py-3 flex items-center gap-3 text-left transition-colors hover:bg-bg-hover ${
         active
-          ? 'border-l-2 border-accent-primary bg-bg-hover'
+          ? 'border-l-2 border-accent-primary bg-white/5'
           : 'border-l-2 border-transparent'
       }`}
     >

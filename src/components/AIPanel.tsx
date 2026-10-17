@@ -84,7 +84,7 @@ export const AIPanel: React.FC = () => {
         {/* Signal direction */}
         <div>
           <div className="text-sm text-text-secondary mb-1">{t('aiPanel.title')}</div>
-          <div className={`text-lg font-semibold ${getDirectionColor(signal.direction)}`}>
+          <div className={`text-xl font-semibold tracking-wide ${getDirectionColor(signal.direction)}`}>
             {t('signals.' + signal.direction)}
           </div>
         </div>

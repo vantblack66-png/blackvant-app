@@ -81,11 +81,11 @@ export default function ChartPanel() {
             background: { color: '#151a21' },
             textColor: '#9ca3af',
             // Logo TradingView: kecil pada mobile (jimat ruang)
-            attributionLogo: !mobile,
+            attributionLogo: false,
           },
           grid: {
-            vertLines: { color: '#232a35' },
-            horzLines: { color: '#232a35' },
+            vertLines: { color: 'rgba(255,255,255,0.04)' },
+            horzLines: { color: 'rgba(255,255,255,0.04)' },
           },
           timeScale: {
             timeVisible: true,
@@ -203,7 +203,7 @@ export default function ChartPanel() {
 
   // Efek 3: Logo TradingView ikut saiz skrin
   useEffect(() => {
-    chartRef.current?.applyOptions({ layout: { attributionLogo: !isMobile } });
+    chartRef.current?.applyOptions({ layout: { attributionLogo: false } });
   }, [isMobile]);
 
   return (

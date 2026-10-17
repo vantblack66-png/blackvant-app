@@ -26,7 +26,7 @@ export default function CoinIcon({ symbol, size = 24 }: CoinIconProps) {
 
   return (
     <div
-      className="flex items-center justify-center rounded-full shrink-0 font-bold"
+      className="flex items-center justify-center rounded-full shrink-0 font-bold border border-white/10"
       style={{
         width: size,
         height: size,

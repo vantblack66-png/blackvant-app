@@ -33,10 +33,17 @@ export default {
           base: '#C0C0C0',                   // silver rasmi
           dark: '#7A7A7A',
           light: '#F5F5F5',
+          300: '#F5F5F5',
+          500: '#C0C0C0',
+          700: '#7A7A7A',
         },
         up: '#0ecb81',                       // hijau
         down: '#f6465d',                     // merah
-        gold: '#FFB800',                     // PRO badge
+        gold: {
+          400: '#FFE27A',
+          500: '#FFB800',
+          600: '#B8860B',
+        },
 
         // ═══════════════════════════════════════════════════════════
         // ALIAS LAMA — dipetakan ke palet premium supaya komponen
@@ -49,6 +56,9 @@ export default {
         'accent-up': '#0ecb81',
         'accent-down': '#f6465d',
         'accent-ai': '#FFB800',              // accent utama = GOLD rasmi jenama
+      },
+      fontFamily: {
+        display: ['Orbitron', 'Inter', 'system-ui', 'sans-serif'],
       },
       animation: {
         'ticker': 'ticker 40s linear infinite',
