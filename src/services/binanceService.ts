@@ -97,8 +97,34 @@ export async function fetchKlines(
   throw lastError instanceof Error ? lastError : new Error('Binance REST gagal');
 }
 
-/** Bentuk data kline dari mesej WebSocket Binance */
-interface BinanceKlinePayload {
+/**
+ * Harga spot terkini dari Binance REST.
+ * Digunakan untuk entry/exit simulasi Alpha Vault (nilai tepat).
+ */
+export async function fetchTickerPrice(symbol: AssetSymbol): Promise<number> {
+  const binanceSymbol = binanceSymbolFor(symbol);
+  if (!binanceSymbol) return 0;
+
+  const query = `/api/v3/ticker/price?symbol=${binanceSymbol.toUpperCase()}`;
+  let lastError: unknown = null;
+
+  for (const base of REST_BASE_URLS) {
+    try {
+      const res = await fetch(`${base}${query}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = (await res.json()) as { price?: string };
+      const price = Number(data.price ?? 0);
+      if (price > 0) return price;
+      throw new Error('Harga tidak sah');
+    } catch (err) {
+      lastError = err;
+    }
+  }
+
+  throw lastError instanceof Error ? lastError : new Error('Binance ticker gagal');
+}
+
+/** Bentuk data kline dari mesej WebSocket Binance */interface BinanceKlinePayload {
   stream: string;
   data: {
     e: string;      // event type

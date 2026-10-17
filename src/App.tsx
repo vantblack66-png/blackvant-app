@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { LandingPage } from './pages/LandingPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { TreasuryPage } from './pages/TreasuryPage';
+import { AlphaVaultPage } from './pages/AlphaVaultPage';
 import { AuthScreen } from './components/AuthScreen';
 import LoadingScreen from './components/LoadingScreen';
 import NotFoundScreen from './components/NotFoundScreen';
@@ -63,6 +64,13 @@ function App() {
     if (authStatus === 'loading') return <LoadingScreen />;
     if (authStatus === 'unauthenticated') return <AuthScreen />;
     return <TreasuryPage />;
+  }
+
+  // Protected — alpha vault (auto-trade simulation)
+  if (path === '/alpha-vault') {
+    if (authStatus === 'loading') return <LoadingScreen />;
+    if (authStatus === 'unauthenticated') return <AuthScreen />;
+    return <AlphaVaultPage />;
   }
 
   return <NotFoundScreen />;

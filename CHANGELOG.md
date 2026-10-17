@@ -3,6 +3,24 @@
 Semua perubahan penting projek ini didokumentasikan dalam fail ini.
 Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.13.0] - 2026-10-18
+
+### Added
+- **Alpha Vault — simulasi auto-trade (Fasa 8)**
+  - Jadual `public.active_bots` (satu bot/pengguna, RLS baca-sendiri, `asset` BTC/ETH)
+  - RPC **`bot_start`** — potong modal dari `alpha_vault` (`FOR UPDATE`) + ledger `bot_start`
+  - RPC **`bot_update_pnl`** — heartbeat P&L (30s) ke `current_pnl`
+  - RPC **`bot_stop`** — kira P&L, **performance fee 20%** atas keuntungan,
+    pulangkan modal + untung bersih, tulis `bot_settle` + `performance_fee`
+  - Halaman **`/alpha-vault`** (protected): 3 strategi, pilih BTC/ETH, modal,
+    P&L live, butang stop & settle, ringkasan settle
+  - Pautan **“Buka Auto-Trade”** pada kad Alpha Vault di Treasury
+- `fetchTickerPrice()` — harga entry/exit dari Binance REST
+- P&L live dari WebSocket Binance sedia ada (tiada API baharu)
+
+### Nota
+- Simulasi sahaja — tiada pesanan sebenar dihantar.
+
 ## [1.12.0] - 2026-10-18
 
 ### Changed — KRITIKAL

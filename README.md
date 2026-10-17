@@ -131,6 +131,15 @@ Secrets yang diperlukan (GitHub → Settings → Secrets and variables → Actio
 - `treasury_admin_credit` (service_role) untuk top-up/komisen.
 - Setiap pergerakan ditulis ke `ledger` (atomik). Halaman: `/treasury` (protected).
 
+## Alpha Vault (simulasi auto-trade)
+
+- Satu bot aktif per pengguna (`active_bots`), RLS baca-sendiri.
+- `bot_start` — potong modal dari Alpha Vault + ledger; `bot_update_pnl` — heartbeat 30s.
+- `bot_stop` — kira P&L, **performance fee 20%** atas keuntungan:
+  pulangan = modal + P&L − fee.
+- Harga entry/exit: Binance REST; P&L live: WebSocket sedia ada.
+- Halaman `/alpha-vault` (protected). **Simulasi sahaja — tiada pesanan sebenar.**
+
 ## Affiliate & Referral
 
 - Setiap pengguna dapat `referral_code` unik (8 aksara) secara automatik (trigger DB).

@@ -237,6 +237,60 @@ export const translations = {
       }
     },
 
+    // Alpha Vault (simulasi auto-trade)
+    alphaVault: {
+      title: 'Alpha Vault',
+      subtitle: 'Simulasi auto-trade dengan data pasaran langsung.',
+      back: 'Kembali ke Treasury',
+      loading: 'Memuatkan bot...',
+      available: 'Tersedia untuk peruntukan',
+      livePrice: 'Harga langsung',
+      status: 'Status',
+      running: 'Berjalan',
+      idle: 'Sedia',
+      active: 'Bot aktif',
+      started: 'Mula',
+      stop: 'Hentikan & selesaikan',
+      stopping: 'Menyelesaikan...',
+      allocated: 'Modal',
+      entry: 'Harga masuk',
+      live: 'Harga langsung',
+      pnl: 'P&L semasa',
+      estFee: 'Anggaran performance fee (20% keuntungan): {{value}} kredit',
+      asset: 'Pasaran',
+      amount: 'Peruntukkan kredit',
+      max: 'Maks',
+      start: 'Mula bot',
+      starting: 'Memulakan...',
+      note: 'Kredit dikunci dari Alpha Vault semasa bot berjalan. Ini simulasi — tiada pesanan sebenar dihantar.',
+      open: 'Buka Auto-Trade',
+      settled: 'Bot diselesaikan',
+      settledPnl: 'P&L',
+      settledFee: 'Performance fee',
+      settledReturned: 'Dipulangkan ke vault',
+      close: 'Tutup',
+      noBalance: 'Pindahkan kredit ke Alpha Vault dari Treasury dahulu.',
+      strategies: {
+        safe_haven: { name: 'Safe Haven', desc: 'Risiko rendah. Peruntukan konservatif pada BTC/ETH dengan kawalan ketat.' },
+        momentum_scalper: { name: 'Momentum Scalper', desc: 'Risiko sederhana. Mengikut momentum jangka pendek dengan masuk/keluar pantas.' },
+        degen_alpha: { name: 'Degen Alpha', desc: 'Risiko tinggi. Pendedahan agresif untuk potensi maksimum — dan drawdown.' }
+      },
+      risk: { low: 'Risiko rendah', medium: 'Risiko sederhana', high: 'Risiko tinggi' },
+      errors: {
+        bot_already_active: 'Satu bot sudah berjalan.',
+        insufficient_funds: 'Kredit tidak mencukupi dalam Alpha Vault.',
+        invalid_amount: 'Jumlah tidak sah.',
+        invalid_price: 'Gagal mendapatkan harga pasaran yang sah.',
+        invalid_strategy: 'Strategi tidak sah.',
+        invalid_asset: 'Pasaran tidak sah.',
+        no_active_bot: 'Tiada bot aktif.',
+        not_authenticated: 'Sesi tamat. Sila log masuk semula.',
+        treasury_not_found: 'Treasury tidak dijumpai.',
+        network: 'Tiada sambungan. Cuba lagi.',
+        unknown: 'Ralat tidak dijangka. Cuba lagi.'
+      }
+    },
+
     // Radar AI
     radar: {
       title: 'Radar AI',
@@ -639,6 +693,60 @@ export const translations = {
         transfer_not_allowed: 'This transfer is not allowed.',
         not_authenticated: 'Session expired. Please sign in again.',
         treasury_not_found: 'Wallet not found.',
+        network: 'No connection. Try again.',
+        unknown: 'Unexpected error. Try again.'
+      }
+    },
+
+    // Alpha Vault (auto-trade simulation)
+    alphaVault: {
+      title: 'Alpha Vault',
+      subtitle: 'Auto-trade simulation with live market data.',
+      back: 'Back to Treasury',
+      loading: 'Loading bot...',
+      available: 'Available to allocate',
+      livePrice: 'Live price',
+      status: 'Status',
+      running: 'Running',
+      idle: 'Idle',
+      active: 'Bot active',
+      started: 'Started',
+      stop: 'Stop & settle',
+      stopping: 'Settling...',
+      allocated: 'Allocated',
+      entry: 'Entry price',
+      live: 'Live price',
+      pnl: 'Unrealised P&L',
+      estFee: 'Estimated performance fee (20% of profit): {{value}} credits',
+      asset: 'Market',
+      amount: 'Allocate credits',
+      max: 'Max',
+      start: 'Start bot',
+      starting: 'Starting...',
+      note: 'Credits are locked from Alpha Vault while the bot runs. This is a simulation — no real orders are placed.',
+      open: 'Open Auto-Trade',
+      settled: 'Bot settled',
+      settledPnl: 'P&L',
+      settledFee: 'Performance fee',
+      settledReturned: 'Returned to vault',
+      close: 'Close',
+      noBalance: 'Move credits into Alpha Vault from Treasury first.',
+      strategies: {
+        safe_haven: { name: 'Safe Haven', desc: 'Low risk. Conservative BTC/ETH allocation with tight controls.' },
+        momentum_scalper: { name: 'Momentum Scalper', desc: 'Medium risk. Rides short-term momentum with fast entries and exits.' },
+        degen_alpha: { name: 'Degen Alpha', desc: 'High risk. Aggressive exposure for maximum upside — and drawdowns.' }
+      },
+      risk: { low: 'Low risk', medium: 'Medium risk', high: 'High risk' },
+      errors: {
+        bot_already_active: 'A bot is already running.',
+        insufficient_funds: 'Not enough credits in Alpha Vault.',
+        invalid_amount: 'Invalid amount.',
+        invalid_price: 'Could not fetch a valid market price.',
+        invalid_strategy: 'Invalid strategy.',
+        invalid_asset: 'Invalid market.',
+        no_active_bot: 'No active bot.',
+        not_authenticated: 'Session expired. Please sign in again.',
+        treasury_not_found: 'Treasury not found.',
         network: 'No connection. Try again.',
         unknown: 'Unexpected error. Try again.'
       }

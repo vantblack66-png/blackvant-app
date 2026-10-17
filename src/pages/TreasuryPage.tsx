@@ -273,7 +273,13 @@ export const TreasuryPage: React.FC = () => {
                       </p>
                     )}
                     {wallet.key === 'alpha_vault' && (
-                      <div className="mt-3">
+                      <div className="mt-3 space-y-1.5">
+                        <a
+                          href="/alpha-vault"
+                          className="block w-full rounded-md border border-accent-primary/30 bg-accent-primary/10 px-2 py-1.5 text-center text-[10px] font-medium text-accent-primary transition-colors hover:bg-accent-primary/15"
+                        >
+                          {t('alphaVault.open')}
+                        </a>
                         <button
                           type="button"
                           disabled={balance <= 0}
