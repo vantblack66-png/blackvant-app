@@ -191,17 +191,19 @@ export const translations = {
       unit: { credit: 'kredit', rm: 'RM' },
       wallets: {
         vant_reserve: { name: 'VANT Reserve', desc: 'Kredit top-up (tidak boleh ditukar kepada tunai)' },
-        core_node: { name: 'Core Node', desc: 'Kredit utama & bonus alu-aluan' },
+        core_node: { name: 'Core Node', desc: 'Kredit utama & bonus alu-aluan', note: 'Kredit Core Node hanya untuk penggunaan AI.' },
         alpha_vault: { name: 'Alpha Vault', desc: 'Diperuntukkan untuk auto-trade' },
         settlement_vault: { name: 'Settlement Vault', desc: 'Komisen tunai (RM)' }
       },
       transfer: {
         title: 'Pindah kredit',
-        desc: 'VANT Reserve → Core Node / Alpha Vault · Core Node ↔ Alpha Vault. Kredit tidak boleh dikembalikan ke VANT Reserve.',
+        desc: 'VANT Reserve → Core Node / Alpha Vault · Alpha Vault → VANT Reserve. Core Node tidak boleh dipindahkan.',
         from: 'Dari',
         to: 'Ke',
         quickCore: 'Ke Core',
         quickAlpha: 'Ke Alpha',
+        withdraw: 'Tarik ke VANT Reserve',
+        noTarget: 'Tiada pilihan',
         toAlpha: 'Core → Alpha',
         toCore: 'Alpha → Core',
         amount: 'Jumlah',
@@ -596,17 +598,19 @@ export const translations = {
       unit: { credit: 'credits', rm: 'RM' },
       wallets: {
         vant_reserve: { name: 'VANT Reserve', desc: 'Top-up credits (cannot be converted to cash)' },
-        core_node: { name: 'Core Node', desc: 'Main credits & welcome bonus' },
+        core_node: { name: 'Core Node', desc: 'Main credits & welcome bonus', note: 'Core Node credits are for AI usage only.' },
         alpha_vault: { name: 'Alpha Vault', desc: 'Allocated for auto-trade' },
         settlement_vault: { name: 'Settlement Vault', desc: 'Cash commissions (RM)' }
       },
       transfer: {
         title: 'Transfer credits',
-        desc: 'VANT Reserve → Core Node / Alpha Vault · Core Node ↔ Alpha Vault. Credits cannot be moved back to VANT Reserve.',
+        desc: 'VANT Reserve → Core Node / Alpha Vault · Alpha Vault → VANT Reserve. Core Node cannot be transferred.',
         from: 'From',
         to: 'To',
         quickCore: 'To Core',
         quickAlpha: 'To Alpha',
+        withdraw: 'Withdraw to VANT Reserve',
+        noTarget: 'No options',
         toAlpha: 'Core → Alpha',
         toCore: 'Alpha → Core',
         amount: 'Amount',

@@ -3,6 +3,23 @@
 Semua perubahan penting projek ini didokumentasikan dalam fail ini.
 Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.12.0] - 2026-10-18
+
+### Changed — KRITIKAL
+- **Kredit AI (Core Node) tidak lagi boleh masuk Alpha Vault (modal trade)**
+  - ✅ `vant_reserve → core_node`
+  - ✅ `vant_reserve → alpha_vault`
+  - ✅ `alpha_vault → vant_reserve` (tarik modal)
+  - ❌ `core_node → alpha_vault` (lubang kebocoran ditutup)
+  - ❌ `core_node → vant_reserve`
+  - ❌ `alpha_vault → core_node`
+- RPC `treasury_transfer` dikemas kini → PostgREST pulangkan **HTTP 403**
+- UI Treasury:
+  - `DARI = Core Node` → dropdown **KE disabled** + “Tiada pilihan”, butang hantar disabled
+  - Kad Core Node: nota “Kredit Core Node hanya untuk penggunaan AI”
+  - Kad Alpha Vault: butang **“Tarik ke VANT Reserve”**
+  - Teks peraturan dikemas kini
+
 ## [1.11.2] - 2026-10-18
 
 ### Added

@@ -19,11 +19,11 @@ interface Message {
   code?: TreasuryErrorCode;
 }
 
-/** Arah pindahan yang dibenarkan (blueprint) */
+/** Arah pindahan yang dibenarkan (blueprint — kredit AI ≠ modal trade) */
 const ALLOWED_TARGETS: Record<WalletKey, readonly WalletKey[]> = {
   vant_reserve: ['core_node', 'alpha_vault'],
-  core_node: ['alpha_vault'],
-  alpha_vault: ['core_node'],
+  core_node: [],
+  alpha_vault: ['vant_reserve'],
   settlement_vault: [],
 };
 
@@ -58,12 +58,13 @@ export const TreasuryPage: React.FC = () => {
 
   const locale = language === 'id' ? 'id-ID' : 'en-US';
   const available = treasury ? treasury[from] : 0;
+  const targets = ALLOWED_TARGETS[from];
 
   const handleFromChange = (next: WalletKey) => {
     setFrom(next);
-    const targets = ALLOWED_TARGETS[next];
-    if (!targets.includes(to)) {
-      setTo(targets[0]);
+    const nextTargets = ALLOWED_TARGETS[next];
+    if (nextTargets.length > 0 && !nextTargets.includes(to)) {
+      setTo(nextTargets[0]);
     }
     setMessage(null);
   };
@@ -266,6 +267,23 @@ export const TreasuryPage: React.FC = () => {
                         </button>
                       </div>
                     )}
+                    {wallet.key === 'core_node' && (
+                      <p className="mt-3 text-[10px] leading-snug text-text-tertiary">
+                        {t('treasury.wallets.core_node.note')}
+                      </p>
+                    )}
+                    {wallet.key === 'alpha_vault' && (
+                      <div className="mt-3">
+                        <button
+                          type="button"
+                          disabled={balance <= 0}
+                          onClick={() => startTransfer('alpha_vault', 'vant_reserve')}
+                          className="w-full rounded-md border border-white/10 px-2 py-1.5 text-[10px] text-text-secondary transition-colors hover:border-accent-primary/40 hover:text-accent-primary disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          → {t('treasury.transfer.withdraw')}
+                        </button>
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -307,18 +325,23 @@ export const TreasuryPage: React.FC = () => {
                       {t('treasury.transfer.to')}
                     </span>
                     <select
-                      value={to}
+                      value={targets.length > 0 ? to : ''}
+                      disabled={targets.length === 0}
                       onChange={(event) => {
                         setTo(event.target.value as WalletKey);
                         setMessage(null);
                       }}
-                      className="mt-1.5 w-full rounded-lg border border-white/10 bg-bg-base px-2 py-2.5 text-xs text-text-primary focus:outline-none focus:border-accent-primary/60"
+                      className="mt-1.5 w-full rounded-lg border border-white/10 bg-bg-base px-2 py-2.5 text-xs text-text-primary focus:outline-none focus:border-accent-primary/60 disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      {ALLOWED_TARGETS[from].map((key) => (
-                        <option key={key} value={key}>
-                          {t('treasury.wallets.' + key + '.name')}
-                        </option>
-                      ))}
+                      {targets.length === 0 ? (
+                        <option value="">{t('treasury.transfer.noTarget')}</option>
+                      ) : (
+                        targets.map((key) => (
+                          <option key={key} value={key}>
+                            {t('treasury.wallets.' + key + '.name')}
+                          </option>
+                        ))
+                      )}
                     </select>
                   </label>
                 </div>
@@ -339,13 +362,15 @@ export const TreasuryPage: React.FC = () => {
                           setAmount(event.target.value);
                           setMessage(null);
                         }}
+                        disabled={targets.length === 0}
                         placeholder="0"
                         className="w-full min-w-0 rounded-lg border border-white/10 bg-bg-base px-3 py-2.5 font-mono text-sm text-text-primary placeholder:text-text-tertiary focus:outline-none focus:border-accent-primary/60"
                       />
                       <button
                         type="button"
                         onClick={() => setAmount(String(available))}
-                        className="shrink-0 rounded-lg border border-white/10 px-3 text-[11px] text-text-secondary hover:text-text-primary hover:bg-white/5 transition-colors"
+                        disabled={targets.length === 0}
+                        className="shrink-0 rounded-lg border border-white/10 px-3 text-[11px] text-text-secondary hover:text-text-primary hover:bg-white/5 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         {t('treasury.transfer.max')}
                       </button>
@@ -353,7 +378,9 @@ export const TreasuryPage: React.FC = () => {
                   </label>
 
                   <p className="mt-1.5 text-[11px] text-text-tertiary">
-                    {t('treasury.transfer.available', { value: formatCredits(available) })}
+                    {targets.length === 0
+                      ? t('treasury.wallets.core_node.note')
+                      : t('treasury.transfer.available', { value: formatCredits(available) })}
                   </p>
 
                   {message && (
@@ -373,7 +400,7 @@ export const TreasuryPage: React.FC = () => {
 
                   <button
                     type="submit"
-                    disabled={submitting || available <= 0}
+                    disabled={submitting || available <= 0 || targets.length === 0}
                     className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg bg-accent-primary py-2.5 text-sm font-semibold text-bg-base transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {submitting && <Loader2 size={15} className="animate-spin" />}
