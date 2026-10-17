@@ -180,6 +180,57 @@ export const translations = {
       }
     },
 
+    // Treasury (4 dompet)
+    treasury: {
+      title: 'Treasury',
+      subtitle: 'Empat dompet. Satu buku rekod.',
+      back: 'Kembali ke dashboard',
+      loading: 'Memuatkan dompet...',
+      primary: 'Utama',
+      totalCredits: 'Jumlah kredit',
+      unit: { credit: 'kredit', rm: 'RM' },
+      wallets: {
+        vant_reserve: { name: 'VANT Reserve', desc: 'Top-up wang tunai' },
+        core_node: { name: 'Core Node', desc: 'Kredit utama & bonus alu-aluan' },
+        alpha_vault: { name: 'Alpha Vault', desc: 'Diperuntukkan untuk auto-trade' },
+        settlement_vault: { name: 'Settlement Vault', desc: 'Komisen tunai (RM)' }
+      },
+      transfer: {
+        title: 'Pindah kredit',
+        desc: 'Pindahan hanya dibenarkan antara Core Node dan Alpha Vault.',
+        toAlpha: 'Core → Alpha',
+        toCore: 'Alpha → Core',
+        amount: 'Jumlah',
+        max: 'Maks',
+        available: 'Tersedia: {{value}} kredit',
+        submit: 'Pindah',
+        working: 'Memproses...',
+        success: 'Pindahan berjaya.',
+        note: 'Setiap pergerakan direkod dalam ledger oleh pelayan — bukan di frontend.'
+      },
+      ledger: {
+        title: 'Buku rekod',
+        empty: 'Tiada transaksi lagi.',
+        types: {
+          welcome_bonus: 'Bonus alu-aluan',
+          transfer_in: 'Pindahan masuk',
+          transfer_out: 'Pindahan keluar',
+          topup: 'Top-up',
+          commission: 'Komisen',
+          adjustment: 'Pelarasan'
+        }
+      },
+      errors: {
+        insufficient_funds: 'Baki tidak mencukupi.',
+        invalid_amount: 'Jumlah tidak sah.',
+        transfer_not_allowed: 'Pindahan ini tidak dibenarkan.',
+        not_authenticated: 'Sesi tamat. Sila log masuk semula.',
+        treasury_not_found: 'Dompet tidak dijumpai.',
+        network: 'Tiada sambungan. Cuba lagi.',
+        unknown: 'Ralat tidak dijangka. Cuba lagi.'
+      }
+    },
+
     // Radar AI
     radar: {
       title: 'Radar AI',
@@ -527,6 +578,57 @@ export const translations = {
         account: 'Account',
         disclaimer: 'Risk warning: Trading crypto, gold and silver involves substantial risk of loss. BlackVant provides analysis tools, not financial advice.',
         rights: 'All rights reserved.'
+      }
+    },
+
+    // Treasury (4 wallets)
+    treasury: {
+      title: 'Treasury',
+      subtitle: 'Four wallets. One ledger.',
+      back: 'Back to dashboard',
+      loading: 'Loading wallets...',
+      primary: 'Primary',
+      totalCredits: 'Total credits',
+      unit: { credit: 'credits', rm: 'RM' },
+      wallets: {
+        vant_reserve: { name: 'VANT Reserve', desc: 'Cash top-ups' },
+        core_node: { name: 'Core Node', desc: 'Main credits & welcome bonus' },
+        alpha_vault: { name: 'Alpha Vault', desc: 'Allocated for auto-trade' },
+        settlement_vault: { name: 'Settlement Vault', desc: 'Cash commissions (RM)' }
+      },
+      transfer: {
+        title: 'Transfer credits',
+        desc: 'Transfers are only allowed between Core Node and Alpha Vault.',
+        toAlpha: 'Core → Alpha',
+        toCore: 'Alpha → Core',
+        amount: 'Amount',
+        max: 'Max',
+        available: 'Available: {{value}} credits',
+        submit: 'Transfer',
+        working: 'Processing...',
+        success: 'Transfer successful.',
+        note: 'Every movement is recorded in the ledger by the server — never in the frontend.'
+      },
+      ledger: {
+        title: 'Ledger',
+        empty: 'No transactions yet.',
+        types: {
+          welcome_bonus: 'Welcome bonus',
+          transfer_in: 'Transfer in',
+          transfer_out: 'Transfer out',
+          topup: 'Top-up',
+          commission: 'Commission',
+          adjustment: 'Adjustment'
+        }
+      },
+      errors: {
+        insufficient_funds: 'Insufficient balance.',
+        invalid_amount: 'Invalid amount.',
+        transfer_not_allowed: 'This transfer is not allowed.',
+        not_authenticated: 'Session expired. Please sign in again.',
+        treasury_not_found: 'Wallet not found.',
+        network: 'No connection. Try again.',
+        unknown: 'Unexpected error. Try again.'
       }
     },
 

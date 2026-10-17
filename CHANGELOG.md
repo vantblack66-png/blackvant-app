@@ -3,6 +3,23 @@
 Semua perubahan penting projek ini didokumentasikan dalam fail ini.
 Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.11.0] - 2026-10-18
+
+### Added
+- **BlackVant Treasury — 4 dompet**
+  - `public.treasury`: `vant_reserve`, `core_node`, `alpha_vault`, `settlement_vault` (+ CHECK ≥ 0)
+  - `public.ledger`: buku rekod semua pergerakan (RLS baca-sendiri, index `user_id, created_at`)
+  - Bonus alu-aluan **50 kredit** ke Core Node (trigger `handle_new_user`) + entri ledger
+  - RPC **`treasury_transfer`** (security definer): `SELECT … FOR UPDATE`, whitelist
+    Core ↔ Alpha, tiada overdraft, tulis 2 entri ledger (atomik)
+  - RPC **`treasury_admin_credit`** — `service_role` sahaja (top-up / komisen)
+  - Halaman **`/treasury`** (protected): 4 kad dompet, jumlah kredit, borang pindahan, ledger
+  - Menu pengguna → **Treasury**
+
+### Changed
+- `handle_new_user` kini mencipta treasury + bonus 50
+- Backfill treasury untuk akaun sedia ada
+
 ## [1.10.0] - 2026-10-18
 
 ### Added

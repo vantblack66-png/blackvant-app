@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Gift, LogOut } from 'lucide-react';
+import { Gift, LogOut, Wallet } from 'lucide-react';
 import { useAuthStore } from '../store/useAuthStore';
 import { useLangStore } from '../store/useLangStore';
 import { AffiliateModal } from './AffiliateModal';
@@ -80,6 +80,15 @@ export const UserMenu: React.FC = () => {
             </p>
             <p className="text-xs text-text-primary truncate">{email}</p>
           </div>
+          <a
+            href="/treasury"
+            role="menuitem"
+            onClick={() => setOpen(false)}
+            className="w-full flex items-center gap-2 px-3 py-2.5 mt-1 rounded-md text-xs text-text-secondary hover:text-accent-primary hover:bg-accent-primary/10 transition-colors"
+          >
+            <Wallet size={14} strokeWidth={1.5} />
+            {t('treasury.title')}
+          </a>
           <button
             type="button"
             role="menuitem"

@@ -1,0 +1,395 @@
+import React, { useMemo, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRightLeft,
+  Coins,
+  History,
+  Landmark,
+  Loader2,
+  TrendingUp,
+  Wallet,
+} from 'lucide-react';
+import { useLangStore } from '../store/useLangStore';
+import { useTreasury } from '../hooks/useTreasury';
+import type { LedgerRow, TreasuryErrorCode, WalletKey } from '../hooks/useTreasury';
+import { UserMenu } from '../components/UserMenu';
+
+type Direction = 'to_alpha' | 'to_core';
+
+interface Message {
+  kind: 'ok' | 'error';
+  code?: TreasuryErrorCode;
+}
+
+const WALLETS: ReadonlyArray<{
+  key: WalletKey;
+  icon: React.ReactNode;
+  unit: 'credit' | 'rm';
+  accent?: boolean;
+}> = [
+  { key: 'vant_reserve', icon: <Wallet size={16} strokeWidth={1.5} />, unit: 'rm' },
+  { key: 'core_node', icon: <Coins size={16} strokeWidth={1.5} />, unit: 'credit', accent: true },
+  { key: 'alpha_vault', icon: <TrendingUp size={16} strokeWidth={1.5} />, unit: 'credit' },
+  { key: 'settlement_vault', icon: <Landmark size={16} strokeWidth={1.5} />, unit: 'rm' },
+];
+
+/**
+ * Halaman Treasury (protected /treasury).
+ * Baki hanya dibaca; semua perubahan melalui RPC treasury_transfer.
+ */
+export const TreasuryPage: React.FC = () => {
+  const { t, language, toggleLanguage } = useLangStore();
+  const { treasury, ledger, loading, failed, transfer } = useTreasury(true);
+
+  const [direction, setDirection] = useState<Direction>('to_alpha');
+  const [amount, setAmount] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [message, setMessage] = useState<Message | null>(null);
+
+  const locale = language === 'id' ? 'id-ID' : 'en-US';
+
+  const from: WalletKey = direction === 'to_alpha' ? 'core_node' : 'alpha_vault';
+  const to: WalletKey = direction === 'to_alpha' ? 'alpha_vault' : 'core_node';
+  const available = treasury ? treasury[from] : 0;
+
+  const formatCredits = (value: number): string => value.toLocaleString(locale);
+
+  const formatMoney = (value: number): string =>
+    value.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  const totalCredits = useMemo(
+    () => (treasury ? treasury.core_node + treasury.alpha_vault : 0),
+    [treasury],
+  );
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (submitting) return;
+
+    const value = Number(amount);
+    if (!Number.isInteger(value) || value <= 0) {
+      setMessage({ kind: 'error', code: 'invalid_amount' });
+      return;
+    }
+    if (value > available) {
+      setMessage({ kind: 'error', code: 'insufficient_funds' });
+      return;
+    }
+
+    setSubmitting(true);
+    setMessage(null);
+    const errorCode = await transfer(from, to, value);
+    setSubmitting(false);
+
+    if (errorCode) {
+      setMessage({ kind: 'error', code: errorCode });
+      return;
+    }
+
+    setAmount('');
+    setMessage({ kind: 'ok' });
+  };
+
+  const ledgerLabel = (row: LedgerRow): string => {
+    const key = 'treasury.ledger.types.' + row.type;
+    const translated = t(key);
+    return translated === key ? row.type : translated;
+  };
+
+  const walletUnit = (wallet: WalletKey): string =>
+    wallet === 'settlement_vault' || wallet === 'vant_reserve'
+      ? t('treasury.unit.rm')
+      : t('treasury.unit.credit');
+
+  return (
+    <div className="min-h-screen bg-bg-base text-text-primary">
+      {/* ══ Bar atas ══ */}
+      <header className="sticky top-0 z-30 h-16 border-b border-white/10 bg-bg-base/90 backdrop-blur">
+        <div className="mx-auto flex h-full max-w-5xl items-center justify-between gap-3 px-5">
+          <div className="flex items-center gap-3 min-w-0">
+            <a
+              href="/app"
+              className="p-2 -ml-2 text-text-secondary hover:text-text-primary hover:bg-white/5 rounded-md transition-colors shrink-0"
+              aria-label={t('treasury.back')}
+              title={t('treasury.back')}
+            >
+              <ArrowLeft size={16} strokeWidth={1.5} />
+            </a>
+            <a href="/" className="flex items-center gap-2 shrink-0">
+              <img src="/branding/logo-icon.svg" alt="BlackVant" className="h-8 w-8 object-contain" />
+              <span className="font-display text-sm tracking-wider leading-none whitespace-nowrap">
+                <span className="text-silver-500">BLACK</span>
+                <span className="text-gold-500">VANT</span>
+              </span>
+            </a>
+            <span className="hidden sm:inline text-[11px] uppercase tracking-wider text-text-tertiary">
+              / {t('treasury.title')}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={toggleLanguage}
+              className="text-xs uppercase font-semibold tracking-wider text-text-secondary hover:text-text-primary transition-colors"
+              aria-label={t('auth.language')}
+            >
+              {language}
+            </button>
+            <UserMenu />
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-5xl px-5 py-8 sm:py-10">
+        <div>
+          <h1 className="font-display text-2xl sm:text-3xl text-text-primary">
+            {t('treasury.title')}
+          </h1>
+          <p className="mt-1 text-sm text-text-secondary">{t('treasury.subtitle')}</p>
+        </div>
+
+        {loading && (
+          <div className="mt-10 flex items-center justify-center gap-2 text-sm text-text-secondary">
+            <Loader2 size={16} className="animate-spin" />
+            {t('treasury.loading')}
+          </div>
+        )}
+
+        {!loading && failed && (
+          <div
+            role="alert"
+            className="mt-6 rounded-lg border border-accent-down/30 bg-accent-down/10 px-3 py-2.5 text-xs text-accent-down"
+          >
+            {t('treasury.errors.unknown')}
+          </div>
+        )}
+
+        {!loading && !failed && treasury && (
+          <>
+            {/* Ringkasan kredit */}
+            <div className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-xl border border-white/10 bg-bg-panel/40 px-5 py-4">
+              <span className="text-[11px] uppercase tracking-wider text-text-secondary">
+                {t('treasury.totalCredits')}
+              </span>
+              <span className="font-mono text-2xl text-accent-primary tabular-nums">
+                {formatCredits(totalCredits)}
+              </span>
+              <span className="text-[11px] text-text-tertiary">{t('treasury.unit.credit')}</span>
+            </div>
+
+            {/* 4 dompet */}
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {WALLETS.map((wallet) => {
+                const balance = treasury[wallet.key];
+                const value =
+                  wallet.unit === 'rm' ? formatMoney(balance) : formatCredits(balance);
+
+                return (
+                  <div
+                    key={wallet.key}
+                    className={`rounded-xl border p-4 ${
+                      wallet.accent
+                        ? 'border-accent-primary/30 bg-accent-primary/[0.04]'
+                        : 'border-white/10 bg-bg-panel/40'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <span
+                        className={`flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-bg-base ${
+                          wallet.accent ? 'text-accent-primary' : 'text-text-secondary'
+                        }`}
+                      >
+                        {wallet.icon}
+                      </span>
+                      {wallet.accent && (
+                        <span className="rounded-full border border-accent-primary/30 px-2 py-0.5 text-[9px] uppercase tracking-wider text-accent-primary">
+                          {t('treasury.primary')}
+                        </span>
+                      )}
+                    </div>
+
+                    <p className="mt-3 text-[11px] uppercase tracking-wider text-text-secondary">
+                      {t('treasury.wallets.' + wallet.key + '.name')}
+                    </p>
+                    <p className="mt-1 font-mono text-xl text-text-primary tabular-nums">
+                      {value}{' '}
+                      <span className="text-[10px] font-sans text-text-tertiary">
+                        {wallet.unit === 'rm' ? t('treasury.unit.rm') : t('treasury.unit.credit')}
+                      </span>
+                    </p>
+                    <p className="mt-1 text-[11px] leading-snug text-text-tertiary">
+                      {t('treasury.wallets.' + wallet.key + '.desc')}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="mt-6 grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
+              {/* Pindahan */}
+              <div className="rounded-xl border border-white/10 bg-bg-panel/40 p-5">
+                <div className="flex items-center gap-2">
+                  <ArrowRightLeft size={16} strokeWidth={1.5} className="text-accent-primary" />
+                  <h2 className="text-sm font-semibold text-text-primary">
+                    {t('treasury.transfer.title')}
+                  </h2>
+                </div>
+                <p className="mt-1 text-[11px] leading-relaxed text-text-tertiary">
+                  {t('treasury.transfer.desc')}
+                </p>
+
+                <div className="mt-4 grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDirection('to_alpha');
+                      setMessage(null);
+                    }}
+                    className={`rounded-md border px-2 py-2 text-[11px] font-medium transition-colors ${
+                      direction === 'to_alpha'
+                        ? 'border-accent-primary/50 bg-accent-primary/10 text-accent-primary'
+                        : 'border-white/10 text-text-secondary hover:text-text-primary'
+                    }`}
+                  >
+                    {t('treasury.transfer.toAlpha')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDirection('to_core');
+                      setMessage(null);
+                    }}
+                    className={`rounded-md border px-2 py-2 text-[11px] font-medium transition-colors ${
+                      direction === 'to_core'
+                        ? 'border-accent-primary/50 bg-accent-primary/10 text-accent-primary'
+                        : 'border-white/10 text-text-secondary hover:text-text-primary'
+                    }`}
+                  >
+                    {t('treasury.transfer.toCore')}
+                  </button>
+                </div>
+
+                <form onSubmit={handleSubmit} className="mt-4">
+                  <label className="block">
+                    <span className="text-[11px] uppercase tracking-wider text-text-secondary font-medium">
+                      {t('treasury.transfer.amount')}
+                    </span>
+                    <div className="mt-1.5 flex gap-2">
+                      <input
+                        type="number"
+                        min={1}
+                        step={1}
+                        inputMode="numeric"
+                        value={amount}
+                        onChange={(event) => {
+                          setAmount(event.target.value);
+                          setMessage(null);
+                        }}
+                        placeholder="0"
+                        className="w-full min-w-0 rounded-lg border border-white/10 bg-bg-base px-3 py-2.5 font-mono text-sm text-text-primary placeholder:text-text-tertiary focus:outline-none focus:border-accent-primary/60"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setAmount(String(available))}
+                        className="shrink-0 rounded-lg border border-white/10 px-3 text-[11px] text-text-secondary hover:text-text-primary hover:bg-white/5 transition-colors"
+                      >
+                        {t('treasury.transfer.max')}
+                      </button>
+                    </div>
+                  </label>
+
+                  <p className="mt-1.5 text-[11px] text-text-tertiary">
+                    {t('treasury.transfer.available', { value: formatCredits(available) })}
+                  </p>
+
+                  {message && (
+                    <div
+                      role="alert"
+                      className={`mt-3 rounded-lg border px-3 py-2 text-[11px] ${
+                        message.kind === 'ok'
+                          ? 'border-up/30 bg-up/10 text-up'
+                          : 'border-accent-down/30 bg-accent-down/10 text-accent-down'
+                      }`}
+                    >
+                      {message.kind === 'ok'
+                        ? t('treasury.transfer.success')
+                        : t('treasury.errors.' + (message.code ?? 'unknown'))}
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={submitting || available <= 0}
+                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg bg-accent-primary py-2.5 text-sm font-semibold text-bg-base transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {submitting && <Loader2 size={15} className="animate-spin" />}
+                    {submitting ? t('treasury.transfer.working') : t('treasury.transfer.submit')}
+                  </button>
+
+                  <p className="mt-3 text-[10px] leading-relaxed text-text-tertiary">
+                    {t('treasury.transfer.note')}
+                  </p>
+                </form>
+              </div>
+
+              {/* Ledger */}
+              <div className="rounded-xl border border-white/10 bg-bg-panel/40 p-5">
+                <div className="flex items-center gap-2">
+                  <History size={16} strokeWidth={1.5} className="text-text-secondary" />
+                  <h2 className="text-sm font-semibold text-text-primary">
+                    {t('treasury.ledger.title')}
+                  </h2>
+                </div>
+
+                {ledger.length === 0 ? (
+                  <p className="mt-6 text-xs text-text-tertiary">{t('treasury.ledger.empty')}</p>
+                ) : (
+                  <ul className="mt-3 divide-y divide-white/5">
+                    {ledger.map((row) => {
+                      const positive = row.amount >= 0;
+                      const isMoney = row.wallet === 'settlement_vault' || row.wallet === 'vant_reserve';
+                      const display = isMoney
+                        ? formatMoney(Math.abs(row.amount))
+                        : formatCredits(Math.abs(row.amount));
+
+                      return (
+                        <li key={row.id} className="flex items-center justify-between gap-3 py-2.5">
+                          <div className="min-w-0">
+                            <p className="truncate text-xs text-text-primary">{ledgerLabel(row)}</p>
+                            <p className="text-[10px] text-text-tertiary">
+                              {t('treasury.wallets.' + row.wallet + '.name')} ·{' '}
+                              {new Date(row.created_at).toLocaleString(locale, {
+                                day: '2-digit',
+                                month: 'short',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              })}
+                            </p>
+                          </div>
+                          <span
+                            className={`shrink-0 font-mono text-xs tabular-nums ${
+                              positive ? 'text-up' : 'text-down'
+                            }`}
+                          >
+                            {positive ? '+' : '−'}
+                            {display}{' '}
+                            <span className="font-sans text-[9px] text-text-tertiary">
+                              {walletUnit(row.wallet)}
+                            </span>
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+            </div>
+          </>
+        )}
+      </main>
+    </div>
+  );
+};
+
+export default TreasuryPage;

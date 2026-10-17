@@ -115,6 +115,21 @@ Secrets yang diperlukan (GitHub → Settings → Secrets and variables → Actio
 - Pengesahan e-mel: aktif secara lalai. Untuk daftar terus tanpa klik emel:
   Supabase Dashboard → **Authentication** → **Providers** → **Email** → matikan *Confirm email*.
 
+## Treasury (4 dompet)
+
+| Dompet | Kegunaan | Unit |
+|---|---|---|
+| VANT Reserve | Top-up tunai | RM |
+| Core Node | Kredit utama + bonus alu-aluan 50 | kredit |
+| Alpha Vault | Auto-trade | kredit |
+| Settlement Vault | Komisen tunai | RM |
+
+- Semua mutasi melalui RPC **`treasury_transfer`** (`security definer`) — frontend tidak
+  menolak/menambah baki.
+- Pindahan dibenarkan: **Core Node ↔ Alpha Vault** sahaja (tiada overdraft).
+- `treasury_admin_credit` (service_role) untuk top-up/komisen.
+- Setiap pergerakan ditulis ke `ledger` (atomik). Halaman: `/treasury` (protected).
+
 ## Affiliate & Referral
 
 - Setiap pengguna dapat `referral_code` unik (8 aksara) secara automatik (trigger DB).

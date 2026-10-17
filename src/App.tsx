@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { LandingPage } from './pages/LandingPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { TreasuryPage } from './pages/TreasuryPage';
 import { AuthScreen } from './components/AuthScreen';
 import LoadingScreen from './components/LoadingScreen';
 import NotFoundScreen from './components/NotFoundScreen';
@@ -55,6 +56,13 @@ function App() {
     if (authStatus === 'loading') return <LoadingScreen />;
     if (authStatus === 'unauthenticated') return <AuthScreen />;
     return <DashboardPage />;
+  }
+
+  // Protected — treasury
+  if (path === '/treasury') {
+    if (authStatus === 'loading') return <LoadingScreen />;
+    if (authStatus === 'unauthenticated') return <AuthScreen />;
+    return <TreasuryPage />;
   }
 
   return <NotFoundScreen />;
