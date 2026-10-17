@@ -134,33 +134,43 @@ export const AffiliateModal: React.FC<AffiliateModalProps> = ({ open, onClose })
 
         {!loading && !failed && stats && (
           <>
-            {/* Pautan penuh + Copy Link */}
+            {/* Kod + pautan penuh + butang copy */}
             <div className="mt-6">
               <label className="text-[11px] uppercase tracking-wider text-text-secondary font-medium">
                 {t('affiliate.yourLink')}
               </label>
 
-              <div className="mt-1.5 flex flex-col gap-2 sm:flex-row sm:items-stretch">
-                <div className="min-w-0 flex-1 rounded-lg border border-white/10 bg-bg-base px-3 py-2.5">
-                  <p className="break-all font-mono text-[11px] leading-relaxed text-text-primary select-all">
-                    {link || '—'}
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handleCopy}
-                  disabled={!link}
-                  className="flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-accent-primary/40 bg-accent-primary/10 px-4 py-2.5 text-xs font-semibold text-accent-primary transition-colors hover:bg-accent-primary/15 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {copied ? <Check size={14} /> : <Copy size={14} />}
-                  {copied ? t('affiliate.copied') : t('affiliate.copy')}
-                </button>
-              </div>
-
               {code && (
                 <p className="mt-2 text-[11px] text-text-tertiary font-mono">
                   {t('affiliate.code')}: {code}
+                </p>
+              )}
+
+              {code ? (
+                <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-stretch">
+                  <input
+                    readOnly
+                    value={link}
+                    onFocus={(event) => event.currentTarget.select()}
+                    onClick={(event) => event.currentTarget.select()}
+                    aria-label={t('affiliate.yourLink')}
+                    title={link}
+                    className="min-w-0 flex-1 rounded-lg border border-white/10 bg-bg-base px-3 py-2.5 font-mono text-[11px] text-text-primary focus:border-accent-primary/60 focus:outline-none"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={handleCopy}
+                    disabled={!link}
+                    className="flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-accent-primary/40 bg-accent-primary/10 px-4 py-2.5 text-xs font-semibold text-accent-primary transition-colors hover:bg-accent-primary/15 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {copied ? <Check size={14} /> : <Copy size={14} />}
+                    {copied ? t('affiliate.copied') : t('affiliate.copy')}
+                  </button>
+                </div>
+              ) : (
+                <p className="mt-2 rounded-lg border border-accent-down/30 bg-accent-down/10 px-3 py-2 text-[11px] text-accent-down">
+                  {t('affiliate.error')}
                 </p>
               )}
             </div>
