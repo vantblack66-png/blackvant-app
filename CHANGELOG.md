@@ -3,6 +3,15 @@
 Semua perubahan penting projek ini didokumentasikan dalam fail ini.
 Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.11.2] - 2026-10-18
+
+### Added
+- **Akses pantas Treasury di Sidebar** (atas sekali, sebelum Watchlist)
+  - Ikon Wallet + label Treasury + badge **⚡ baki Core Node**
+  - Klik → `/treasury` (tutup drawer di mobile)
+  - Baki dimuat semula apabila tetingkap kembali fokus
+- Menu Treasury dalam UserMenu **dikekalkan** sebagai pilihan kedua
+
 ## [1.11.1] - 2026-10-18
 
 ### Fixed

@@ -1,7 +1,8 @@
 import React from 'react';
-import { X } from 'lucide-react';
+import { Wallet, X, Zap } from 'lucide-react';
 import { useLangStore } from '../store/useLangStore';
 import { useMarketStore, ALL_ASSETS } from '../store/useMarketStore';
+import { useCoreNodeBalance } from '../hooks/useTreasury';
 import { WatchlistItem } from './WatchlistItem';
 
 interface SidebarProps {
@@ -13,6 +14,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
   const { t } = useLangStore();
   const activeSymbol = useMarketStore((s) => s.activeSymbol);
   const setActiveSymbol = useMarketStore((s) => s.setActiveSymbol);
+  const coreBalance = useCoreNodeBalance(true);
 
   return (
     <>
@@ -31,6 +33,29 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
           open ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
+        {/* Akses pantas Treasury + baki Core Node */}
+        <div className="p-3 border-b border-bg-border">
+          <a
+            href="/treasury"
+            onClick={onClose}
+            aria-label={t('treasury.title')}
+            className="flex items-center justify-between gap-2 rounded-lg border border-accent-primary/25 bg-accent-primary/[0.04] px-3 py-2.5 transition-colors hover:border-accent-primary/50 hover:bg-accent-primary/[0.07]"
+          >
+            <span className="flex items-center gap-2.5 min-w-0">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-accent-primary/10 text-accent-primary">
+                <Wallet size={15} strokeWidth={1.5} />
+              </span>
+              <span className="truncate text-sm font-medium text-text-primary">
+                {t('treasury.title')}
+              </span>
+            </span>
+            <span className="flex shrink-0 items-center gap-1 rounded-full border border-accent-primary/30 px-2 py-0.5 font-mono text-[11px] text-accent-primary tabular-nums">
+              <Zap size={10} strokeWidth={2} />
+              {coreBalance === null ? '—' : coreBalance.toLocaleString()}
+            </span>
+          </a>
+        </div>
+
         {/* Kepala watchlist */}
         <div className="px-4 py-3 flex items-center justify-between border-b border-bg-border">
           <span className="text-xs uppercase tracking-wider text-text-secondary font-medium">

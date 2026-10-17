@@ -153,3 +153,41 @@ export function useTreasury(enabled: boolean): UseTreasuryResult {
 
   return { treasury, ledger, loading, failed, transfer, refresh };
 }
+
+/**
+ * Baki Core Node sahaja — ringan untuk badge Sidebar.
+ * Dimuat semula apabila tetingkap kembali fokus (contoh: selepas pindahan).
+ */
+export function useCoreNodeBalance(enabled: boolean): number | null {
+  const [balance, setBalance] = useState<number | null>(null);
+
+  useEffect(() => {
+    const client = supabase;
+    if (!enabled || !client) return;
+
+    let cancelled = false;
+
+    const load = async () => {
+      try {
+        const { data } = await client.from('treasury').select('core_node').maybeSingle();
+        if (cancelled || !data) return;
+        setBalance(toNumber((data as { core_node?: number }).core_node));
+      } catch {
+        // Badge sahaja — gagal senyap
+      }
+    };
+
+    void load();
+    const onFocus = () => {
+      void load();
+    };
+    window.addEventListener('focus', onFocus);
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener('focus', onFocus);
+    };
+  }, [enabled]);
+
+  return balance;
+}
