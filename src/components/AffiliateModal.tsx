@@ -48,14 +48,39 @@ export const AffiliateModal: React.FC<AffiliateModalProps> = ({ open, onClose })
 
   const handleCopy = async () => {
     if (!link) return;
+
+    let ok = false;
+
     try {
-      await navigator.clipboard.writeText(link);
-      setCopied(true);
-      if (timerRef.current) clearTimeout(timerRef.current);
-      timerRef.current = setTimeout(() => setCopied(false), 2000);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(link);
+        ok = true;
+      }
     } catch {
-      // Clipboard disekat — pengguna boleh salin manual dari input
+      // Clipboard API disekat — cuba fallback di bawah
     }
+
+    if (!ok) {
+      try {
+        const area = document.createElement('textarea');
+        area.value = link;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        ok = document.execCommand('copy');
+        document.body.removeChild(area);
+      } catch {
+        ok = false;
+      }
+    }
+
+    if (!ok) return;
+
+    setCopied(true);
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => setCopied(false), 2000);
   };
 
   return (
