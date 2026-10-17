@@ -33,13 +33,13 @@ const SOURCES: readonly WalletKey[] = ['vant_reserve', 'core_node', 'alpha_vault
 const WALLETS: ReadonlyArray<{
   key: WalletKey;
   icon: React.ReactNode;
-  unit: 'credit' | 'rm';
+  unit: 'credit' | 'usd';
   accent?: boolean;
 }> = [
   { key: 'vant_reserve', icon: <Wallet size={16} strokeWidth={1.5} />, unit: 'credit' },
   { key: 'core_node', icon: <Coins size={16} strokeWidth={1.5} />, unit: 'credit', accent: true },
   { key: 'alpha_vault', icon: <TrendingUp size={16} strokeWidth={1.5} />, unit: 'credit' },
-  { key: 'settlement_vault', icon: <Landmark size={16} strokeWidth={1.5} />, unit: 'rm' },
+  { key: 'settlement_vault', icon: <Landmark size={16} strokeWidth={1.5} />, unit: 'usd' },
 ];
 
 /**
@@ -202,8 +202,8 @@ export const TreasuryPage: React.FC = () => {
               {WALLETS.map((wallet) => {
                 const balance = treasury[wallet.key];
                 const value =
-                  wallet.unit === 'rm'
-                    ? formatCurrency(balance, 'MYR')
+                  wallet.unit === 'usd'
+                    ? formatCurrency(balance)
                     : formatCredits(balance, language);
 
                 return (
@@ -433,7 +433,7 @@ export const TreasuryPage: React.FC = () => {
                       const positive = row.amount >= 0;
                       const isMoney = row.wallet === 'settlement_vault';
                       const display = isMoney
-                        ? formatCurrency(Math.abs(row.amount), 'MYR')
+                        ? formatCurrency(Math.abs(row.amount))
                         : formatCredits(Math.abs(row.amount), language);
 
                       return (

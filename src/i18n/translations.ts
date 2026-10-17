@@ -189,12 +189,12 @@ export const translations = {
       loading: 'Memuatkan dompet...',
       primary: 'Utama',
       totalCredits: 'Jumlah kredit',
-      unit: { credit: 'kredit', rm: 'RM' },
+      unit: { credit: 'kredit' },
       wallets: {
         vant_reserve: { name: 'VANT Reserve', desc: 'Kredit top-up (tidak boleh ditukar kepada tunai)' },
         core_node: { name: 'Core Node', desc: 'Kredit utama & bonus alu-aluan', note: 'Kredit Core Node hanya untuk penggunaan AI.' },
         alpha_vault: { name: 'Alpha Vault', desc: 'Diperuntukkan untuk auto-trade' },
-        settlement_vault: { name: 'Settlement Vault', desc: 'Komisen tunai (RM)' }
+        settlement_vault: { name: 'Settlement Vault', desc: 'Komisen tunai (USD)' }
       },
       transfer: {
         title: 'Pindah kredit',
@@ -651,12 +651,12 @@ export const translations = {
       loading: 'Loading wallets...',
       primary: 'Primary',
       totalCredits: 'Total credits',
-      unit: { credit: 'credits', rm: 'RM' },
+      unit: { credit: 'credits' },
       wallets: {
         vant_reserve: { name: 'VANT Reserve', desc: 'Top-up credits (cannot be converted to cash)' },
         core_node: { name: 'Core Node', desc: 'Main credits & welcome bonus', note: 'Core Node credits are for AI usage only.' },
         alpha_vault: { name: 'Alpha Vault', desc: 'Allocated for auto-trade' },
-        settlement_vault: { name: 'Settlement Vault', desc: 'Cash commissions (RM)' }
+        settlement_vault: { name: 'Settlement Vault', desc: 'Cash commissions (USD)' }
       },
       transfer: {
         title: 'Transfer credits',

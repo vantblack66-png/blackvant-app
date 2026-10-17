@@ -3,6 +3,17 @@
 Semua perubahan penting projek ini didokumentasikan dalam fail ini.
 Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.13.2] - 2026-10-18
+
+### Changed
+- **App kini guna USD sahaja** (tiada lagi RM)
+  - Settlement Vault → `$1,234.50` (format en-US)
+  - Ledger settlement → USD
+  - Label dompet: “Komisen tunai (USD)” / “Cash commissions (USD)”
+  - Kunci `treasury.unit.rm` dibuang
+  - Utiliti `formatCurrency()` kini **USD sahaja** (tiada parameter MYR)
+  - Pricing: “Harga dalam USD”
+
 ## [1.13.1] - 2026-10-18
 
 ### Fixed

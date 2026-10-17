@@ -1,32 +1,24 @@
 /**
  * Utiliti format paparan — mata wang & kredit.
  *
- * Semua paparan mata wang dalam app MESTI melalui formatCurrency()
- * supaya simbol dan locale konsisten (tiada campuran $ / RM).
+ * BlackVant menggunakan **USD sahaja** untuk semua paparan mata wang.
+ * Tiada MYR/RM di mana-mana bahagian app.
  */
 
-export type CurrencyCode = 'MYR' | 'USD';
-
-/** Locale rasmi bagi setiap mata wang */
-const CURRENCY_LOCALE: Record<CurrencyCode, string> = {
-  MYR: 'ms-MY',
-  USD: 'en-US',
-};
-
 /**
- * Format jumlah sebagai mata wang.
+ * Format jumlah sebagai USD.
  *
- *   formatCurrency(1234.5, 'MYR') → "RM 1,234.50"
- *   formatCurrency(1234.5, 'USD') → "$1,234.50"
+ *   formatCurrency(1234.5) → "$1,234.50"
+ *   formatCurrency(0)      → "$0.00"
  *
  * Nilai tidak sah (NaN/Infinity) dianggap 0.
  */
-export function formatCurrency(amount: number, currency: CurrencyCode): string {
+export function formatCurrency(amount: number): string {
   const value = Number.isFinite(amount) ? amount : 0;
 
-  return new Intl.NumberFormat(CURRENCY_LOCALE[currency], {
+  return new Intl.NumberFormat('en-US', {
     style: 'currency',
-    currency,
+    currency: 'USD',
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(value);

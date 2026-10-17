@@ -122,7 +122,7 @@ Secrets yang diperlukan (GitHub → Settings → Secrets and variables → Actio
 | VANT Reserve | Top-up tunai | RM |
 | Core Node | Kredit utama + bonus alu-aluan 50 | kredit |
 | Alpha Vault | Auto-trade | kredit |
-| Settlement Vault | Komisen tunai | RM |
+| Settlement Vault | Komisen tunai | USD |
 
 - Semua mutasi melalui RPC **`treasury_transfer`** (`security definer`) — frontend tidak
   menolak/menambah baki.
