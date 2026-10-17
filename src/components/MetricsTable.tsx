@@ -45,7 +45,7 @@ const MetricItem: React.FC<MetricItemProps> = ({
   statusTone = 'neutral',
   barPercent,
 }) => (
-  <div className="flex flex-col gap-1 md:flex-row md:items-center md:justify-between bg-border/20 md:bg-transparent rounded-md md:rounded-none p-3 md:p-0 md:py-3 md:border-b md:border-border/40 md:last:border-b-0">
+  <div className="flex flex-col gap-1 md:flex-row md:items-center md:justify-between bg-border/20 md:bg-transparent rounded-md md:rounded-none px-3 py-3 md:px-0 md:border-b md:border-white/10 md:last:border-b-0">
     {/* Label + ikon */}
     <div className="flex items-center gap-1.5 min-w-0">
       <span className="text-text-tertiary shrink-0">{icon}</span>
