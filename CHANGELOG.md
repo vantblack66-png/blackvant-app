@@ -3,6 +3,26 @@
 Semua perubahan penting projek ini didokumentasikan dalam fail ini.
 Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.10.0] - 2026-10-18
+
+### Added
+- **Landing page awam (`/`)** — `src/pages/LandingPage.tsx`
+  - Navbar (Features, Pricing, Affiliate, Log In, Get Started)
+  - Hero "Signal, not noise." + mockup terminal CSS/SVG (tanpa imej)
+  - Grid ciri (AI Analysis, Radar Alerts, Live Metrics)
+  - Seksyen Pricing (Early Access percuma / Pro akan datang)
+  - Seksyen Affiliate + banner `?ref=` (“Anda dijemput! 500 kredit”)
+  - Footer + amaran risiko dwibahasa
+- **Routing baharu**: `/` landing · `/login` auth · `/app` dashboard (protected)
+- `Go to Dashboard` di navbar apabila sudah log masuk
+- `Redirect` komponen (login → `/app`)
+
+### Changed
+- Dashboard dipindah ke `src/pages/DashboardPage.tsx`
+  - Sambungan WebSocket/data hanya bermula di `/app`
+- `notFound.cta` → “Kembali ke laman utama”
+- `html { scroll-behavior: smooth }`
+
 ## [1.9.0] - 2026-10-18
 
 ### Added

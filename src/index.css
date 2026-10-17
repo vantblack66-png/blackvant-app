@@ -12,6 +12,11 @@
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
   }
 
+  /* Anchor landing page — scroll lembut */
+  html {
+    scroll-behavior: smooth;
+  }
+
   /* Scrollbar — halus, gaya premium */
   ::-webkit-scrollbar {
     @apply w-2;

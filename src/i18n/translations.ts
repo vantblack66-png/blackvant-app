@@ -54,7 +54,7 @@ export const translations = {
       code: '404',
       title: 'Halaman tidak dijumpai',
       message: 'Halaman yang anda cari tidak wujud atau telah dipindahkan.',
-      cta: 'Kembali ke dashboard'
+      cta: 'Kembali ke laman utama'
     },
 
     // Auth (Supabase)
@@ -102,6 +102,82 @@ export const translations = {
       loading: 'Memuatkan...',
       error: 'Gagal memuatkan statistik. Cuba lagi.',
       close: 'Tutup'
+    },
+
+    // Landing page (awam)
+    landing: {
+      nav: {
+        features: 'Ciri',
+        pricing: 'Harga',
+        affiliate: 'Affiliate',
+        login: 'Log Masuk',
+        getStarted: 'Mula Sekarang',
+        dashboard: 'Ke Dashboard'
+      },
+      invited: 'Anda dijemput! Dapatkan 500 kredit percuma.',
+      hero: {
+        tagline: 'Kecerdasan Pasaran Berkuasa AI',
+        title: 'Signal, not noise.',
+        subtitle: 'Terminal intelijen peribadi untuk pedagang serius. Data masa nyata, analisis teknikal, dan insight AI untuk Kripto, Emas, dan Perak.',
+        cta: 'Mula Percuma',
+        ctaInvited: 'Tuntut 500 Kredit & Mula',
+        secondary: 'Lihat ciri'
+      },
+      stats: {
+        assets: '10 aset',
+        assetsLabel: 'Kripto, emas & perak',
+        live: 'Live',
+        liveLabel: 'Suapan data pasaran',
+        scan: '24/7',
+        scanLabel: 'Imbasan pola AI'
+      },
+      features: {
+        eyebrow: 'Ciri',
+        title: 'Dibina untuk fokus.',
+        subtitle: 'Semua yang anda perlu untuk membaca pasaran — tiada yang berlebihan.',
+        ai: {
+          title: 'Analisis AI',
+          desc: 'Tanya terminal tentang kondisi pasaran dan dapatkan jawapan berpandukan data harga langsung, bukan komen generik.'
+        },
+        radar: {
+          title: 'Alert Radar',
+          desc: 'Pengesanan pola automatik — breakout, persilangan MACD, RSI ekstrem — diimbas seluruh aset setiap 30 saat.'
+        },
+        metrics: {
+          title: 'Metrik Live',
+          desc: 'RSI, MACD, purata bergerak dan volum, dikira semula secara langsung untuk 10 aset pada setiap timeframe.'
+        }
+      },
+      pricing: {
+        eyebrow: 'Harga',
+        title: 'Mula percuma. Kekal peribadi.',
+        subtitle: 'Akses awal adalah percuma sementara kami menyiapkan pelan berbayar.',
+        freeTitle: 'Akses Awal',
+        freePrice: 'Percuma',
+        freeDesc: 'Dashboard penuh, tanpa kad kredit.',
+        freeCta: 'Mula Percuma',
+        proTitle: 'Pro',
+        proPrice: 'Akan datang',
+        proDesc: 'AI tanpa had, alert keutamaan, dan banyak lagi.',
+        proCta: 'Sertai senarai menunggu',
+        note: 'Tiada kad kredit diperlukan. Data anda kekal milik anda.'
+      },
+      affiliate: {
+        eyebrow: 'Affiliate',
+        title: 'Jemput kawan, kumpul kredit.',
+        desc: 'Kongsi pautan jemputan peribadi anda. Apabila rakan menyertai, anda dapat 500 kredit — automatik, dipantau dalam dashboard.',
+        perk1: 'Pautan referral unik pada setiap akaun',
+        perk2: '500 kredit bagi setiap pendaftaran disahkan',
+        perk3: 'Pemantauan jemputan & kredit secara langsung',
+        cta: 'Ketahui Lanjut'
+      },
+      footer: {
+        tagline: 'Intelijen pasaran peribadi.',
+        product: 'Produk',
+        account: 'Akaun',
+        disclaimer: 'Amaran risiko: Dagangan kripto, emas dan perak melibatkan risiko kerugian yang besar. BlackVant menyediakan alat analisis, bukan nasihat kewangan.',
+        rights: 'Hak cipta terpelihara.'
+      }
     },
 
     // Radar AI
@@ -328,7 +404,7 @@ export const translations = {
       code: '404',
       title: 'Page not found',
       message: 'The page you are looking for does not exist or has been moved.',
-      cta: 'Back to dashboard'
+      cta: 'Back to home'
     },
 
     // Auth (Supabase)
@@ -376,6 +452,82 @@ export const translations = {
       loading: 'Loading...',
       error: 'Failed to load stats. Try again.',
       close: 'Close'
+    },
+
+    // Landing page (public)
+    landing: {
+      nav: {
+        features: 'Features',
+        pricing: 'Pricing',
+        affiliate: 'Affiliate',
+        login: 'Log In',
+        getStarted: 'Get Started',
+        dashboard: 'Go to Dashboard'
+      },
+      invited: "You've been invited! Get 500 free credits.",
+      hero: {
+        tagline: 'AI-Powered Market Intelligence',
+        title: 'Signal, not noise.',
+        subtitle: 'The private intelligence terminal for serious traders. Real-time data, technical analysis, and AI insights for Crypto, Gold, and Silver.',
+        cta: 'Start for Free',
+        ctaInvited: 'Claim 500 Free Credits & Start',
+        secondary: 'Explore features'
+      },
+      stats: {
+        assets: '10 assets',
+        assetsLabel: 'Crypto, gold & silver',
+        live: 'Live',
+        liveLabel: 'Market data feed',
+        scan: '24/7',
+        scanLabel: 'AI pattern scan'
+      },
+      features: {
+        eyebrow: 'Features',
+        title: 'Built for focus.',
+        subtitle: 'Everything you need to read the market — nothing you don’t.',
+        ai: {
+          title: 'AI Analysis',
+          desc: 'Ask the terminal about market conditions and get answers grounded in live price data, not generic commentary.'
+        },
+        radar: {
+          title: 'Radar Alerts',
+          desc: 'Automatic pattern detection — breakouts, MACD crosses, RSI extremes — scanned across all assets every 30 seconds.'
+        },
+        metrics: {
+          title: 'Live Metrics',
+          desc: 'RSI, MACD, moving averages and volume, recalculated in real time for 10 assets on every timeframe.'
+        }
+      },
+      pricing: {
+        eyebrow: 'Pricing',
+        title: 'Start free. Stay private.',
+        subtitle: 'Early access is free while we finish the paid tiers.',
+        freeTitle: 'Early Access',
+        freePrice: 'Free',
+        freeDesc: 'Full dashboard, no card required.',
+        freeCta: 'Start for Free',
+        proTitle: 'Pro',
+        proPrice: 'Coming soon',
+        proDesc: 'Unlimited AI, priority alerts, and more.',
+        proCta: 'Join the waitlist',
+        note: 'No credit card required. Your data stays yours.'
+      },
+      affiliate: {
+        eyebrow: 'Affiliate',
+        title: 'Invite friends, earn credits.',
+        desc: 'Share your private invite link. When a friend joins, you earn 500 credits — automatically, tracked in your dashboard.',
+        perk1: 'Unique referral link on every account',
+        perk2: '500 credits per verified signup',
+        perk3: 'Live invite and credit tracking',
+        cta: 'Learn More'
+      },
+      footer: {
+        tagline: 'Private market intelligence.',
+        product: 'Product',
+        account: 'Account',
+        disclaimer: 'Risk warning: Trading crypto, gold and silver involves substantial risk of loss. BlackVant provides analysis tools, not financial advice.',
+        rights: 'All rights reserved.'
+      }
     },
 
     // Radar AI

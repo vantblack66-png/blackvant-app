@@ -108,6 +108,7 @@ Secrets yang diperlukan (GitHub → Settings → Secrets and variables → Actio
 
 ## Auth (Supabase)
 
+- Laluan: **`/`** landing awam · **`/login`** log masuk · **`/app`** dashboard (protected)
 - URL + anon key dibakar semasa **build** (`VITE_*`) — bukan runtime.
 - Anon key ialah kunci awam; **jangan** guna `service_role` di frontend.
 - Jika env tiada, aplikasi berjalan dalam mod terbuka (tanpa login).
