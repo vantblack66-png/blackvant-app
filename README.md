@@ -126,7 +126,8 @@ Secrets yang diperlukan (GitHub → Settings → Secrets and variables → Actio
 
 - Semua mutasi melalui RPC **`treasury_transfer`** (`security definer`) — frontend tidak
   menolak/menambah baki.
-- Pindahan dibenarkan: **Core Node ↔ Alpha Vault** sahaja (tiada overdraft).
+- Arah dibenarkan: **VANT Reserve → Core/Alpha** dan **Core ↔ Alpha**.
+  Kredit **tidak boleh** dikembalikan ke VANT Reserve (tidak boleh jadi tunai).
 - `treasury_admin_credit` (service_role) untuk top-up/komisen.
 - Setiap pergerakan ditulis ke `ledger` (atomik). Halaman: `/treasury` (protected).
 

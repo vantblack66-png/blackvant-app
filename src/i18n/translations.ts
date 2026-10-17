@@ -190,14 +190,18 @@ export const translations = {
       totalCredits: 'Jumlah kredit',
       unit: { credit: 'kredit', rm: 'RM' },
       wallets: {
-        vant_reserve: { name: 'VANT Reserve', desc: 'Top-up wang tunai' },
+        vant_reserve: { name: 'VANT Reserve', desc: 'Kredit top-up (tidak boleh ditukar kepada tunai)' },
         core_node: { name: 'Core Node', desc: 'Kredit utama & bonus alu-aluan' },
         alpha_vault: { name: 'Alpha Vault', desc: 'Diperuntukkan untuk auto-trade' },
         settlement_vault: { name: 'Settlement Vault', desc: 'Komisen tunai (RM)' }
       },
       transfer: {
         title: 'Pindah kredit',
-        desc: 'Pindahan hanya dibenarkan antara Core Node dan Alpha Vault.',
+        desc: 'VANT Reserve → Core Node / Alpha Vault · Core Node ↔ Alpha Vault. Kredit tidak boleh dikembalikan ke VANT Reserve.',
+        from: 'Dari',
+        to: 'Ke',
+        quickCore: 'Ke Core',
+        quickAlpha: 'Ke Alpha',
         toAlpha: 'Core → Alpha',
         toCore: 'Alpha → Core',
         amount: 'Jumlah',
@@ -591,14 +595,18 @@ export const translations = {
       totalCredits: 'Total credits',
       unit: { credit: 'credits', rm: 'RM' },
       wallets: {
-        vant_reserve: { name: 'VANT Reserve', desc: 'Cash top-ups' },
+        vant_reserve: { name: 'VANT Reserve', desc: 'Top-up credits (cannot be converted to cash)' },
         core_node: { name: 'Core Node', desc: 'Main credits & welcome bonus' },
         alpha_vault: { name: 'Alpha Vault', desc: 'Allocated for auto-trade' },
         settlement_vault: { name: 'Settlement Vault', desc: 'Cash commissions (RM)' }
       },
       transfer: {
         title: 'Transfer credits',
-        desc: 'Transfers are only allowed between Core Node and Alpha Vault.',
+        desc: 'VANT Reserve → Core Node / Alpha Vault · Core Node ↔ Alpha Vault. Credits cannot be moved back to VANT Reserve.',
+        from: 'From',
+        to: 'To',
+        quickCore: 'To Core',
+        quickAlpha: 'To Alpha',
         toAlpha: 'Core → Alpha',
         toCore: 'Alpha → Core',
         amount: 'Amount',

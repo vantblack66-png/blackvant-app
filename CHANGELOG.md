@@ -3,6 +3,19 @@
 Semua perubahan penting projek ini didokumentasikan dalam fail ini.
 Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.11.1] - 2026-10-18
+
+### Fixed
+- **Peraturan pindahan Treasury (blueprint sebenar)**
+  - ✅ `vant_reserve → core_node`
+  - ✅ `vant_reserve → alpha_vault`
+  - ✅ `core_node ↔ alpha_vault`
+  - ❌ `core_node`/`alpha_vault → vant_reserve` (kredit tidak boleh jadi tunai)
+  - `settlement_vault` kekal admin/sistem sahaja
+- VANT Reserve kini dipaparkan sebagai **kredit** (bukan RM)
+- Kad VANT Reserve: butang pantas **“→ Ke Core”** dan **“→ Ke Alpha”**
+- Borang pindahan: dropdown **Dari/Ke** — hanya arah sah dipaparkan (auto-reset bila tukar sumber)
+
 ## [1.11.0] - 2026-10-18
 
 ### Added
