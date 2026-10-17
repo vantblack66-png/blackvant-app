@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { AssetSymbol } from '../types/market';
 
 interface CoinIconProps {
@@ -20,7 +21,7 @@ const COIN_CONFIG: Record<AssetSymbol, { text: string; color: string }> = {
 };
 
 /** Lencana bulat berwarna untuk setiap aset (ganti ikon coin) */
-export default function CoinIcon({ symbol, size = 24 }: CoinIconProps) {
+function CoinIcon({ symbol, size = 24 }: CoinIconProps) {
   const config = COIN_CONFIG[symbol];
   if (!config) return null;
 
@@ -39,3 +40,5 @@ export default function CoinIcon({ symbol, size = 24 }: CoinIconProps) {
     </div>
   );
 }
+
+export default memo(CoinIcon);

@@ -49,7 +49,7 @@ const MetricItem: React.FC<MetricItemProps> = ({
     {/* Label + ikon */}
     <div className="flex items-center gap-1.5 min-w-0">
       <span className="text-text-tertiary shrink-0">{icon}</span>
-      <span className="text-[10px] md:text-sm text-text-secondary uppercase md:normal-case truncate">
+      <span className="text-xs md:text-sm text-text-secondary uppercase md:normal-case truncate">
         {label}
       </span>
     </div>
@@ -67,9 +67,9 @@ const MetricItem: React.FC<MetricItemProps> = ({
 
     {/* Bar visual (mobile) — khas untuk RSI */}
     {barPercent !== undefined && (
-      <div className="w-full md:hidden h-1 bg-border rounded overflow-hidden">
+      <div className="w-full md:hidden h-1 bg-border rounded-full overflow-hidden">
         <div
-          className={`h-1 rounded ${
+          className={`h-1 rounded-full ${
             barPercent > 70 ? 'bg-accent-down' : barPercent < 30 ? 'bg-accent-up' : 'bg-accent-ai'
           }`}
           style={{ width: `${Math.max(2, Math.min(100, barPercent))}%` }}
@@ -165,7 +165,7 @@ export const MetricsTable: React.FC = () => {
   const volumeTrend: Trend = volumeStatus === 'high' ? 'up' : volumeStatus === 'low' ? 'down' : 'flat';
 
   return (
-    <div className="panel p-6">
+    <div className="panel p-4 md:p-6">
       <h3 className="font-semibold mb-3">{t('metrics.title')}</h3>
 
       <div className="grid grid-cols-2 gap-3 md:block md:space-y-0 text-sm">

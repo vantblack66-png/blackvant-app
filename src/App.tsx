@@ -105,7 +105,7 @@ function App() {
     }`;
 
   return (
-    <div className="h-screen flex flex-col bg-base pb-24 md:pb-0">
+    <div className="h-screen flex flex-col bg-base pb-24 md:pb-0 overflow-x-hidden">
       {/* Header */}
       <Header onMenuClick={() => setSidebarOpen(true)} />
 
@@ -123,7 +123,7 @@ function App() {
         {/* Kawasan chart + metrik */}
         <div className="flex flex-col min-w-0 md:flex-1">
           {/* Chart */}
-          <div ref={chartRef} className="h-[55vh] md:h-auto md:flex-1 min-h-0">
+          <div ref={chartRef} className="h-[55vh] md:h-auto md:flex-1 min-h-0 pt-2 md:pt-0">
             <ChartPanel />
           </div>
 

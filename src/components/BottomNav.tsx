@@ -27,7 +27,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
 
   // Item nav — aktif = gold + titik penunjuk (ikut mockup)
   const itemClass = (section: NavSection) =>
-    `relative flex-1 flex flex-col items-center justify-center gap-1 text-[10px] font-medium transition-colors ${
+    `relative flex-1 flex flex-col items-center justify-center gap-1 px-3 py-2 text-[10px] font-medium transition-colors ${
       active === section ? 'text-accent-primary' : 'text-text-secondary'
     }`;
 
@@ -37,7 +37,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     }`;
 
   return (
-    <nav className="fixed bottom-3 inset-x-3 h-16 rounded-2xl border border-bg-border bg-bg-panel/95 backdrop-blur flex items-stretch md:hidden z-20 overflow-hidden">
+    <nav className="fixed bottom-4 inset-x-4 h-16 rounded-full border border-bg-border bg-bg-panel/95 backdrop-blur flex items-stretch md:hidden z-20 overflow-hidden">
       <button onClick={onMenu} className={itemClass('menu')} aria-label={t('nav.menu')}>
         <Menu size={18} strokeWidth={1.5} />
         <span>{t('nav.menu')}</span>
@@ -66,7 +66,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         <span className="relative">
           <Bell size={18} strokeWidth={1.5} />
           {alertCount > 0 && (
-            <span className="absolute -top-1.5 -right-2 px-1 rounded-full bg-accent-primary text-bg-base text-[9px] font-bold leading-4 min-w-4 text-center">
+            <span className="absolute -top-1 -right-1.5 flex items-center justify-center w-4 h-4 rounded-full bg-accent-primary text-bg-base text-[10px] font-bold leading-none">
               {alertCount > 99 ? '99+' : alertCount}
             </span>
           )}

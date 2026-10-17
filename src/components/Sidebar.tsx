@@ -11,7 +11,8 @@ interface SidebarProps {
 
 export const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
   const { t } = useLangStore();
-  const { activeSymbol, setActiveSymbol } = useMarketStore();
+  const activeSymbol = useMarketStore((s) => s.activeSymbol);
+  const setActiveSymbol = useMarketStore((s) => s.setActiveSymbol);
 
   return (
     <>

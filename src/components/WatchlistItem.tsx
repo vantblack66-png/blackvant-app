@@ -12,12 +12,12 @@ interface WatchlistItemProps {
   onClick: () => void;
 }
 
-export const WatchlistItem: React.FC<WatchlistItemProps> = ({
+export const WatchlistItem = React.memo(function WatchlistItem({
   symbol,
   name,
   active,
   onClick
-}) => {
+}: WatchlistItemProps) {
   const { t } = useLangStore();
   // Sinyal LIVE dari candle aset ini (bukan dummy)
   const signal = useLiveSignal(symbol);
@@ -69,4 +69,4 @@ export const WatchlistItem: React.FC<WatchlistItemProps> = ({
       </div>
     </button>
   );
-};
+});

@@ -7,7 +7,7 @@ import { useMarketStore } from '../store/useMarketStore';
 export const NewsPanel: React.FC = () => {
   const { t, language } = useLangStore();
   const { newsItems, isLoading, lastUpdated, error, fetchNews } = useNewsStore();
-  const { activeSymbol } = useMarketStore();
+  const activeSymbol = useMarketStore((s) => s.activeSymbol);
 
   useEffect(() => {
     // Muat berita bila panel dibuka + auto-refresh setiap 5 minit

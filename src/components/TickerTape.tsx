@@ -7,8 +7,7 @@ import { useMarketStore, ALL_ASSETS } from '../store/useMarketStore';
 const TICKER_DUPLICATES = 3;
 
 const TickerTapeItem: React.FC<{ symbol: AssetSymbol }> = ({ symbol }) => {
-  const { candles } = useMarketStore();
-  const currentCandles = candles[symbol];
+  const currentCandles = useMarketStore((s) => s.candles[symbol]);
   const volume = currentCandles?.[currentCandles.length - 1]?.volume || 0;
 
   return (

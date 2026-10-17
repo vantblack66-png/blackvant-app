@@ -3,6 +3,26 @@
 Semua perubahan penting projek ini didokumentasikan dalam fail ini.
 Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.7.0] - 2026-10-18
+
+### Changed (Prestasi)
+- **Selector Zustand** — `Header`, `Sidebar`, `NewsPanel`, `PredictionLog`, `TickerTape`
+  tidak lagi melanggan seluruh store (dulu re-render setiap flush 500ms)
+- `WatchlistItem` + `CoinIcon` dibalut `React.memo`
+- `TickerTapeItem` melanggan `candles[symbol]` sahaja
+
+### Changed (Mobile)
+- Header: pill koneksi tunjuk **dot sahaja** di mobile (`hidden sm:inline` pada teks)
+- Metrik: padding kad `12px`, gap `12px`, label `text-xs`, bar RSI `h-1 rounded-full`,
+  panel `p-4 md:p-6`
+- Chart: `pt-2` di mobile (nafas dari ticker)
+- Bottom nav: terapung `bottom-4`, `rounded-full`, butang `px-3 py-2`, badge alert `16×16 text-[10px]`
+- Root `overflow-x-hidden` (tiada scroll mendatar)
+
+### Disahkan
+- WebSocket/interval/observer semua dibersihkan pada unmount
+- Chart guna `series.update()` (inkremental), bukan `setData()` setiap tick
+
 ## [1.6.0] - 2026-10-17
 
 ### Added

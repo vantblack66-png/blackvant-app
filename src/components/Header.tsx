@@ -15,8 +15,13 @@ const TIMEFRAMES: Timeframe[] = ['1m', '5m', '15m', '1h', '4h', '1d'];
 
 export const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
   const { t, language, toggleLanguage } = useLangStore();
-  const { activeSymbol, timeframe, setTimeframe, connectionStatus, refreshData, lastUpdated } =
-    useMarketStore();
+  // Selector berasingan — elak re-render seluruh Header bila candle berubah
+  const activeSymbol = useMarketStore((s) => s.activeSymbol);
+  const timeframe = useMarketStore((s) => s.timeframe);
+  const setTimeframe = useMarketStore((s) => s.setTimeframe);
+  const connectionStatus = useMarketStore((s) => s.connectionStatus);
+  const refreshData = useMarketStore((s) => s.refreshData);
+  const lastUpdated = useMarketStore((s) => s.lastUpdated);
 
   // Warna dot ikut status koneksi
   const dotClass: Record<typeof connectionStatus, string> = {
@@ -111,9 +116,9 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
         </button>
 
         {/* Status koneksi + jam — pill gelap */}
-        <div className="flex items-center gap-2 bg-bg-panel border border-bg-border rounded-md px-2 py-1 md:px-2.5">
-          <span className={`w-1.5 h-1.5 rounded-full ${dotClass[connectionStatus]}`} />
-          <span className="text-[10px] md:text-[11px] text-text-secondary font-mono">
+        <div className="flex items-center gap-2 bg-bg-panel border border-bg-border rounded-md px-2 py-1.5 md:px-2.5 md:py-1">
+          <span className={`w-2 h-2 md:w-1.5 md:h-1.5 rounded-full ${dotClass[connectionStatus]}`} />
+          <span className="hidden sm:inline text-[10px] md:text-[11px] text-text-secondary font-mono">
             {t('header.connection.' + connectionStatus)}
           </span>
           <span className="hidden lg:block">

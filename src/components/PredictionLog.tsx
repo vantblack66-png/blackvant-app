@@ -4,7 +4,7 @@ import { useMarketStore } from '../store/useMarketStore';
 
 export const PredictionLog: React.FC = () => {
   const { t, language } = useLangStore();
-  const { predictions } = useMarketStore();
+  const predictions = useMarketStore((s) => s.predictions);
 
   const formatTime = (timestamp: number): string => {
     return new Date(timestamp * 1000).toLocaleTimeString(
