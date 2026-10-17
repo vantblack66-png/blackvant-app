@@ -34,6 +34,18 @@ const RISK_CLASS: Record<'low' | 'medium' | 'high', string> = {
   high: 'text-down border-down/30 bg-down/10',
 };
 
+/** Pasaran yang tersedia untuk simulasi bot */
+const MARKETS: ReadonlyArray<{ key: BotAsset; label: string }> = [
+  { key: 'BTCUSD', label: 'BTC' },
+  { key: 'ETHUSD', label: 'ETH' },
+  { key: 'XPTUSD', label: 'XPT' },
+  { key: 'XPDUSD', label: 'XPD' },
+  { key: 'COPPERUSD', label: 'CU' },
+  { key: 'WTIUSD', label: 'WTI' },
+  { key: 'BRENTUSD', label: 'BRT' },
+  { key: 'NATGASUSD', label: 'NG' },
+];
+
 /**
  * Alpha Vault — simulasi auto-trade (protected /alpha-vault).
  * P&L langsung dari WebSocket Binance; entry/exit dari REST.
@@ -54,11 +66,10 @@ export const AlphaVaultPage: React.FC = () => {
   const [error, setError] = useState<BotErrorCode | null>(null);
   const [settlement, setSettlement] = useState<BotSettlement | null>(null);
 
-  const btcCandles = useMarketStore((s) => s.candles.BTCUSD);
-  const ethCandles = useMarketStore((s) => s.candles.ETHUSD);
+  const candles = useMarketStore((s) => s.candles);
 
   const priceFor = (market: BotAsset): number => {
-    const list = market === 'BTCUSD' ? btcCandles : ethCandles;
+    const list = candles[market];
     if (!list || list.length === 0) return 0;
     return list[list.length - 1].close;
   };
@@ -444,19 +455,19 @@ export const AlphaVaultPage: React.FC = () => {
                   <span className="text-[11px] uppercase tracking-wider text-text-secondary font-medium">
                     {t('alphaVault.asset')}
                   </span>
-                  <div className="mt-1.5 grid grid-cols-2 gap-2">
-                    {(['BTCUSD', 'ETHUSD'] as const).map((market) => (
+                  <div className="mt-1.5 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {MARKETS.map((market) => (
                       <button
-                        key={market}
+                        key={market.key}
                         type="button"
-                        onClick={() => setAsset(market)}
-                        className={`rounded-lg border px-3 py-2.5 text-xs font-medium transition-colors ${
-                          asset === market
+                        onClick={() => setAsset(market.key)}
+                        className={`rounded-lg border px-2 py-2.5 text-xs font-medium transition-colors ${
+                          asset === market.key
                             ? 'border-accent-primary/50 bg-accent-primary/10 text-accent-primary'
                             : 'border-white/10 text-text-secondary hover:text-text-primary'
                         }`}
                       >
-                        {market}
+                        {market.label}
                       </button>
                     ))}
                   </div>

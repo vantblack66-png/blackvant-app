@@ -1,19 +1,23 @@
 /**
- * Hook untuk menyambung data real-time Binance (BTCUSD, ETHUSD).
- * Dipanggil sekali sahaja di App.tsx.
+ * Hook untuk menyambung data real-time Binance.
  *
- * Logik:
- * - Aset crypto (BTC/ETH): REST klines → isi chart, + WebSocket gabungan (live)
- * - Aset bukan crypto (XAU/XAG): tutup WebSocket, kekalkan data dummy
- * - Reconnect dengan exponential backoff bila sambungan putus
+ * Dua sambungan WebSocket:
+ *  - Spot   : wss://stream.binance.com  (PAXG, BTC, ETH, SOL, …)
+ *  - Futures: wss://fstream.binance.com (XPT, XPD, COPPER — TradFi)
+ *
+ * Kemas kini dibatch setiap 500ms untuk elak render berlebihan.
  */
 
 import { useEffect } from 'react';
 import { useMarketStore } from '../store/useMarketStore';
 import {
   binanceSymbolFor,
+  buildFuturesStreamUrl,
   buildStreamUrl,
+  fetchFuturesPrices,
   fetchKlines,
+  futuresStreamSymbols,
+  futuresSymbolFor,
   parseKlineMessage,
 } from '../services/binanceService';
 import { TIMEFRAME_TO_BINANCE } from '../types/market';
@@ -34,20 +38,26 @@ export function useBinanceData(): void {
   const timeframe = useMarketStore((s) => s.timeframe);
 
   useEffect(() => {
-    const isCrypto = Boolean(binanceSymbolFor(activeSymbol));
+    const isBinanceAsset = Boolean(
+      binanceSymbolFor(activeSymbol) ?? futuresSymbolFor(activeSymbol),
+    );
 
-    // 2) Aset bukan crypto (cth XAGUSD) → tutup WebSocket; hook lain uruskan datanya
-    if (!isCrypto) {
+    // Kalau aset bukan Binance (cth XAGUSD), data datang dari hook lain.
+    // WebSocket spot + futures tetap hidup untuk ticker/watchlist.
+    if (!isBinanceAsset) {
       console.log(
-        `[Binance] ${activeSymbol} tiada di Binance — WebSocket ditutup (data dari sumber lain)`,
+        `[Binance] ${activeSymbol} tiada di Binance — data dari sumber lain (WS lain kekal)`,
       );
-      return;
     }
 
     let disposed = false;
-    let socket: WebSocket | null = null;
-    let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
-    let attempt = 0;
+
+    let spotSocket: WebSocket | null = null;
+    let futuresSocket: WebSocket | null = null;
+    let spotReconnectTimer: ReturnType<typeof setTimeout> | null = null;
+    let futuresReconnectTimer: ReturnType<typeof setTimeout> | null = null;
+    let spotAttempt = 0;
+    let futuresAttempt = 0;
 
     const interval = TIMEFRAME_TO_BINANCE[timeframe];
     const { setCandles, setConnectionStatus } = useMarketStore.getState();
@@ -75,62 +85,155 @@ export function useBinanceData(): void {
         console.error('[Binance] gagal ambil klines:', err);
       });
 
-    // 1b) WebSocket gabungan (semua simbol crypto) + 1d) reconnect backoff
-    const scheduleReconnect = () => {
-      if (disposed) return;
-      attempt += 1;
-      const delay = Math.min(RECONNECT_BASE_MS * 2 ** attempt, RECONNECT_MAX_MS);
-      console.log(`[Binance] reconnect dalam ${delay}ms (percubaan ${attempt})`);
-      reconnectTimer = setTimeout(connect, delay);
+    // 1a2) Bootstrap sejarah untuk SEMUA aset Futures (watchlist/heatmap)
+    for (const { asset } of futuresStreamSymbols()) {
+      if (asset === activeSymbol) continue;
+      fetchKlines(asset, interval, 120)
+        .then((candles) => {
+          if (disposed) return;
+          if (candles.length > 0) setCandles(asset, candles);
+        })
+        .catch(() => {
+          // diam — fallback bootstrap sahaja
+        });
+    }
+
+    // 1a3) Polling harga Futures (fallback bila stream senyap / pasaran tutup)
+    const pollFuturesPrices = async () => {
+      try {
+        const prices = await fetchFuturesPrices();
+        if (disposed) return;
+
+        const state = useMarketStore.getState();
+        for (const [key, price] of Object.entries(prices)) {
+          const asset = key as AssetSymbol;
+          const list = state.candles[asset];
+          if (!list || list.length === 0) continue;
+
+          const last = list[list.length - 1];
+          if (price === last.close) continue;
+
+          state.appendCandle(asset, {
+            ...last,
+            close: price,
+            high: Math.max(last.high, price),
+            low: Math.min(last.low, price),
+          });
+        }
+      } catch {
+        // diam — cuba lagi pada selang berikutnya
+      }
     };
 
-    const connect = () => {
+    void pollFuturesPrices();
+    const futuresPriceTimer = setInterval(() => {
+      void pollFuturesPrices();
+    }, 30_000);
+
+    // ── Spot WebSocket ───────────────────────────────────────────────
+    const scheduleSpotReconnect = () => {
+      if (disposed) return;
+      spotAttempt += 1;
+      const delay = Math.min(RECONNECT_BASE_MS * 2 ** spotAttempt, RECONNECT_MAX_MS);
+      console.log(`[Binance] reconnect spot dalam ${delay}ms (percubaan ${spotAttempt})`);
+      spotReconnectTimer = setTimeout(connectSpot, delay);
+    };
+
+    const connectSpot = () => {
       if (disposed) return;
 
       const url = buildStreamUrl(timeframe);
       console.log('[Binance] WebSocket connecting...', url);
       setConnectionStatus('connecting');
 
-      socket = new WebSocket(url);
+      spotSocket = new WebSocket(url);
 
-      socket.onopen = () => {
+      spotSocket.onopen = () => {
         if (disposed) return;
-        attempt = 0;
+        spotAttempt = 0;
         console.log('[Binance] WebSocket connected');
         setConnectionStatus('connected');
       };
 
-      // 1c) Handle mesej → simpan dalam buffer (flush berkala)
-      socket.onmessage = (event) => {
+      spotSocket.onmessage = (event) => {
         if (disposed) return;
         const parsed = parseKlineMessage(event.data as string);
         if (!parsed) return;
         pending.set(parsed.symbol, parsed.candle);
       };
 
-      socket.onerror = () => {
+      spotSocket.onerror = () => {
         if (disposed) return;
         console.warn('[Binance] WebSocket error');
         setConnectionStatus('error');
       };
 
-      socket.onclose = () => {
+      spotSocket.onclose = () => {
         if (disposed) return;
         console.log('[Binance] WebSocket closed — cuba reconnect');
         setConnectionStatus('disconnected');
-        scheduleReconnect();
+        scheduleSpotReconnect();
       };
     };
 
-    connect();
+    // ── Futures WebSocket (TradFi: XPT, XPD, COPPER) ─────────────────
+    const scheduleFuturesReconnect = () => {
+      if (disposed) return;
+      futuresAttempt += 1;
+      const delay = Math.min(RECONNECT_BASE_MS * 2 ** futuresAttempt, RECONNECT_MAX_MS);
+      console.log(`[Binance Futures] reconnect dalam ${delay}ms (percubaan ${futuresAttempt})`);
+      futuresReconnectTimer = setTimeout(connectFutures, delay);
+    };
+
+    const connectFutures = () => {
+      if (disposed) return;
+
+      const url = buildFuturesStreamUrl(timeframe);
+      if (!url) return;
+
+      console.log('[Binance Futures] WebSocket connecting...', url);
+      futuresSocket = new WebSocket(url);
+
+      futuresSocket.onopen = () => {
+        if (disposed) return;
+        futuresAttempt = 0;
+        console.log('[Binance Futures] WebSocket connected');
+      };
+
+      futuresSocket.onmessage = (event) => {
+        if (disposed) return;
+        const parsed = parseKlineMessage(event.data as string);
+        if (!parsed) return;
+        pending.set(parsed.symbol, parsed.candle);
+      };
+
+      futuresSocket.onerror = () => {
+        if (disposed) return;
+        // Status utama dikawal oleh spot — futures hanya log
+        console.warn('[Binance Futures] WebSocket error');
+      };
+
+      futuresSocket.onclose = () => {
+        if (disposed) return;
+        console.log('[Binance Futures] WebSocket closed — cuba reconnect');
+        scheduleFuturesReconnect();
+      };
+    };
+
+    connectSpot();
+    connectFutures();
 
     // 3) Cleanup bila unmount / deps berubah
     return () => {
       disposed = true;
       clearInterval(flushTimer);
-      if (reconnectTimer) clearTimeout(reconnectTimer);
-      closeSocketGracefully(socket);
-      socket = null;
+      clearInterval(futuresPriceTimer);
+      if (spotReconnectTimer) clearTimeout(spotReconnectTimer);
+      if (futuresReconnectTimer) clearTimeout(futuresReconnectTimer);
+      closeSocketGracefully(spotSocket);
+      closeSocketGracefully(futuresSocket);
+      spotSocket = null;
+      futuresSocket = null;
       useMarketStore.getState().setConnectionStatus('disconnected');
     };
   }, [activeSymbol, timeframe]);

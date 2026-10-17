@@ -3,6 +3,25 @@
 Semua perubahan penting projek ini didokumentasikan dalam fail ini.
 Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.14.0] - 2026-10-18
+
+### Added
+- **6 aset TradFi (Binance Futures)**
+  - Logam: `XPTUSD` (Platinum), `XPDUSD` (Palladium), `COPPERUSD` (Copper)
+  - Tenaga: `WTIUSD` (WTI), `BRENTUSD` (Brent), `NATGASUSD` (Natural Gas)
+  - `SYMBOL_TO_FUTURES` + REST `fapi/v1/klines` + WS `fstream.binance.com`
+  - Bootstrap sejarah (6 aset) + polling harga Futures setiap 30s
+  - Ikon CoinIcon, nama ID/EN, `ALL_ASSETS` kini **16 aset**
+- **Market Heatmap** (`src/components/MarketHeatmap.tsx`)
+  - Grid Finviz-style 16 aset, % perubahan 24J dari candle store
+  - Warna 4 tahap (hijau/merah terang & gelap) + kelabu
+  - Klik sel → tukar simbol aktif
+  - Toggle **Senarai / Heatmap** di Sidebar
+- **Economic Calendar** (`src/components/EconomicCalendar.tsx`)
+  - Tab baharu **Kalendar** di panel kanan
+  - Widget TradingView (dark, transparent) + nota kredit
+- Alpha Vault: 8 pasaran (BTC, ETH, XPT, XPD, CU, WTI, BRT, NG) + DB constraint
+
 ## [1.13.2] - 2026-10-18
 
 ### Changed

@@ -37,7 +37,20 @@ export const translations = {
       ai: 'Analisis AI',
       radar: 'Radar',
       chat: 'Chat AI',
-      news: 'Berita'
+      news: 'Berita',
+      calendar: 'Kalendar'
+    },
+
+    // Market heatmap
+    heatmap: {
+      list: 'Senarai',
+      grid: 'Heatmap',
+      change: 'Perubahan 24J'
+    },
+
+    // Economic calendar
+    calendar: {
+      note: 'Kalendar disediakan oleh TradingView'
     },
 
     // Navigasi bawah (mobile)
@@ -124,7 +137,7 @@ export const translations = {
         secondary: 'Lihat ciri'
       },
       stats: {
-        assets: '10 aset',
+        assets: '16 aset',
         assetsLabel: 'Kripto, emas & perak',
         live: 'Live',
         liveLabel: 'Suapan data pasaran',
@@ -354,7 +367,13 @@ export const translations = {
     // Asset names
     assets: {
       XAUUSD: 'Emas (XAU/USD)',
-      XAGUSD: 'Perak (XAG/USD)', 
+      XAGUSD: 'Perak (XAG/USD)',
+      XPTUSD: 'Platinum (XPT/USD)',
+      XPDUSD: 'Paladium (XPD/USD)',
+      COPPERUSD: 'Copper (CU/USD)',
+      WTIUSD: 'Minyak Mentah WTI (WTI/USD)',
+      BRENTUSD: 'Minyak Mentah Brent (Brent/USD)',
+      NATGASUSD: 'Gas Asli (NG/USD)',
       BTCUSD: 'Bitcoin (BTC/USD)',
       ETHUSD: 'Ethereum (ETH/USD)',
       SOLUSD: 'Solana (SOL/USD)',
@@ -499,7 +518,20 @@ export const translations = {
       ai: 'AI Analysis',
       radar: 'Radar',
       chat: 'AI Chat',
-      news: 'News'
+      news: 'News',
+      calendar: 'Calendar'
+    },
+
+    // Market heatmap
+    heatmap: {
+      list: 'List',
+      grid: 'Heatmap',
+      change: '24H change'
+    },
+
+    // Economic calendar
+    calendar: {
+      note: 'Calendar provided by TradingView'
     },
 
     // Bottom navigation (mobile)
@@ -586,7 +618,7 @@ export const translations = {
         secondary: 'Explore features'
       },
       stats: {
-        assets: '10 assets',
+        assets: '16 assets',
         assetsLabel: 'Crypto, gold & silver',
         live: 'Live',
         liveLabel: 'Market data feed',
@@ -817,6 +849,12 @@ export const translations = {
     assets: {
       XAUUSD: 'Gold (XAU/USD)',
       XAGUSD: 'Silver (XAG/USD)',
+      XPTUSD: 'Platinum (XPT/USD)',
+      XPDUSD: 'Palladium (XPD/USD)',
+      COPPERUSD: 'Copper (CU/USD)',
+      WTIUSD: 'WTI Crude Oil (WTI/USD)',
+      BRENTUSD: 'Brent Crude Oil (Brent/USD)',
+      NATGASUSD: 'Natural Gas (NG/USD)',
       BTCUSD: 'Bitcoin (BTC/USD)',
       ETHUSD: 'Ethereum (ETH/USD)',
       SOLUSD: 'Solana (SOL/USD)',

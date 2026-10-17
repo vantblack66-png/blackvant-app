@@ -7,6 +7,7 @@ import { AIPanel } from '../components/AIPanel';
 import { RadarPanel } from '../components/RadarPanel';
 import { ChatPanel } from '../components/ChatPanel';
 import { NewsPanel } from '../components/NewsPanel';
+import { EconomicCalendar } from '../components/EconomicCalendar';
 import { ToastContainer } from '../components/ToastContainer';
 import { PredictionLog } from '../components/PredictionLog';
 import { TickerTape } from '../components/TickerTape';
@@ -21,7 +22,7 @@ import { useMetalData } from '../hooks/useMetalData';
 import { useRadar } from '../hooks/useRadar';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 
-type RightTab = 'ai' | 'radar' | 'chat' | 'news';
+type RightTab = 'ai' | 'radar' | 'chat' | 'news' | 'calendar';
 
 /**
  * Dashboard utama (protected route /app).
@@ -95,7 +96,7 @@ export function DashboardPage() {
   }
 
   const tabClass = (active: boolean) =>
-    `flex-1 py-3 px-1 text-xs font-medium whitespace-nowrap transition-colors border-b-2 ${
+    `flex-1 py-3 px-0.5 text-[10px] sm:text-xs font-medium whitespace-nowrap transition-colors border-b-2 ${
       active
         ? 'text-white border-accent-ai'
         : 'text-text-secondary border-transparent hover:text-white'
@@ -156,6 +157,9 @@ export function DashboardPage() {
             <button onClick={() => setTab('news')} className={tabClass(tab === 'news')}>
               {t('tabs.news')}
             </button>
+            <button onClick={() => setTab('calendar')} className={tabClass(tab === 'calendar')}>
+              {t('tabs.calendar')}
+            </button>
           </div>
 
           {/* Tab content — scroll pada mobile (~50vh) */}
@@ -164,6 +168,7 @@ export function DashboardPage() {
             {tab === 'radar' && <RadarPanel />}
             {tab === 'chat' && <ChatPanel />}
             {tab === 'news' && <NewsPanel />}
+            {tab === 'calendar' && <EconomicCalendar />}
           </div>
 
           {/* Prediction log */}

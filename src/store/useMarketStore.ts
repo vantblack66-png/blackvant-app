@@ -37,6 +37,12 @@ const generateDummyCandles = (count: number, basePrice: number): Candle[] => {
 const BASE_PRICES: Record<AssetSymbol, number> = {
   XAUUSD: 1800,
   XAGUSD: 23,
+  XPTUSD: 1600,
+  XPDUSD: 1100,
+  COPPERUSD: 6.5,
+  WTIUSD: 99,
+  BRENTUSD: 107,
+  NATGASUSD: 3.4,
   BTCUSD: 48000,
   ETHUSD: 2600,
   SOLUSD: 100,
@@ -47,9 +53,10 @@ const BASE_PRICES: Record<AssetSymbol, number> = {
   LINKUSD: 15,
 };
 
-/** Semua simbol aset (tersusun: komoditas dahulu, kemudian crypto) */
+/** Semua simbol aset (tersusun: logam, tenaga, kemudian crypto) */
 export const ALL_ASSETS: AssetSymbol[] = [
-  'XAUUSD', 'XAGUSD',
+  'XAUUSD', 'XAGUSD', 'XPTUSD', 'XPDUSD', 'COPPERUSD',
+  'WTIUSD', 'BRENTUSD', 'NATGASUSD',
   'BTCUSD', 'ETHUSD', 'SOLUSD', 'BNBUSD', 'XRPUSD', 'ADAUSD', 'DOGEUSD', 'LINKUSD',
 ];
 
@@ -86,6 +93,12 @@ function mergeCandle(prev: Candle[], candle: Candle): Candle[] | null {
 const dummyMetrics: Record<AssetSymbol, Metrics> = {
   'XAUUSD': { rsi: 64.2, macd: 2.5, macdSignal: 2.1, ma20: 1812.3, ma50: 1798.7, volume: 1250.5 },
   'XAGUSD': { rsi: 58.7, macd: 0.8, macdSignal: 0.6, ma20: 23.45, ma50: 23.12, volume: 980.2 },
+  'XPTUSD': { rsi: 54.0, macd: 1.8, macdSignal: 1.5, ma20: 1610, ma50: 1585, volume: 850 },
+  'XPDUSD': { rsi: 51.2, macd: -0.9, macdSignal: -0.6, ma20: 1105, ma50: 1120, volume: 640 },
+  'COPPERUSD': { rsi: 59.4, macd: 0.02, macdSignal: 0.015, ma20: 6.5, ma50: 6.35, volume: 12000 },
+  'WTIUSD': { rsi: 47.8, macd: -0.4, macdSignal: -0.2, ma20: 99.5, ma50: 101.2, volume: 5400 },
+  'BRENTUSD': { rsi: 53.6, macd: 0.3, macdSignal: 0.1, ma20: 107.4, ma50: 106.8, volume: 4800 },
+  'NATGASUSD': { rsi: 42.1, macd: -0.01, macdSignal: -0.005, ma20: 3.42, ma50: 3.51, volume: 22000 },
   'BTCUSD': { rsi: 72.1, macd: 350, macdSignal: 320, ma20: 48500, ma50: 47200, volume: 28500 },
   'ETHUSD': { rsi: 61.8, macd: 85, macdSignal: 80, ma20: 2650, ma50: 2580, volume: 15200 },
   'SOLUSD': { rsi: 55.4, macd: 1.2, macdSignal: 1.0, ma20: 102.4, ma50: 97.8, volume: 52000 },
@@ -113,6 +126,60 @@ const dummyAISignals: Record<AssetSymbol, AISignal> = {
     score: 15, 
     sentiment: 'neutral',
     summary: 'Market sideways dengan volatilitas rendah',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'XPTUSD': { 
+    symbol: 'XPTUSD', 
+    direction: 'NEUTRAL', 
+    confidence: 0.58, 
+    score: 12, 
+    sentiment: 'neutral',
+    summary: 'Logam industri diniagakan dalam julat sempit',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'XPDUSD': { 
+    symbol: 'XPDUSD', 
+    direction: 'SELL', 
+    confidence: 0.62, 
+    score: -28, 
+    sentiment: 'bearish',
+    summary: 'Tekanan jual di bawah MA20',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'COPPERUSD': { 
+    symbol: 'COPPERUSD', 
+    direction: 'BUY', 
+    confidence: 0.67, 
+    score: 36, 
+    sentiment: 'bullish',
+    summary: 'Permintaan kukuh menyokong kenaikan',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'WTIUSD': { 
+    symbol: 'WTIUSD', 
+    direction: 'NEUTRAL', 
+    confidence: 0.54, 
+    score: -8, 
+    sentiment: 'neutral',
+    summary: 'Harga minyak stabil sekitar paras semasa',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'BRENTUSD': { 
+    symbol: 'BRENTUSD', 
+    direction: 'NEUTRAL', 
+    confidence: 0.56, 
+    score: 6, 
+    sentiment: 'neutral',
+    summary: 'Brent bergerak sisi menanti catalyst',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'NATGASUSD': { 
+    symbol: 'NATGASUSD', 
+    direction: 'SELL', 
+    confidence: 0.6, 
+    score: -32, 
+    sentiment: 'bearish',
+    summary: 'Bekalan tinggi menekan harga gas',
     updatedAt: Math.floor(Date.now() / 1000)
   },
   'BTCUSD': { 

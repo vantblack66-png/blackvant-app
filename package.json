@@ -1,7 +1,7 @@
 {
   "name": "market-ai-dashboard",
   "private": true,
-  "version": "1.13.2",
+  "version": "1.14.0",
   "description": "Blackvant - personal AI-powered market analysis dashboard",
   "type": "module",
   "scripts": {

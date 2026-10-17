@@ -5,16 +5,24 @@
  */
 
 import type { AssetSymbol, Candle, Timeframe } from '../types/market';
-import { TIMEFRAME_TO_BINANCE, SYMBOL_TO_BINANCE } from '../types/market';
+import { TIMEFRAME_TO_BINANCE, SYMBOL_TO_BINANCE, SYMBOL_TO_FUTURES } from '../types/market';
 
-/** Endpoint REST Binance (dengan fallback mirror) */
+/** Endpoint REST Binance Spot (dengan fallback mirror) */
 const REST_BASE_URLS = [
   'https://api.binance.com',
   'https://data-api.binance.vision',
 ];
 
+/** Endpoint REST Binance Futures (TradFi commodities) */
+const FUTURES_REST_BASE_URLS = [
+  'https://fapi.binance.com',
+];
+
 /** Endpoint WebSocket gabungan Binance */
 const WS_BASE_URL = 'wss://stream.binance.com:9443/stream';
+
+/** Endpoint WebSocket gabungan Binance Futures */
+const FUTURES_WS_BASE_URL = 'wss://fstream.binance.com/stream';
 
 /**
  * Dapatkan simbol Binance (lowercase) untuk AssetSymbol tertentu.
@@ -31,6 +39,35 @@ export function binanceStreamSymbols(): { asset: AssetSymbol; binance: string }[
   return (Object.entries(SYMBOL_TO_BINANCE) as [AssetSymbol, string][])
     .filter(([, binance]) => Boolean(binance))
     .map(([asset, binance]) => ({ asset, binance }));
+}
+
+/**
+ * Simbol Binance Futures (lowercase) untuk aset TradFi.
+ * Return undefined kalau aset bukan Futures.
+ */
+export function futuresSymbolFor(symbol: AssetSymbol): string | undefined {
+  return SYMBOL_TO_FUTURES[symbol];
+}
+
+/** Senarai simbol Binance Futures yang disokong */
+export function futuresStreamSymbols(): { asset: AssetSymbol; binance: string }[] {
+  return (Object.entries(SYMBOL_TO_FUTURES) as [AssetSymbol, string][])
+    .filter(([, binance]) => Boolean(binance))
+    .map(([asset, binance]) => ({ asset, binance }));
+}
+
+/**
+ * URL WebSocket gabungan untuk aset Binance Futures (TradFi).
+ * Cth: wss://fstream.binance.com/stream?streams=xptusdt@kline_1h/xpdusdt@kline_1h
+ */
+export function buildFuturesStreamUrl(timeframe: Timeframe): string | null {
+  const interval = TIMEFRAME_TO_BINANCE[timeframe];
+  const streams = futuresStreamSymbols()
+    .map(({ binance }) => `${binance}@kline_${interval}`)
+    .join('/');
+
+  if (!streams) return null;
+  return `${FUTURES_WS_BASE_URL}?streams=${streams}`;
 }
 
 /**
@@ -55,19 +92,24 @@ export async function fetchKlines(
   interval: string,
   limit = 500,
 ): Promise<Candle[]> {
-  const binanceSymbol = binanceSymbolFor(symbol);
+  const futuresSymbol = futuresSymbolFor(symbol);
+  const binanceSymbol = futuresSymbol ?? binanceSymbolFor(symbol);
   if (!binanceSymbol) {
-    // Aset tiada di Binance (XAUUSD/XAGUSD) — jangan fetch
+    // Aset tiada di Binance (XAGUSD) — jangan fetch
     return [];
   }
 
-  // REST Binance minta symbol HURUF BESAR (cth: BTCUSDT)
-  const query = `/api/v3/klines?symbol=${binanceSymbol.toUpperCase()}&interval=${interval}&limit=${limit}`;
+  const isFutures = Boolean(futuresSymbol);
+  const bases = isFutures ? FUTURES_REST_BASE_URLS : REST_BASE_URLS;
+  const path = isFutures ? '/fapi/v1/klines' : '/api/v3/klines';
+
+  // REST Binance minta symbol HURUF BESAR (cth: XPTUSDT)
+  const query = `${path}?symbol=${binanceSymbol.toUpperCase()}&interval=${interval}&limit=${limit}`;
 
   let lastError: unknown = null;
-  for (const base of REST_BASE_URLS) {
+  for (const base of bases) {
     try {
-      console.log(`[Binance] REST fetch ${binanceSymbol} ${interval} (${limit} candle)`);
+      console.log(`[Binance${isFutures ? ' Futures' : ''}] REST fetch ${binanceSymbol} ${interval} (${limit} candle)`);
       const res = await fetch(`${base}${query}`);
       if (!res.ok) {
         throw new Error(`HTTP ${res.status}`);
@@ -102,13 +144,16 @@ export async function fetchKlines(
  * Digunakan untuk entry/exit simulasi Alpha Vault (nilai tepat).
  */
 export async function fetchTickerPrice(symbol: AssetSymbol): Promise<number> {
-  const binanceSymbol = binanceSymbolFor(symbol);
+  const futuresSymbol = futuresSymbolFor(symbol);
+  const binanceSymbol = futuresSymbol ?? binanceSymbolFor(symbol);
   if (!binanceSymbol) return 0;
 
-  const query = `/api/v3/ticker/price?symbol=${binanceSymbol.toUpperCase()}`;
+  const bases = futuresSymbol ? FUTURES_REST_BASE_URLS : REST_BASE_URLS;
+  const path = futuresSymbol ? '/fapi/v1/ticker/price' : '/api/v3/ticker/price';
+  const query = `${path}?symbol=${binanceSymbol.toUpperCase()}`;
   let lastError: unknown = null;
 
-  for (const base of REST_BASE_URLS) {
+  for (const base of bases) {
     try {
       const res = await fetch(`${base}${query}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -122,6 +167,29 @@ export async function fetchTickerPrice(symbol: AssetSymbol): Promise<number> {
   }
 
   throw lastError instanceof Error ? lastError : new Error('Binance ticker gagal');
+}
+
+/**
+ * Harga spot terkini untuk SEMUA simbol Binance Futures dalam satu panggilan.
+ * Digunakan sebagai fallback/polling apabila stream kline senyap (pasaran tutup).
+ */
+export async function fetchFuturesPrices(): Promise<Partial<Record<AssetSymbol, number>>> {
+  const res = await fetch(`${FUTURES_REST_BASE_URLS[0]}/fapi/v1/ticker/price`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+  const raw = (await res.json()) as { symbol: string; price: string }[];
+  const byBinance = new Map(
+    futuresStreamSymbols().map(({ asset, binance }) => [binance.toUpperCase(), asset]),
+  );
+
+  const prices: Partial<Record<AssetSymbol, number>> = {};
+  for (const item of raw) {
+    const asset = byBinance.get(item.symbol.toUpperCase());
+    if (!asset) continue;
+    const price = Number(item.price);
+    if (price > 0) prices[asset] = price;
+  }
+  return prices;
 }
 
 /** Bentuk data kline dari mesej WebSocket Binance */interface BinanceKlinePayload {
@@ -141,6 +209,22 @@ export async function fetchTickerPrice(symbol: AssetSymbol): Promise<number> {
   };
 }
 
+/** Cache carian simbol Binance → AssetSymbol (spot + futures) */
+let symbolLookup: Record<string, AssetSymbol> | null = null;
+
+function getSymbolLookup(): Record<string, AssetSymbol> {
+  if (!symbolLookup) {
+    symbolLookup = {};
+    for (const { asset, binance } of binanceStreamSymbols()) {
+      symbolLookup[binance.toUpperCase()] = asset;
+    }
+    for (const { asset, binance } of futuresStreamSymbols()) {
+      symbolLookup[binance.toUpperCase()] = asset;
+    }
+  }
+  return symbolLookup;
+}
+
 /**
  * Parse mesej WebSocket Binance → { symbol, candle }.
  * Return null kalau mesej tidak dikenali.
@@ -153,15 +237,13 @@ export function parseKlineMessage(
     const k = payload?.data?.k;
     if (!k) return null;
 
-    // Cari AssetSymbol dari simbol Binance (uppercase)
+    // Cari AssetSymbol dari simbol Binance (uppercase) — spot atau futures
     const binanceUpper = payload.data.s?.toUpperCase();
-    const entry = binanceStreamSymbols().find(
-      ({ binance }) => binance.toUpperCase() === binanceUpper,
-    );
-    if (!entry) return null;
+    const asset = binanceUpper ? getSymbolLookup()[binanceUpper] : undefined;
+    if (!asset) return null;
 
     return {
-      symbol: entry.asset,
+      symbol: asset,
       candle: {
         time: Math.floor(k.t / 1000),
         open: Number(k.o),

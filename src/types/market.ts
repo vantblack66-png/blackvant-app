@@ -5,7 +5,9 @@
 
 /** Simbol aset yang didukung dalam aplikasi */
 export type AssetSymbol =
-  | "XAUUSD" | "XAGUSD"                          // Komoditas
+  | "XAUUSD" | "XAGUSD"                          // Logam spot
+  | "XPTUSD" | "XPDUSD" | "COPPERUSD"            // Logam TradFi (Binance Futures)
+  | "WTIUSD" | "BRENTUSD" | "NATGASUSD"          // Tenaga TradFi (Binance Futures)
   | "BTCUSD" | "ETHUSD" | "SOLUSD" | "BNBUSD"    // Crypto
   | "XRPUSD" | "ADAUSD" | "DOGEUSD"
   | "LINKUSD";                                   // Chainlink
@@ -89,4 +91,17 @@ export const SYMBOL_TO_BINANCE: Partial<Record<AssetSymbol, string>> = {
   DOGEUSD: "dogeusdt",
   LINKUSD: "linkusdt",
   // XAGUSD: Binance tiada pasangan perak — dikendalikan oleh metalService (gold-api)
+};
+
+/**
+ * Mapping AssetSymbol ke simbol Binance **Futures** (TradFi commodities).
+ * Data live: fapi.binance.com (REST) + fstream.binance.com (WebSocket).
+ */
+export const SYMBOL_TO_FUTURES: Partial<Record<AssetSymbol, string>> = {
+  XPTUSD: "xptusdt",
+  XPDUSD: "xpdusdt",
+  COPPERUSD: "copperusdt",
+  WTIUSD: "clusdt",
+  BRENTUSD: "bzusdt",
+  NATGASUSD: "natgasusdt",
 };

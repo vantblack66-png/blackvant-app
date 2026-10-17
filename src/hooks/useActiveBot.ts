@@ -12,7 +12,15 @@ import { fetchTickerPrice } from '../services/binanceService';
 import type { AssetSymbol } from '../types/market';
 
 export type BotStrategy = 'safe_haven' | 'momentum_scalper' | 'degen_alpha';
-export type BotAsset = 'BTCUSD' | 'ETHUSD';
+export type BotAsset =
+  | 'BTCUSD'
+  | 'ETHUSD'
+  | 'XPTUSD'
+  | 'XPDUSD'
+  | 'COPPERUSD'
+  | 'WTIUSD'
+  | 'BRENTUSD'
+  | 'NATGASUSD';
 
 export interface ActiveBot {
   user_id: string;

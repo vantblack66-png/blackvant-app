@@ -1,8 +1,9 @@
-import React from 'react';
-import { Wallet, X, Zap } from 'lucide-react';
+import React, { useState } from 'react';
+import { LayoutGrid, List, Wallet, X, Zap } from 'lucide-react';
 import { useLangStore } from '../store/useLangStore';
 import { useMarketStore, ALL_ASSETS } from '../store/useMarketStore';
 import { useCoreNodeBalance } from '../hooks/useTreasury';
+import { MarketHeatmap } from './MarketHeatmap';
 import { WatchlistItem } from './WatchlistItem';
 
 interface SidebarProps {
@@ -15,6 +16,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
   const activeSymbol = useMarketStore((s) => s.activeSymbol);
   const setActiveSymbol = useMarketStore((s) => s.setActiveSymbol);
   const coreBalance = useCoreNodeBalance(true);
+  const [view, setView] = useState<'list' | 'heatmap'>('list');
 
   return (
     <>
@@ -56,6 +58,38 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
           </a>
         </div>
 
+        {/* Toggle List / Heatmap */}
+        <div className="px-3 pt-3">
+          <div className="grid grid-cols-2 gap-1 rounded-md border border-white/10 p-0.5">
+            <button
+              type="button"
+              onClick={() => setView('list')}
+              className={`flex items-center justify-center gap-1.5 rounded px-2 py-1.5 text-[11px] font-medium transition-colors ${
+                view === 'list'
+                  ? 'bg-accent-primary/10 text-accent-primary'
+                  : 'text-text-secondary hover:text-text-primary'
+              }`}
+              aria-pressed={view === 'list'}
+            >
+              <List size={12} strokeWidth={1.5} />
+              {t('heatmap.list')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setView('heatmap')}
+              className={`flex items-center justify-center gap-1.5 rounded px-2 py-1.5 text-[11px] font-medium transition-colors ${
+                view === 'heatmap'
+                  ? 'bg-accent-primary/10 text-accent-primary'
+                  : 'text-text-secondary hover:text-text-primary'
+              }`}
+              aria-pressed={view === 'heatmap'}
+            >
+              <LayoutGrid size={12} strokeWidth={1.5} />
+              {t('heatmap.grid')}
+            </button>
+          </div>
+        </div>
+
         {/* Kepala watchlist */}
         <div className="px-4 py-3 flex items-center justify-between border-b border-bg-border">
           <span className="text-xs uppercase tracking-wider text-text-secondary font-medium">
@@ -70,20 +104,24 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
           </button>
         </div>
 
-        {/* Senarai aset */}
+        {/* Senarai aset / heatmap */}
         <div className="flex-1 overflow-y-auto">
-          {ALL_ASSETS.map((symbol) => (
-            <WatchlistItem
-              key={symbol}
-              symbol={symbol}
-              name={t('assets.' + symbol)}
-              active={activeSymbol === symbol}
-              onClick={() => {
-                setActiveSymbol(symbol);
-                onClose(); // tutup drawer bila pilih aset (mobile)
-              }}
-            />
-          ))}
+          {view === 'list' ? (
+            ALL_ASSETS.map((symbol) => (
+              <WatchlistItem
+                key={symbol}
+                symbol={symbol}
+                name={t('assets.' + symbol)}
+                active={activeSymbol === symbol}
+                onClick={() => {
+                  setActiveSymbol(symbol);
+                  onClose(); // tutup drawer bila pilih aset (mobile)
+                }}
+              />
+            ))
+          ) : (
+            <MarketHeatmap />
+          )}
         </div>
       </aside>
     </>
