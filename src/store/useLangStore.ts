@@ -3,7 +3,18 @@ import { persist } from 'zustand/middleware';
 import { translations } from '../i18n/translations';
 
 /** Tipe untuk bahasa yang didukung */
-export type Language = 'id' | 'en';
+export type Language = 'id' | 'en' | 'zh' | 'es';
+
+/** Detect bahasa browser pada lawatan pertama */
+function detectLanguage(): Language {
+  if (typeof navigator === 'undefined') return 'en';
+
+  const code = navigator.language.toLowerCase();
+  if (code.startsWith('zh')) return 'zh';
+  if (code.startsWith('es')) return 'es';
+  if (code.startsWith('id')) return 'id';
+  return 'en';
+}
 
 /** Parameter interpolasi untuk terjemahan */
 export type TranslationParams = Record<string, string | number>;
@@ -42,7 +53,7 @@ const interpolate = (text: string, params?: TranslationParams): string => {
 export const useLangStore = create<LangState>()(
   persist(
     (set, get) => ({
-      language: 'id', // Bahasa default: Indonesia
+      language: detectLanguage(),
 
       // Fungsi terjemahan dengan sokongan interpolasi param: t('radar.alert.rsi_overbought', { value: 74.2 })
       t: (key: string, params?: TranslationParams) => {
@@ -53,8 +64,8 @@ export const useLangStore = create<LangState>()(
         const primary = resolveKey(language, keys);
         if (primary !== null) return interpolate(primary, params);
 
-        // Fallback ke bahasa lain
-        const fallbackLang: Language = language === 'id' ? 'en' : 'id';
+        // Fallback ke EN untuk zh/es; untuk EN fallback ke ID
+        const fallbackLang: Language = language === 'en' ? 'id' : 'en';
         const fallback = resolveKey(fallbackLang, keys);
         if (fallback !== null) return interpolate(fallback, params);
 

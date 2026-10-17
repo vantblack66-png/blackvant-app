@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { LayoutGrid, List, Wallet, X, Zap } from 'lucide-react';
+import { BarChart3, LayoutGrid, List, TrendingUp, Wallet, X, Zap } from 'lucide-react';
 import { useLangStore } from '../store/useLangStore';
 import { useMarketStore, ALL_ASSETS } from '../store/useMarketStore';
 import { useCoreNodeBalance } from '../hooks/useTreasury';
@@ -35,28 +35,49 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
           open ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        {/* Akses pantas Treasury + baki Core Node */}
-        <div className="p-3 border-b border-bg-border">
+        {/* Navigasi utama dashboard */}
+        <nav className="p-2 border-b border-bg-border space-y-0.5">
+          <a
+            href="/app"
+            onClick={onClose}
+            aria-current="page"
+            className="flex items-center gap-2.5 rounded-md bg-white/5 px-2.5 py-2 text-sm text-text-primary"
+          >
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-accent-primary/10 text-accent-primary">
+              <BarChart3 size={15} strokeWidth={1.5} />
+            </span>
+            <span className="flex-1 truncate font-medium">{t('nav.trading')}</span>
+            <span className="h-1.5 w-1.5 rounded-full bg-accent-primary" />
+          </a>
+
           <a
             href="/treasury"
             onClick={onClose}
-            aria-label={t('treasury.title')}
-            className="flex items-center justify-between gap-2 rounded-lg border border-accent-primary/25 bg-accent-primary/[0.04] px-3 py-2.5 transition-colors hover:border-accent-primary/50 hover:bg-accent-primary/[0.07]"
+            className="flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-sm text-text-secondary transition-colors hover:bg-white/5 hover:text-text-primary"
           >
             <span className="flex items-center gap-2.5 min-w-0">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-accent-primary/10 text-accent-primary">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-white/10 text-text-secondary">
                 <Wallet size={15} strokeWidth={1.5} />
               </span>
-              <span className="truncate text-sm font-medium text-text-primary">
-                {t('treasury.title')}
-              </span>
+              <span className="truncate">{t('treasury.title')}</span>
             </span>
             <span className="flex shrink-0 items-center gap-1 rounded-full border border-accent-primary/30 px-2 py-0.5 font-mono text-[11px] text-accent-primary tabular-nums">
               <Zap size={10} strokeWidth={2} />
               {coreBalance === null ? '—' : coreBalance.toLocaleString()}
             </span>
           </a>
-        </div>
+
+          <a
+            href="/alpha-vault"
+            onClick={onClose}
+            className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-text-secondary transition-colors hover:bg-white/5 hover:text-text-primary"
+          >
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-white/10 text-text-secondary">
+              <TrendingUp size={15} strokeWidth={1.5} />
+            </span>
+            <span className="flex-1 truncate">{t('alphaVault.title')}</span>
+          </a>
+        </nav>
 
         {/* Toggle List / Heatmap */}
         <div className="px-3 pt-3">

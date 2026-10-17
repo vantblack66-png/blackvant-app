@@ -30,7 +30,11 @@ export function formatCurrency(amount: number): string {
  *   formatCredits(1500, 'en') → "1,500"
  *   formatCredits(1500, 'id') → "1.500"
  */
-export function formatCredits(amount: number, language: 'id' | 'en'): string {
+export function formatCredits(
+  amount: number,
+  language: 'id' | 'en' | 'zh' | 'es',
+): string {
   const value = Number.isFinite(amount) ? amount : 0;
-  return Math.round(value).toLocaleString(language === 'id' ? 'id-ID' : 'en-US');
+  const locale = language === 'id' ? 'id-ID' : 'en-US';
+  return Math.round(value).toLocaleString(locale);
 }

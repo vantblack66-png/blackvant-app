@@ -1,6 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
-  ArrowLeft,
   ArrowRightLeft,
   Coins,
   History,
@@ -13,7 +12,7 @@ import { useLangStore } from '../store/useLangStore';
 import { useTreasury } from '../hooks/useTreasury';
 import type { LedgerRow, TreasuryErrorCode, WalletKey } from '../hooks/useTreasury';
 import { formatCredits, formatCurrency } from '../utils/format';
-import { UserMenu } from '../components/UserMenu';
+import { AppHeader } from '../components/AppHeader';
 
 interface Message {
   kind: 'ok' | 'error';
@@ -47,7 +46,7 @@ const WALLETS: ReadonlyArray<{
  * Baki hanya dibaca; semua perubahan melalui RPC treasury_transfer.
  */
 export const TreasuryPage: React.FC = () => {
-  const { t, language, toggleLanguage } = useLangStore();
+  const { t, language } = useLangStore();
   const { treasury, ledger, loading, failed, transfer } = useTreasury(true);
 
   const [from, setFrom] = useState<WalletKey>('core_node');
@@ -122,43 +121,8 @@ export const TreasuryPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-bg-base text-text-primary">
-      {/* ══ Bar atas ══ */}
-      <header className="sticky top-0 z-30 h-16 border-b border-white/10 bg-bg-base/90 backdrop-blur">
-        <div className="mx-auto flex h-full max-w-5xl items-center justify-between gap-3 px-5">
-          <div className="flex items-center gap-3 min-w-0">
-            <a
-              href="/app"
-              className="p-2 -ml-2 text-text-secondary hover:text-text-primary hover:bg-white/5 rounded-md transition-colors shrink-0"
-              aria-label={t('treasury.back')}
-              title={t('treasury.back')}
-            >
-              <ArrowLeft size={16} strokeWidth={1.5} />
-            </a>
-            <a href="/" className="flex items-center gap-2 shrink-0">
-              <img src="/branding/logo-icon.svg" alt="BlackVant" className="h-8 w-8 object-contain" />
-              <span className="font-display text-sm tracking-wider leading-none whitespace-nowrap">
-                <span className="text-silver-500">BLACK</span>
-                <span className="text-gold-500">VANT</span>
-              </span>
-            </a>
-            <span className="hidden sm:inline text-[11px] uppercase tracking-wider text-text-tertiary">
-              / {t('treasury.title')}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={toggleLanguage}
-              className="text-xs uppercase font-semibold tracking-wider text-text-secondary hover:text-text-primary transition-colors"
-              aria-label={t('auth.language')}
-            >
-              {language}
-            </button>
-            <UserMenu />
-          </div>
-        </div>
-      </header>
+      {/* Header global — Back to Trading */}
+      <AppHeader title={t('treasury.title')} />
 
       <main className="mx-auto max-w-5xl px-5 py-8 sm:py-10">
         <div>

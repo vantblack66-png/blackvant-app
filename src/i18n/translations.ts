@@ -4,8 +4,10 @@
  * Default language: Indonesia (id)
  */
 
-export const translations = {
-  id: {
+import { zhOverrides } from './zh';
+import { esOverrides } from './es';
+
+const id = {
     // App metadata
     app: {
       title: 'Blackvant',
@@ -59,7 +61,9 @@ export const translations = {
       chart: 'Carta',
       metrics: 'Metrik',
       chat: 'Chat',
-      alerts: 'Alert'
+      alerts: 'Alert',
+      trading: 'Trading',
+      backToTrading: 'Kembali ke Trading'
     },
 
     // Laman tidak dijumpai (404)
@@ -106,8 +110,8 @@ export const translations = {
       title: 'Program Affiliate',
       subtitle: 'Jemput kawan, kumpul kredit.',
       yourLink: 'Pautan jemputan anda',
-      copy: 'Salin',
-      copied: 'Disalin',
+      copy: 'Salin Pautan',
+      copied: 'Tersalin!',
       code: 'Kod',
       invites: 'Rakan dijemput',
       credits: 'Kredit',
@@ -484,9 +488,9 @@ export const translations = {
       error: 'Berita tidak dapat dimuatkan',
       retry: 'Cuba lagi'
     }
-  },
-  
-  en: {
+};
+
+const en = {
     // App metadata
     app: {
       title: 'Blackvant',
@@ -540,7 +544,9 @@ export const translations = {
       chart: 'Chart',
       metrics: 'Metrics',
       chat: 'Chat',
-      alerts: 'Alerts'
+      alerts: 'Alerts',
+      trading: 'Trading',
+      backToTrading: 'Back to Trading'
     },
 
     // 404 — page not found
@@ -587,8 +593,8 @@ export const translations = {
       title: 'Affiliate Program',
       subtitle: 'Invite friends, earn credits.',
       yourLink: 'Your invite link',
-      copy: 'Copy',
-      copied: 'Copied',
+      copy: 'Copy Link',
+      copied: 'Copied!',
       code: 'Code',
       invites: 'Friends invited',
       credits: 'Credits',
@@ -965,5 +971,9 @@ export const translations = {
       error: 'Failed to load news',
       retry: 'Try again'
     }
-  }
-} as const;
+};
+
+const zh = { ...en, ...zhOverrides };
+const es = { ...en, ...esOverrides };
+
+export const translations = { id, en, zh, es };

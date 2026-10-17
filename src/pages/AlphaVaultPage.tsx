@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ArrowLeft,
   Flame,
   Loader2,
   Lock,
@@ -16,7 +15,7 @@ import { useActiveBot } from '../hooks/useActiveBot';
 import type { BotAsset, BotErrorCode, BotSettlement, BotStrategy } from '../hooks/useActiveBot';
 import { useBinanceData } from '../hooks/useBinanceData';
 import { formatCredits as formatCreditsUtil } from '../utils/format';
-import { UserMenu } from '../components/UserMenu';
+import { AppHeader } from '../components/AppHeader';
 
 const STRATEGIES: ReadonlyArray<{
   key: BotStrategy;
@@ -51,7 +50,7 @@ const MARKETS: ReadonlyArray<{ key: BotAsset; label: string }> = [
  * P&L langsung dari WebSocket Binance; entry/exit dari REST.
  */
 export const AlphaVaultPage: React.FC = () => {
-  const { t, language, toggleLanguage } = useLangStore();
+  const { t, language } = useLangStore();
 
   // Pastikan data Binance hidup walaupun dibuka terus (bukan melalui dashboard)
   useBinanceData();
@@ -167,43 +166,8 @@ export const AlphaVaultPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-bg-base text-text-primary">
-      {/* Bar atas */}
-      <header className="sticky top-0 z-30 h-16 border-b border-white/10 bg-bg-base/90 backdrop-blur">
-        <div className="mx-auto flex h-full max-w-5xl items-center justify-between gap-3 px-5">
-          <div className="flex items-center gap-3 min-w-0">
-            <a
-              href="/treasury"
-              className="p-2 -ml-2 text-text-secondary hover:text-text-primary hover:bg-white/5 rounded-md transition-colors shrink-0"
-              aria-label={t('alphaVault.back')}
-              title={t('alphaVault.back')}
-            >
-              <ArrowLeft size={16} strokeWidth={1.5} />
-            </a>
-            <a href="/" className="flex items-center gap-2 shrink-0">
-              <img src="/branding/logo-icon.svg" alt="BlackVant" className="h-8 w-8 object-contain" />
-              <span className="font-display text-sm tracking-wider leading-none whitespace-nowrap">
-                <span className="text-silver-500">BLACK</span>
-                <span className="text-gold-500">VANT</span>
-              </span>
-            </a>
-            <span className="hidden sm:inline text-[11px] uppercase tracking-wider text-text-tertiary">
-              / {t('alphaVault.title')}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={toggleLanguage}
-              className="text-xs uppercase font-semibold tracking-wider text-text-secondary hover:text-text-primary transition-colors"
-              aria-label={t('auth.language')}
-            >
-              {language}
-            </button>
-            <UserMenu />
-          </div>
-        </div>
-      </header>
+      {/* Header global — Back to Trading */}
+      <AppHeader title={t('alphaVault.title')} />
 
       <main className="mx-auto max-w-5xl px-5 py-8 sm:py-10">
         <div className="flex flex-wrap items-end justify-between gap-4">

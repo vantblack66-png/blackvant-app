@@ -3,6 +3,28 @@
 Semua perubahan penting projek ini didokumentasikan dalam fail ini.
 Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.15.0] - 2026-10-18
+
+### Added
+- **Sokongan 4 bahasa: EN · ID · 简体中文 (zh) · Español (es)**
+  - `src/i18n/zh.ts` + `src/i18n/es.ts` (override kepada EN)
+  - Terjemahan: auth, header/nav, sidebar, treasury, alpha vault, chat, radar,
+    landing, metrics, predictions, news, assets & timeframe
+  - `Language = 'id' | 'en' | 'zh' | 'es'` + fallback ke EN
+- **Dropdown bahasa** (`LanguageMenu`) — ikon Globe + 4 pilihan
+  - Digunakan di Header dashboard, AppHeader (Treasury/Alpha), AuthScreen, Landing
+- **Auto-detect bahasa browser** pada lawatan pertama
+  (`zh-*` → zh, `es-*` → es, `id-*` → id, lain → en)
+
+## [1.14.1] - 2026-10-18
+
+### Fixed
+- **Modal Affiliate: pautan penuh & butang Copy Link**
+  - URL penuh dipaparkan sebagai teks (`https://blackvant.space/?ref=CODE`) dalam kotak border
+  - Butang **“Salin Pautan” / “Copy Link”** dengan ikon `Copy`
+  - Maklum balas **“Tersalin!” / “Copied!”** selama **2 saat**
+  - Susun atur bertindan di mobile, sebaris di desktop
+
 ## [1.14.0] - 2026-10-18
 
 ### Added

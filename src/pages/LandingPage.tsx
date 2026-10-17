@@ -3,6 +3,7 @@ import { Activity, ArrowRight, Check, Gift, Radar, Sparkles } from 'lucide-react
 import { useLangStore } from '../store/useLangStore';
 import { useAuthStore } from '../store/useAuthStore';
 import { getStoredReferral } from '../lib/referral';
+import { LanguageMenu } from '../components/LanguageMenu';
 
 /** Data candle statik untuk mockup hero (bukan data live) */
 const MOCK_CANDLES: ReadonlyArray<readonly [number, number, number, number]> = [
@@ -128,7 +129,7 @@ const HeroMock: React.FC = () => (
  * Dibina dengan CSS/SVG sahaja (tiada imej berat) dan dwibahasa ID/EN.
  */
 export const LandingPage: React.FC = () => {
-  const { t, language, toggleLanguage } = useLangStore();
+  const { t } = useLangStore();
   const authStatus = useAuthStore((s) => s.status);
   const authenticated = authStatus === 'authenticated';
   const invited = useMemo(() => getStoredReferral() !== null, []);
@@ -161,14 +162,7 @@ export const LandingPage: React.FC = () => {
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={toggleLanguage}
-              className="text-xs uppercase font-semibold tracking-wider text-text-secondary hover:text-text-primary transition-colors"
-              aria-label={t('auth.language')}
-            >
-              {language}
-            </button>
+            <LanguageMenu />
 
             {authenticated ? (
               <a

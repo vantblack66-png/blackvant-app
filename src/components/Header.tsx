@@ -5,6 +5,7 @@ import { useMarketStore } from '../store/useMarketStore';
 import { LivePrice } from './LivePrice';
 import { LiveClock } from './LiveClock';
 import { UserMenu } from './UserMenu';
+import { LanguageMenu } from './LanguageMenu';
 import type { Timeframe } from '../types/market';
 
 interface HeaderProps {
@@ -15,7 +16,7 @@ interface HeaderProps {
 const TIMEFRAMES: Timeframe[] = ['1m', '5m', '15m', '1h', '4h', '1d'];
 
 export const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
-  const { t, language, toggleLanguage } = useLangStore();
+  const { t } = useLangStore();
   // Selector berasingan — elak re-render seluruh Header bila candle berubah
   const activeSymbol = useMarketStore((s) => s.activeSymbol);
   const timeframe = useMarketStore((s) => s.timeframe);
@@ -96,13 +97,8 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
 
       {/* ══ Kanan ══ */}
       <div className="flex items-center gap-2 md:gap-3 shrink-0">
-        {/* Toggle bahasa — teks sahaja */}
-        <button
-          onClick={toggleLanguage}
-          className="text-xs text-text-secondary hover:text-text-primary uppercase font-semibold tracking-wider transition-colors"
-        >
-          {language}
-        </button>
+        {/* Dropdown bahasa (4 pilihan) */}
+        <LanguageMenu />
 
         {/* Ikon — desktop sahaja */}
         <button className="hidden md:block p-2 text-text-secondary hover:text-text-primary hover:bg-bg-hover rounded-md transition-colors">

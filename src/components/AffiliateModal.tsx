@@ -52,7 +52,7 @@ export const AffiliateModal: React.FC<AffiliateModalProps> = ({ open, onClose })
       await navigator.clipboard.writeText(link);
       setCopied(true);
       if (timerRef.current) clearTimeout(timerRef.current);
-      timerRef.current = setTimeout(() => setCopied(false), 1800);
+      timerRef.current = setTimeout(() => setCopied(false), 2000);
     } catch {
       // Clipboard disekat — pengguna boleh salin manual dari input
     }
@@ -109,29 +109,30 @@ export const AffiliateModal: React.FC<AffiliateModalProps> = ({ open, onClose })
 
         {!loading && !failed && stats && (
           <>
-            {/* Pautan */}
+            {/* Pautan penuh + Copy Link */}
             <div className="mt-6">
               <label className="text-[11px] uppercase tracking-wider text-text-secondary font-medium">
                 {t('affiliate.yourLink')}
               </label>
-              <div className="mt-1.5 flex items-stretch gap-2">
-                <input
-                  readOnly
-                  value={link}
-                  onFocus={(e) => e.currentTarget.select()}
-                  aria-label={t('affiliate.yourLink')}
-                  className="flex-1 min-w-0 bg-bg-base border border-white/10 rounded-lg px-3 py-2.5 text-xs text-text-primary font-mono truncate focus:outline-none"
-                />
+
+              <div className="mt-1.5 flex flex-col gap-2 sm:flex-row sm:items-stretch">
+                <div className="min-w-0 flex-1 rounded-lg border border-white/10 bg-bg-base px-3 py-2.5">
+                  <p className="break-all font-mono text-[11px] leading-relaxed text-text-primary select-all">
+                    {link || '—'}
+                  </p>
+                </div>
+
                 <button
                   type="button"
                   onClick={handleCopy}
                   disabled={!link}
-                  className="flex items-center gap-1.5 px-3 rounded-lg bg-accent-primary/10 border border-accent-primary/40 text-accent-primary text-xs font-medium hover:bg-accent-primary/15 transition-colors disabled:opacity-50"
+                  className="flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-accent-primary/40 bg-accent-primary/10 px-4 py-2.5 text-xs font-semibold text-accent-primary transition-colors hover:bg-accent-primary/15 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {copied ? <Check size={14} /> : <Copy size={14} />}
                   {copied ? t('affiliate.copied') : t('affiliate.copy')}
                 </button>
               </div>
+
               {code && (
                 <p className="mt-2 text-[11px] text-text-tertiary font-mono">
                   {t('affiliate.code')}: {code}

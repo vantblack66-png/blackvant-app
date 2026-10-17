@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { Eye, EyeOff, Loader2, Lock, Mail } from 'lucide-react';
 import { useAuthStore } from '../store/useAuthStore';
 import { useLangStore } from '../store/useLangStore';
+import { LanguageMenu } from './LanguageMenu';
 
 type Mode = 'login' | 'signup';
 
@@ -11,7 +12,7 @@ type Mode = 'login' | 'signup';
  * Semua teks melalui t() — dwibahasa ID/EN.
  */
 export const AuthScreen: React.FC = () => {
-  const { t, language, toggleLanguage } = useLangStore();
+  const { t } = useLangStore();
   const pending = useAuthStore((s) => s.pending);
   const errorCode = useAuthStore((s) => s.errorCode);
   const infoCode = useAuthStore((s) => s.infoCode);
@@ -57,14 +58,7 @@ export const AuthScreen: React.FC = () => {
       <div className="relative w-full max-w-md">
         {/* Toggle bahasa */}
         <div className="flex justify-end mb-3">
-          <button
-            type="button"
-            onClick={toggleLanguage}
-            className="text-xs text-text-secondary hover:text-text-primary uppercase font-semibold tracking-wider transition-colors"
-            aria-label={t('auth.language')}
-          >
-            {language}
-          </button>
+          <LanguageMenu />
         </div>
 
         <div className="rounded-2xl border border-white/10 bg-bg-panel/80 backdrop-blur p-6 sm:p-8">

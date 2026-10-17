@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { LandingPage } from './pages/LandingPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { TreasuryPage } from './pages/TreasuryPage';
@@ -39,6 +39,25 @@ function App() {
   }, [initAuth]);
 
   const path = normalizePath(window.location.pathname);
+  const wasUnauthenticated = useRef(false);
+
+  // Selepas login/daftar → sentiasa ke Trading Dashboard (/app),
+  // termasuk jika AuthScreen dipaparkan di /treasury atau /alpha-vault.
+  useEffect(() => {
+    if (authStatus === 'unauthenticated') {
+      wasUnauthenticated.current = true;
+      return;
+    }
+
+    if (
+      authStatus === 'authenticated' &&
+      wasUnauthenticated.current &&
+      (path === '/treasury' || path === '/alpha-vault')
+    ) {
+      wasUnauthenticated.current = false;
+      window.location.replace('/app');
+    }
+  }, [authStatus, path]);
 
   // Awam — landing page
   if (path === '/') {
