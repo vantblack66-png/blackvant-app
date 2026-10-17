@@ -3,6 +3,22 @@
 Semua perubahan penting projek ini didokumentasikan dalam fail ini.
 Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.9.0] - 2026-10-18
+
+### Added
+- **Sistem Affiliate & Referral**
+  - Jadual `public.profiles` (id → `auth.users`, RLS baca-sendiri)
+  - Kolum `referral_code` (unik), `referred_by`, `referral_earnings`
+  - Trigger `on_auth_user_created`: kod 8 aksara + atribusi `?ref=CODE` + kredit 500
+  - RPC `get_affiliate_stats()` (security definer — statistik sendiri sahaja)
+  - `src/lib/referral.ts` — tangkap/simpan kod, bina pautan
+  - `src/hooks/useAffiliate.ts` + `src/components/AffiliateModal.tsx`
+  - Menu pengguna → **Program Affiliate** (pautan, salin, jemputan, kredit)
+
+### Changed
+- `signUp` menghantar `referral_code` dalam metadata (dibersihkan selepas berjaya)
+- Backfill profil untuk pengguna sedia ada
+
 ## [1.8.0] - 2026-10-18
 
 ### Added

@@ -11,6 +11,7 @@
 import { create } from 'zustand';
 import type { Session, User } from '@supabase/supabase-js';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { clearStoredReferral, getStoredReferral } from '../lib/referral';
 
 export type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated' | 'disabled';
 
@@ -141,7 +142,14 @@ export const useAuthStore = create<AuthState>()((set) => ({
     if (!supabase) return false;
     set({ pending: true, errorCode: null, infoCode: null });
 
-    const { data, error } = await supabase.auth.signUp({ email, password });
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: (() => {
+        const referral = getStoredReferral();
+        return referral ? { data: { referral_code: referral } } : undefined;
+      })(),
+    });
     if (error) {
       set({ pending: false, errorCode: mapAuthError(error) });
       return false;
@@ -152,6 +160,9 @@ export const useAuthStore = create<AuthState>()((set) => ({
       set({ pending: false, errorCode: 'user_exists' });
       return false;
     }
+
+    // Kod referral telah dihantar ke trigger DB — buang dari localStorage
+    clearStoredReferral();
 
     // Pengesahan e-mel diaktifkan → tiada sesi sehingga emel disahkan
     if (!data.session) {

@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { LogOut } from 'lucide-react';
+import { Gift, LogOut } from 'lucide-react';
 import { useAuthStore } from '../store/useAuthStore';
 import { useLangStore } from '../store/useLangStore';
+import { AffiliateModal } from './AffiliateModal';
 
 /**
  * Avatar pengguna + dropdown (e-mel, log keluar).
@@ -13,6 +14,7 @@ export const UserMenu: React.FC = () => {
   const signOut = useAuthStore((s) => s.signOut);
 
   const [open, setOpen] = useState(false);
+  const [affiliateOpen, setAffiliateOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Tutup dropdown bila klik luar atau tekan Escape
@@ -81,14 +83,28 @@ export const UserMenu: React.FC = () => {
           <button
             type="button"
             role="menuitem"
+            onClick={() => {
+              setOpen(false);
+              setAffiliateOpen(true);
+            }}
+            className="w-full flex items-center gap-2 px-3 py-2.5 mt-1 rounded-md text-xs text-text-secondary hover:text-accent-primary hover:bg-accent-primary/10 transition-colors"
+          >
+            <Gift size={14} strokeWidth={1.5} />
+            {t('affiliate.title')}
+          </button>
+          <button
+            type="button"
+            role="menuitem"
             onClick={handleSignOut}
-            className="w-full flex items-center gap-2 px-3 py-2.5 mt-1 rounded-md text-xs text-text-secondary hover:text-accent-down hover:bg-accent-down/10 transition-colors"
+            className="w-full flex items-center gap-2 px-3 py-2.5 rounded-md text-xs text-text-secondary hover:text-accent-down hover:bg-accent-down/10 transition-colors"
           >
             <LogOut size={14} strokeWidth={1.5} />
             {t('auth.logout')}
           </button>
         </div>
       )}
+
+      <AffiliateModal open={affiliateOpen} onClose={() => setAffiliateOpen(false)} />
     </div>
   );
 };

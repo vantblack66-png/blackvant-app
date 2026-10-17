@@ -88,6 +88,22 @@ export const translations = {
       }
     },
 
+    // Affiliate
+    affiliate: {
+      title: 'Program Affiliate',
+      subtitle: 'Jemput kawan, kumpul kredit.',
+      yourLink: 'Pautan jemputan anda',
+      copy: 'Salin',
+      copied: 'Disalin',
+      code: 'Kod',
+      invites: 'Rakan dijemput',
+      credits: 'Kredit',
+      rewardInfo: 'Anda menerima 500 kredit untuk setiap rakan yang mendaftar melalui pautan anda.',
+      loading: 'Memuatkan...',
+      error: 'Gagal memuatkan statistik. Cuba lagi.',
+      close: 'Tutup'
+    },
+
     // Radar AI
     radar: {
       title: 'Radar AI',
@@ -344,6 +360,22 @@ export const translations = {
         network: 'No internet connection. Please try again.',
         unknown: 'Unexpected error. Please try again.'
       }
+    },
+
+    // Affiliate
+    affiliate: {
+      title: 'Affiliate Program',
+      subtitle: 'Invite friends, earn credits.',
+      yourLink: 'Your invite link',
+      copy: 'Copy',
+      copied: 'Copied',
+      code: 'Code',
+      invites: 'Friends invited',
+      credits: 'Credits',
+      rewardInfo: 'You earn 500 credits for every friend who signs up through your link.',
+      loading: 'Loading...',
+      error: 'Failed to load stats. Try again.',
+      close: 'Close'
     },
 
     // Radar AI

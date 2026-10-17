@@ -114,6 +114,16 @@ Secrets yang diperlukan (GitHub → Settings → Secrets and variables → Actio
 - Pengesahan e-mel: aktif secara lalai. Untuk daftar terus tanpa klik emel:
   Supabase Dashboard → **Authentication** → **Providers** → **Email** → matikan *Confirm email*.
 
+## Affiliate & Referral
+
+- Setiap pengguna dapat `referral_code` unik (8 aksara) secara automatik (trigger DB).
+- Pautan jemputan: `https://blackvant.space/?ref=CODE`
+- Kod disimpan dalam `localStorage` sehingga pendaftaran, dihantar sebagai metadata
+  `referral_code` → trigger mengisi `referred_by` + menambah **500 kredit**.
+- Statistik (kod, kredit, jumlah jemputan) melalui RPC `get_affiliate_stats()`
+  (`security definer`, hanya baris milik pengguna sendiri).
+- UI: avatar → **Program Affiliate**.
+
 ## Cara Test
 
 ```bash
