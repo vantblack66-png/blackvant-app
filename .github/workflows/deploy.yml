@@ -32,8 +32,22 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Verify Supabase config
+        run: |
+          if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_ANON_KEY" ]; then
+            echo "::error::GitHub Secrets VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY diperlukan. Deploy dibatalkan supaya laman sedia ada tidak rosak."
+            exit 1
+          fi
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+
       - name: Build
         run: npm run build
+        env:
+          # Dibakar ke dalam bundle semasa build (anon key = kunci awam)
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
 
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3

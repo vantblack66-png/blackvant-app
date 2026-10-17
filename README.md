@@ -1,10 +1,13 @@
 # Blackvant — Market Analysis Dashboard
 
+**🔗 Live:** https://blackvant.space · https://www.blackvant.space
+
 Dashboard analisis pasaran peribadi dengan AI. Memantau emas, perak,
-dan 8 kripto secara real-time.
+dan 8 kripto secara real-time. Akses dilindungi **Supabase Auth**.
 
 ## Fitur
 
+- 🔐 Login / daftar (Supabase Auth) — dashboard dilindungi
 - 📊 Chart candlestick live (Binance WebSocket)
 - 🔍 Radar AI — pindai 10 aset, deteksi 9 pola
 - 💬 Chatbot AI (DeepSeek) dengan konteks pasar
@@ -34,6 +37,8 @@ Edit `.env`:
 
 ```env
 GROQ_API_KEY=gsk_xxxxx
+VITE_SUPABASE_URL=https://xxxxx.supabase.co
+VITE_SUPABASE_ANON_KEY=eyJhbGciOi...
 ```
 
 Dapatkan key percuma di https://console.groq.com/keys
@@ -84,6 +89,30 @@ Letakkan isi `dist/` ke mana-mana host statik. SPA rewrite sudah disediakan:
 - **Vercel** → `vercel.json` (di root projek)
 
 > Kunci Groq **tidak perlu** diletakkan pada host — ia hanya ada di Cloudflare Worker.
+
+### Auto-deploy (GitHub Actions)
+
+Setiap `push` ke `main` → `npm ci` → `npm run build` → `wrangler pages deploy` ke projek `blackvant`.
+
+Secrets yang diperlukan (GitHub → Settings → Secrets and variables → Actions):
+
+| Nama | Nilai |
+|---|---|
+| `CLOUDFLARE_API_TOKEN` | Token Cloudflare (Account → Cloudflare Pages → Edit) |
+| `CLOUDFLARE_ACCOUNT_ID` | ID akaun Cloudflare |
+| `VITE_SUPABASE_URL` | `https://xxxxx.supabase.co` |
+| `VITE_SUPABASE_ANON_KEY` | anon/public key Supabase |
+
+> Workflow akan **gagal dengan sengaja** jika `VITE_SUPABASE_*` tiada — supaya deploy
+> tanpa auth tidak menimpa laman sedia ada.
+
+## Auth (Supabase)
+
+- URL + anon key dibakar semasa **build** (`VITE_*`) — bukan runtime.
+- Anon key ialah kunci awam; **jangan** guna `service_role` di frontend.
+- Jika env tiada, aplikasi berjalan dalam mod terbuka (tanpa login).
+- Pengesahan e-mel: aktif secara lalai. Untuk daftar terus tanpa klik emel:
+  Supabase Dashboard → **Authentication** → **Providers** → **Email** → matikan *Confirm email*.
 
 ## Cara Test
 

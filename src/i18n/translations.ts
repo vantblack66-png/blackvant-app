@@ -57,6 +57,37 @@ export const translations = {
       cta: 'Kembali ke dashboard'
     },
 
+    // Auth (Supabase)
+    auth: {
+      tagline: 'Analisis pasaran peribadi anda',
+      login: 'Log Masuk',
+      signup: 'Daftar',
+      email: 'E-mel',
+      password: 'Kata Laluan',
+      emailPlaceholder: 'nama@contoh.com',
+      passwordPlaceholder: 'Minimum 6 aksara',
+      submitLogin: 'Log Masuk',
+      submitSignup: 'Cipta Akaun',
+      working: 'Sila tunggu...',
+      showPassword: 'Tunjuk kata laluan',
+      hidePassword: 'Sembunyi kata laluan',
+      logout: 'Log Keluar',
+      signedInAs: 'Log masuk sebagai',
+      language: 'Tukar bahasa',
+      check_email: 'Akaun dicipta! Sila sahkan e-mel anda, kemudian log masuk.',
+      protected: 'Akses dilindungi oleh Supabase Auth',
+      errors: {
+        invalid_credentials: 'E-mel atau kata laluan salah.',
+        email_not_confirmed: 'E-mel belum disahkan. Sila semak peti masuk anda.',
+        user_exists: 'Akaun dengan e-mel ini sudah wujud. Sila log masuk.',
+        weak_password: 'Kata laluan terlalu lemah (minimum 6 aksara).',
+        rate_limit: 'Terlalu banyak percubaan. Cuba lagi sebentar nanti.',
+        invalid_email: 'Format e-mel tidak sah.',
+        network: 'Tiada sambungan internet. Cuba lagi.',
+        unknown: 'Ralat tidak dijangka. Cuba lagi.'
+      }
+    },
+
     // Radar AI
     radar: {
       title: 'Radar AI',
@@ -282,6 +313,37 @@ export const translations = {
       title: 'Page not found',
       message: 'The page you are looking for does not exist or has been moved.',
       cta: 'Back to dashboard'
+    },
+
+    // Auth (Supabase)
+    auth: {
+      tagline: 'Your personal market analysis',
+      login: 'Sign In',
+      signup: 'Sign Up',
+      email: 'Email',
+      password: 'Password',
+      emailPlaceholder: 'name@example.com',
+      passwordPlaceholder: 'At least 6 characters',
+      submitLogin: 'Sign In',
+      submitSignup: 'Create Account',
+      working: 'Please wait...',
+      showPassword: 'Show password',
+      hidePassword: 'Hide password',
+      logout: 'Sign Out',
+      signedInAs: 'Signed in as',
+      language: 'Change language',
+      check_email: 'Account created! Please confirm your email, then sign in.',
+      protected: 'Protected by Supabase Auth',
+      errors: {
+        invalid_credentials: 'Incorrect email or password.',
+        email_not_confirmed: 'Email not confirmed yet. Please check your inbox.',
+        user_exists: 'An account with this email already exists. Please sign in.',
+        weak_password: 'Password is too weak (minimum 6 characters).',
+        rate_limit: 'Too many attempts. Please try again later.',
+        invalid_email: 'Invalid email format.',
+        network: 'No internet connection. Please try again.',
+        unknown: 'Unexpected error. Please try again.'
+      }
     },
 
     // Radar AI

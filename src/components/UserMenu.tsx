@@ -1,0 +1,94 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { LogOut } from 'lucide-react';
+import { useAuthStore } from '../store/useAuthStore';
+import { useLangStore } from '../store/useLangStore';
+
+/**
+ * Avatar pengguna + dropdown (e-mel, log keluar).
+ * Hanya dirender apabila pengguna log masuk.
+ */
+export const UserMenu: React.FC = () => {
+  const { t } = useLangStore();
+  const user = useAuthStore((s) => s.user);
+  const signOut = useAuthStore((s) => s.signOut);
+
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Tutup dropdown bila klik luar atau tekan Escape
+  useEffect(() => {
+    if (!open) return;
+
+    const onPointerDown = (event: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open]);
+
+  if (!user) return null;
+
+  const email = user.email ?? '';
+  const initial = (email.charAt(0) || '?').toUpperCase();
+
+  const handleSignOut = () => {
+    setOpen(false);
+    void signOut();
+  };
+
+  return (
+    <div className="relative shrink-0" ref={containerRef}>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={t('auth.signedInAs') + ' ' + email}
+        className="flex items-center gap-2 rounded-full border border-white/10 bg-bg-panel pl-1 pr-1 md:pr-2.5 py-1 hover:border-accent-primary/40 transition-colors"
+      >
+        <span
+          className="flex items-center justify-center w-7 h-7 rounded-full bg-accent-primary/15 text-accent-primary text-xs font-semibold"
+          aria-hidden="true"
+        >
+          {initial}
+        </span>
+        <span className="hidden md:block max-w-[120px] truncate text-xs text-text-secondary">
+          {email}
+        </span>
+      </button>
+
+      {open && (
+        <div
+          role="menu"
+          className="absolute right-0 top-full mt-2 w-60 rounded-lg border border-white/10 bg-bg-panel p-1 z-50"
+        >
+          <div className="px-3 py-2 border-b border-white/5">
+            <p className="text-[10px] uppercase tracking-wider text-text-tertiary">
+              {t('auth.signedInAs')}
+            </p>
+            <p className="text-xs text-text-primary truncate">{email}</p>
+          </div>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={handleSignOut}
+            className="w-full flex items-center gap-2 px-3 py-2.5 mt-1 rounded-md text-xs text-text-secondary hover:text-accent-down hover:bg-accent-down/10 transition-colors"
+          >
+            <LogOut size={14} strokeWidth={1.5} />
+            {t('auth.logout')}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};

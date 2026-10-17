@@ -4,6 +4,7 @@ import { useLangStore } from '../store/useLangStore';
 import { useMarketStore } from '../store/useMarketStore';
 import { LivePrice } from './LivePrice';
 import { LiveClock } from './LiveClock';
+import { UserMenu } from './UserMenu';
 import type { Timeframe } from '../types/market';
 
 interface HeaderProps {
@@ -125,6 +126,9 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
             <LiveClock lastUpdated={lastUpdated} />
           </span>
         </div>
+
+        {/* Avatar pengguna + log keluar */}
+        <UserMenu />
       </div>
     </header>
   );

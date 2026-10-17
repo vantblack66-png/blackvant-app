@@ -14,6 +14,8 @@ import { BottomNav } from './components/BottomNav';
 import type { NavSection } from './components/BottomNav';
 import LoadingScreen from './components/LoadingScreen';
 import NotFoundScreen from './components/NotFoundScreen';
+import { AuthScreen } from './components/AuthScreen';
+import { useAuthStore } from './store/useAuthStore';
 import { useMarketStore } from './store/useMarketStore';
 import { useRadarStore } from './store/useRadarStore';
 import { useLangStore } from './store/useLangStore';
@@ -33,6 +35,14 @@ function App() {
   // Splash screen semasa boot: tunggu candle wujud + paparan minimum 600ms
   const [booting, setBooting] = useState(true);
   const hasCandles = useMarketStore((s) => (s.candles[s.activeSymbol]?.length ?? 0) > 0);
+
+  // Sesi Supabase (protected routes)
+  const authStatus = useAuthStore((s) => s.status);
+  const initAuth = useAuthStore((s) => s.init);
+
+  useEffect(() => {
+    initAuth();
+  }, [initAuth]);
 
   useEffect(() => {
     if (!booting || !hasCandles) return;
@@ -90,6 +100,16 @@ function App() {
   const path = window.location.pathname;
   if (path !== '/' && path !== '/index.html') {
     return <NotFoundScreen />;
+  }
+
+  // Auth loading — elak kilat kandungan sebelum sesi diketahui
+  if (authStatus === 'loading') {
+    return <LoadingScreen />;
+  }
+
+  // Protected routes — tiada sesi = skrin log masuk
+  if (authStatus === 'unauthenticated') {
+    return <AuthScreen />;
   }
 
   // Splash screen semasa boot

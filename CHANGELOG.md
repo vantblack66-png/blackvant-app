@@ -3,6 +3,22 @@
 Semua perubahan penting projek ini didokumentasikan dalam fail ini.
 Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.8.0] - 2026-10-18
+
+### Added
+- **Supabase Auth + protected routes**
+  - `src/lib/supabase.ts` — klien dari `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`
+  - `src/store/useAuthStore.ts` — sesi, log masuk/daftar, peta ralat → i18n
+  - `src/components/AuthScreen.tsx` — skrin log masuk/daftar dwibahasa (jenama penuh)
+  - `src/components/UserMenu.tsx` — avatar, e-mel, log keluar di header
+- Guard `Verify Supabase config` dalam GitHub Actions (elak deploy tanpa auth)
+
+### Changed
+- `App.tsx` — gate: `loading` → LoadingScreen, tiada sesi → AuthScreen
+- `Header.tsx` — menu pengguna
+- README + `.env.example` — dokumentasi Supabase & auto-deploy
+- Bundle: +~59 KB gz (supabase-js)
+
 ## [1.7.0] - 2026-10-18
 
 ### Changed (Prestasi)
