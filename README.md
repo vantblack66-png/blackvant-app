@@ -62,6 +62,29 @@ Atau guna skrip:
 > Jika Windows menyekat skrip:
 > `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
 
+## Deploy ke Produksi
+
+Chatbot di produksi menggunakan **Cloudflare Worker** sebagai proxy (kunci Groq
+disimpan di Cloudflare, tidak pernah masuk ke browser):
+
+```
+Browser → https://blackvant-groq.blackvant.workers.dev/chat/completions → Groq API
+```
+
+- **Dev**: `/api/groq` (proxy Vite) — otomatik
+- **Prod**: Worker di atas — otomatik
+- Ganti dengan endpoint sendiri: `VITE_CHAT_API_URL` dalam `.env`
+
+**Untuk deploy:**
+```bash
+npm run build     # hasil di dist/
+```
+Letakkan isi `dist/` ke mana-mana host statik. SPA rewrite sudah disediakan:
+- **Netlify / Cloudflare Pages** → `dist/_redirects` (otomatik)
+- **Vercel** → `vercel.json` (di root projek)
+
+> Kunci Groq **tidak perlu** diletakkan pada host — ia hanya ada di Cloudflare Worker.
+
 ## Cara Test
 
 ```bash

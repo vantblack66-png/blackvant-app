@@ -12,8 +12,18 @@ import { buildMetrics } from '../utils/indicators';
 import { deriveSignal } from '../utils/signals';
 import type { ChatMessage, ChatRole } from '../types/chat';
 
-/** Laluan proxy → https://api.groq.com/openai/v1/chat/completions */
-const API_PATH = '/api/groq/chat/completions';
+/** URL Worker produksi (proxy Groq — kunci disimpan di Cloudflare) */
+const WORKER_URL = 'https://blackvant-groq.blackvant.workers.dev/chat/completions';
+
+/**
+ * Endpoint chat:
+ * - dev  → proxy Vite (/api/groq) supaya tiada isu CORS
+ * - prod → Cloudflare Worker (kunci tidak terdedah ke browser)
+ * - boleh diganti dengan VITE_CHAT_API_URL (.env)
+ */
+const API_PATH: string =
+  (import.meta.env.VITE_CHAT_API_URL as string | undefined) ||
+  (import.meta.env.DEV ? '/api/groq/chat/completions' : WORKER_URL);
 
 /** Model lalai Groq (boleh ganti melalui VITE_GROQ_MODEL dalam .env) */
 const DEFAULT_MODEL = 'qwen/qwen3.8-27b';
@@ -140,6 +150,7 @@ export async function streamChatCompletion({
   ];
 
   console.log(`[Chat] Hantar ke Groq (${MODEL}, ${apiMessages.length} mesej, lang=${language})`);
+  console.log(`[Chat] Endpoint: ${import.meta.env.DEV ? "proxy Vite (dev)" : "Cloudflare Worker (prod)"}`);
 
   const res = await fetch(API_PATH, {
     method: 'POST',

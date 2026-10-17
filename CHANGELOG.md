@@ -3,6 +3,25 @@
 Semua perubahan penting projek ini didokumentasikan dalam fail ini.
 Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.6.0] - 2026-10-17
+
+### Added
+- **Cloudflare Worker sebagai proxy Groq untuk produksi**
+  - URL: `https://blackvant-groq.blackvant.workers.dev/chat/completions`
+  - Kunci Groq disimpan sebagai **secret** di Cloudflare (tidak masuk bundle browser)
+  - CORS penuh (preflight OPTIONS + `Access-Control-Allow-Origin`)
+  - Streaming SSE diteruskan tanpa buffer
+- **SPA rewrite** — `public/_redirects` (Netlify/Cloudflare Pages) + `vercel.json` (Vercel)
+- **Git repo** — commit pertama (82 fail) + `.gitattributes`-friendly line endings
+
+### Changed
+- `chatService.ts` — endpoint ikut persekitaran: **dev** = proxy Vite, **prod** = Cloudflare Worker
+  (boleh diganti dengan `VITE_CHAT_API_URL`)
+- `.env.example` — dokumen `VITE_CHAT_API_URL`
+
+### Removed
+- `public/icons.svg` + `public/favicon-old.svg.backup` (tidak dirujuk)
+
 ## [1.5.0] - 2026-10-17
 
 ### Changed
