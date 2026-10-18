@@ -45,18 +45,18 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
           <Menu size={16} strokeWidth={1.5} />
         </button>
 
-        <h1 className="flex items-center gap-2 md:gap-3 shrink-0">
-          {/* Ikon jenama */}
+        <h1 className="flex items-center shrink-0">
+          {/* Logo Naga BV — penuh di desktop, mark di mobile */}
           <img
-            src="/branding/logo-icon.svg"
+            src="/branding/logo-header.png"
             alt="BlackVant"
-            className="h-10 w-10 object-contain"
+            className="hidden sm:block h-9 w-auto object-contain"
           />
-
-          {/* Wordmark dua warna (silver + gold) */}
-          <span className="font-display text-base sm:text-xl tracking-wider leading-none whitespace-nowrap">
-            <span className="text-silver-500">BLACK</span><span className="text-gold-500">VANT</span>
-          </span>
+          <img
+            src="/branding/logo-mark.png"
+            alt="BlackVant"
+            className="h-9 w-9 object-contain sm:hidden"
+          />
         </h1>
 
         <span className="hidden lg:inline text-xs text-text-secondary truncate">

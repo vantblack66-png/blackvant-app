@@ -9,7 +9,7 @@ type Mode = 'login' | 'signup';
 
 /**
  * Skrin log masuk / daftar (protected route gate).
- * Semua teks melalui t() — dwibahasa ID/EN.
+ * Semua teks melalui t() â€” dwibahasa ID/EN.
  */
 export const AuthScreen: React.FC = () => {
   const { t } = useLangStore();
@@ -65,7 +65,7 @@ export const AuthScreen: React.FC = () => {
           {/* Jenama */}
           <div className="flex flex-col items-center text-center gap-3 mb-6">
             <img
-              src="/branding/logo-icon.svg"
+              src="/branding/logo-mark.png"
               alt="BlackVant"
               className="h-14 w-14 object-contain"
             />

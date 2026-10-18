@@ -1,6 +1,6 @@
 import { useLangStore } from '../store/useLangStore';
 
-/** Skrin pemuatan berjenama — logo mark + glow gold */
+/** Skrin pemuatan berjenama â€” logo mark + glow gold */
 export default function LoadingScreen() {
   const { t } = useLangStore();
 
@@ -12,7 +12,7 @@ export default function LoadingScreen() {
 
         {/* Logo mark */}
         <img
-          src="/branding/logo-icon.svg"
+          src="/branding/logo-mark.png"
           alt="BlackVant"
           className="relative h-20 w-20 object-contain animate-pulse-soft motion-reduce:animate-none"
         />

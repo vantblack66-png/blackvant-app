@@ -31,7 +31,7 @@ const MOCK_MIN = 4098;
 const MOCK_MAX = 4182;
 const MOCK_LAST = 4158.2;
 
-/** Skala harga → koordinat SVG */
+/** Skala harga â†’ koordinat SVG */
 const toY = (value: number): number => 132 - ((value - MOCK_MIN) / (MOCK_MAX - MOCK_MIN)) * 120;
 
 /** Mockup terminal (CSS + SVG, tiada imej luaran) */
@@ -44,7 +44,7 @@ const HeroMock: React.FC = () => (
         <span className="h-2 w-2 rounded-full bg-white/15" />
         <span className="h-2 w-2 rounded-full bg-white/15" />
         <span className="ml-2 text-[11px] font-medium text-text-primary">XAUUSD</span>
-        <span className="text-[10px] text-text-tertiary">· 1H</span>
+        <span className="text-[10px] text-text-tertiary">Â· 1H</span>
       </div>
       <span className="flex items-center gap-1.5 text-[10px] text-up">
         <span className="h-1.5 w-1.5 rounded-full bg-up" />
@@ -59,7 +59,7 @@ const HeroMock: React.FC = () => (
       </span>
       <span className="font-mono text-xs text-up">+1.24%</span>
     </div>
-    <p className="mt-0.5 text-[11px] text-text-tertiary">Gold Spot · USD</p>
+    <p className="mt-0.5 text-[11px] text-text-tertiary">Gold Spot Â· USD</p>
 
     {/* Carta candle */}
     <svg
@@ -125,7 +125,7 @@ const HeroMock: React.FC = () => (
 );
 
 /**
- * Landing page awam — laluan `/`.
+ * Landing page awam â€” laluan `/`.
  * Dibina dengan CSS/SVG sahaja (tiada imej berat) dan dwibahasa ID/EN.
  */
 export const LandingPage: React.FC = () => {
@@ -138,11 +138,11 @@ export const LandingPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-bg-base text-text-primary">
-      {/* ══ Navbar ══ */}
+      {/* â•â• Navbar â•â• */}
       <header className="sticky top-0 z-40 border-b border-white/5 bg-bg-base/85 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5 sm:px-8">
           <a href="/" className="flex items-center gap-2.5 shrink-0" aria-label="BlackVant">
-            <img src="/branding/logo-icon.svg" alt="BlackVant" className="h-8 w-8 object-contain" />
+            <img src="/branding/logo-mark.png" alt="BlackVant" className="h-8 w-8 object-contain" />
             <span className="font-display text-sm sm:text-base tracking-wider leading-none whitespace-nowrap">
               <span className="text-silver-500">BLACK</span>
               <span className="text-gold-500">VANT</span>
@@ -192,7 +192,7 @@ export const LandingPage: React.FC = () => {
         </div>
       </header>
 
-      {/* ══ Hero ══ */}
+      {/* â•â• Hero â•â• */}
       <section className="mx-auto max-w-6xl px-5 sm:px-8 pt-12 sm:pt-20 pb-14 sm:pb-24">
         {invited && !authenticated && (
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-accent-primary/30 bg-accent-primary/5 px-3.5 py-1.5 text-xs text-accent-primary">
@@ -249,7 +249,7 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* ══ Features ══ */}
+      {/* â•â• Features â•â• */}
       <section id="features" className="scroll-mt-20 border-t border-white/5">
         <div className="mx-auto max-w-6xl px-5 sm:px-8 py-16 sm:py-24">
           <div className="max-w-2xl">
@@ -297,7 +297,7 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* ══ Pricing ══ */}
+      {/* â•â• Pricing â•â• */}
       <section id="pricing" className="scroll-mt-20 border-t border-white/5">
         <div className="mx-auto max-w-6xl px-5 sm:px-8 py-16 sm:py-24">
           <div className="max-w-2xl">
@@ -354,7 +354,7 @@ export const LandingPage: React.FC = () => {
                   {t('landing.pricing.proPrice')}
                 </span>
               </div>
-              <p className="mt-3 font-display text-3xl text-text-tertiary">—</p>
+              <p className="mt-3 font-display text-3xl text-text-tertiary">â€”</p>
               <p className="mt-2 text-sm text-text-secondary">{t('landing.pricing.proDesc')}</p>
               <ul className="mt-5 space-y-2">
                 {[t('landing.pricing.proDesc')].map((item) => (
@@ -382,7 +382,7 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* ══ Affiliate ══ */}
+      {/* â•â• Affiliate â•â• */}
       <section id="affiliate" className="scroll-mt-20 border-t border-white/5">
         <div className="mx-auto max-w-6xl px-5 sm:px-8 py-16 sm:py-20">
           <div className="grid gap-8 rounded-2xl border border-accent-primary/20 bg-accent-primary/[0.03] p-6 sm:p-10 lg:grid-cols-2 lg:items-center">
@@ -424,13 +424,13 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* ══ Footer ══ */}
+      {/* â•â• Footer â•â• */}
       <footer className="border-t border-white/5">
         <div className="mx-auto max-w-6xl px-5 sm:px-8 py-12">
           <div className="grid gap-8 md:grid-cols-[1.6fr_1fr_1fr]">
             <div>
               <div className="flex items-center gap-2.5">
-                <img src="/branding/logo-icon.svg" alt="BlackVant" className="h-7 w-7 object-contain" />
+                <img src="/branding/logo-mark.png" alt="BlackVant" className="h-7 w-7 object-contain" />
                 <span className="font-display text-sm tracking-wider leading-none">
                   <span className="text-silver-500">BLACK</span>
                   <span className="text-gold-500">VANT</span>
@@ -476,7 +476,7 @@ export const LandingPage: React.FC = () => {
               {t('landing.footer.disclaimer')}
             </p>
             <p className="mt-4 text-[11px] text-text-tertiary">
-              © {new Date().getFullYear()} BlackVant. {t('landing.footer.rights')}
+              Â© {new Date().getFullYear()} BlackVant. {t('landing.footer.rights')}
             </p>
           </div>
         </div>

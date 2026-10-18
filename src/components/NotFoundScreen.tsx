@@ -9,7 +9,7 @@ export default function NotFoundScreen() {
       <div className="relative">
         <div className="absolute inset-0 rounded-full bg-accent-primary/20 blur-3xl" />
         <img
-          src="/branding/logo-icon.svg"
+          src="/branding/logo-mark.png"
           alt="BlackVant"
           className="relative h-20 w-20 object-contain"
         />

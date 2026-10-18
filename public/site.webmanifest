@@ -1,8 +1,14 @@
 {
-  "name": "Blackvant — Market Analysis Dashboard",
-  "short_name": "Blackvant",
-  "description": "Dashboard analisis pasaran dengan AI: emas, perak, dan 8 kripto secara real-time.",
+  "name": "BlackVant — Market Analysis Dashboard",
+  "short_name": "BlackVant",
+  "description": "AI market analysis for gold, silver, energy and crypto — live data, radar alerts and AI insights.",
   "icons": [
+    {
+      "src": "/favicon-96x96.png",
+      "sizes": "96x96",
+      "type": "image/png",
+      "purpose": "any"
+    },
     {
       "src": "/android-chrome-192x192.png",
       "sizes": "192x192",
