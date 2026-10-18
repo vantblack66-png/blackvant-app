@@ -3,6 +3,24 @@
 Semua perubahan penting projek ini didokumentasikan dalam fail ini.
 Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.17.0] - 2026-10-19
+
+### Security
+- **Credit enforcement dipindahkan ke Cloudflare Worker (`blackvant-groq`)**
+  - Wajib `Authorization: Bearer <Supabase JWT>` — tanpa/salah → **401**
+  - Panggil RPC `deduct_ai_credit()` di server — baki 0 → **402 `insufficient_credits`**
+  - Hanya selepas berjaya barulah request diteruskan ke Groq
+  - Header `x-credit-balance` memulangkan baki baharu (CORS exposed)
+  - **Lubang API abuse ditutup** — panggilan terus tanpa JWT ditolak
+- Frontend tidak lagi memanggil RPC potongan kredit
+  - `chatService` menghantar JWT + mengendalikan 401/402
+  - `useChat` buang mesej optimistik bila 402 + papar popup
+  - `useChatStore.removeMessages()` ditambah
+
+### Changed
+- Dev juga melalui Worker (bukan Vite proxy) — enforcement konsisten
+- Mesej ralat kredit dikemas kini (ID/EN)
+
 ## [1.16.0] - 2026-10-19
 
 ### Added

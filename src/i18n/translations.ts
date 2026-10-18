@@ -368,7 +368,7 @@ const id = {
       suggestion1: 'Ringkaskan keadaan pasaran sekarang',
       suggestion2: 'Terangkan alert Radar terkini',
       suggestion3: 'Apa sentimen berita terkini?',
-      insufficientCredits: 'Kredit tidak mencukupi. Sila pindahkan dari VANT Reserve.'
+      insufficientCredits: 'Sisa kredit Core Node anda tidak mencukupi. Sila pindahkan kredit dari VANT Reserve di Treasury.'
     },
     
     // Timeframe selector
@@ -865,7 +865,7 @@ const en = {
       suggestion1: 'Summarise the current market conditions',
       suggestion2: 'Explain the latest Radar alerts',
       suggestion3: 'What is the recent news sentiment?',
-      insufficientCredits: 'Not enough credits. Please move some from VANT Reserve.'
+      insufficientCredits: 'Your Core Node credits are insufficient. Please move credits from VANT Reserve in Treasury.'
     },
     
     // Timeframe selector

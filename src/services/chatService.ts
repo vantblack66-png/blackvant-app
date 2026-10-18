@@ -8,22 +8,34 @@ import { useMarketStore, ALL_ASSETS } from '../store/useMarketStore';
 import { useRadarStore } from '../store/useRadarStore';
 import { useNewsStore } from '../store/useNewsStore';
 import { useLangStore } from '../store/useLangStore';
+import { useCreditStore } from '../store/useCreditStore';
+import { supabase } from '../lib/supabase';
 import { buildMetrics } from '../utils/indicators';
 import { deriveSignal } from '../utils/signals';
 import type { ChatMessage, ChatRole } from '../types/chat';
 
-/** URL Worker produksi (proxy Groq — kunci disimpan di Cloudflare) */
+/** URL Worker produksi (proxy Groq + credit enforcement) */
 const WORKER_URL = 'https://blackvant-groq.blackvant.workers.dev/chat/completions';
 
 /**
- * Endpoint chat:
- * - dev  → proxy Vite (/api/groq) supaya tiada isu CORS
- * - prod → Cloudflare Worker (kunci tidak terdedah ke browser)
- * - boleh diganti dengan VITE_CHAT_API_URL (.env)
+ * Endpoint chat — sentiasa melalui Worker (JWT + potong kredit).
+ * Boleh diganti dengan VITE_CHAT_API_URL (.env).
  */
 const API_PATH: string =
-  (import.meta.env.VITE_CHAT_API_URL as string | undefined) ||
-  (import.meta.env.DEV ? '/api/groq/chat/completions' : WORKER_URL);
+  (import.meta.env.VITE_CHAT_API_URL as string | undefined) || WORKER_URL;
+
+/** Ralat chat yang boleh dikenal pasti oleh UI */
+export class ChatRequestError extends Error {
+  code: 'insufficient_credits' | 'unauthorized' | 'http';
+  status: number;
+
+  constructor(code: ChatRequestError['code'], message: string, status: number) {
+    super(message);
+    this.name = 'ChatRequestError';
+    this.code = code;
+    this.status = status;
+  }
+}
 
 /** Model lalai Groq (boleh ganti melalui VITE_GROQ_MODEL dalam .env) */
 const DEFAULT_MODEL = 'qwen/qwen3.8-27b';
@@ -150,18 +162,41 @@ export async function streamChatCompletion({
   ];
 
   console.log(`[Chat] Hantar ke Groq (${MODEL}, ${apiMessages.length} mesej, lang=${language})`);
-  console.log(`[Chat] Endpoint: ${import.meta.env.DEV ? "proxy Vite (dev)" : "Cloudflare Worker (prod)"}`);
+
+  // JWT Supabase — Worker akan sahkan & potong 1 kredit
+  const session = (await supabase?.auth.getSession())?.data.session;
+  const token = session?.access_token;
+  if (!token) {
+    throw new ChatRequestError('unauthorized', 'No active session', 401);
+  }
 
   const res = await fetch(API_PATH, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
     body: JSON.stringify({ model: MODEL, stream: true, temperature: 0.7, messages: apiMessages }),
     signal,
   });
 
+  // Baki kredit baharu dari Worker (jika ada)
+  const balanceHeader = res.headers.get('x-credit-balance');
+  if (balanceHeader !== null) {
+    const balance = Number(balanceHeader);
+    if (Number.isFinite(balance)) useCreditStore.getState().setCoreNode(balance);
+  }
+
   if (!res.ok) {
     const text = await res.text().catch(() => '');
-    throw new Error(`Groq HTTP ${res.status}: ${text.slice(0, 200)}`);
+
+    if (res.status === 402) {
+      throw new ChatRequestError('insufficient_credits', 'insufficient_credits', 402);
+    }
+    if (res.status === 401) {
+      throw new ChatRequestError('unauthorized', 'unauthorized', 401);
+    }
+    throw new ChatRequestError('http', `Groq HTTP ${res.status}: ${text.slice(0, 200)}`, res.status);
   }
   if (!res.body) {
     throw new Error('Groq: respons tidak mempunyai body (stream)');

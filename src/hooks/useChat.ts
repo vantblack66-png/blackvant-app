@@ -4,8 +4,7 @@
 
 import { useCallback, useRef, useState } from 'react';
 import { useChatStore } from '../store/useChatStore';
-import { useCreditStore } from '../store/useCreditStore';
-import { streamChatCompletion } from '../services/chatService';
+import { ChatRequestError, streamChatCompletion } from '../services/chatService';
 import type { ChatMessage } from '../types/chat';
 
 export type CreditError = 'insufficient_credits' | 'error' | null;
@@ -37,15 +36,10 @@ export function useChat(): UseChatResult {
     if (!content) return;
     if (useChatStore.getState().isStreaming) return;
 
-    // Potong 1 kredit Core Node SEBELUM hantar ke AI
-    const spendResult = await useCreditStore.getState().spend();
-    if (spendResult !== 'ok') {
-      setCreditError(spendResult === 'insufficient_credits' ? 'insufficient_credits' : 'error');
-      return;
-    }
+    // Kredit dipotong di Worker (server-side) — frontend tidak lagi memanggil RPC
     setCreditError(null);
 
-    const { addMessage, appendToMessage, updateMessage, setStreaming, setError } =
+    const { addMessage, appendToMessage, updateMessage, removeMessages, setStreaming, setError } =
       useChatStore.getState();
 
     const nowSeconds = Math.floor(Date.now() / 1000);
@@ -88,6 +82,19 @@ export function useChat(): UseChatResult {
       updateMessage(assistantId, { streaming: false });
       console.log('[Chat] Jawapan selesai');
     } catch (err) {
+      if (err instanceof ChatRequestError && err.code === 'insufficient_credits') {
+        // Buang mesej optimistik — tiada kredit, AI tidak dipanggil
+        removeMessages([userMessage.id, assistantId]);
+        setCreditError('insufficient_credits');
+        return;
+      }
+
+      if (err instanceof ChatRequestError && err.code === 'unauthorized') {
+        removeMessages([userMessage.id, assistantId]);
+        setError('unauthorized');
+        return;
+      }
+
       const msg = err instanceof Error ? err.message : 'Ralat tidak diketahui';
 
       if (controller.signal.aborted) {

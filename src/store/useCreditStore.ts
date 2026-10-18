@@ -7,14 +7,11 @@
 import { create } from 'zustand';
 import { supabase } from '../lib/supabase';
 
-export type SpendResult = 'ok' | 'insufficient_credits' | 'error';
-
 interface CreditState {
   coreNode: number | null;
   loading: boolean;
   setCoreNode: (value: number) => void;
   refresh: () => Promise<void>;
-  spend: () => Promise<SpendResult>;
 }
 
 function toNumber(value: unknown): number {
@@ -41,20 +38,5 @@ export const useCreditStore = create<CreditState>()((set) => ({
     } finally {
       set({ loading: false });
     }
-  },
-
-  spend: async () => {
-    if (!supabase) return 'error';
-
-    const { data, error } = await supabase.rpc('deduct_ai_credit');
-
-    if (error) {
-      const text = `${error.message ?? ''} ${error.details ?? ''}`.toLowerCase();
-      return text.includes('insufficient_credits') ? 'insufficient_credits' : 'error';
-    }
-
-    // RPC memulangkan baki baharu
-    set({ coreNode: toNumber(data) });
-    return 'ok';
   },
 }));

@@ -19,6 +19,7 @@ interface ChatState {
   addMessage: (message: ChatMessage) => void;
   appendToMessage: (id: string, token: string) => void;
   updateMessage: (id: string, updates: Partial<ChatMessage>) => void;
+  removeMessages: (ids: string[]) => void;
   setStreaming: (value: boolean) => void;
   setError: (message: string | null) => void;
   clearMessages: () => void;
@@ -45,6 +46,10 @@ export const useChatStore = create<ChatState>()(
 
       updateMessage: (id, updates) => set((state) => ({
         messages: state.messages.map((m) => (m.id === id ? { ...m, ...updates } : m)),
+      })),
+
+      removeMessages: (ids) => set((state) => ({
+        messages: state.messages.filter((m) => !ids.includes(m.id)),
       })),
 
       setStreaming: (value) => set({ isStreaming: value }),
