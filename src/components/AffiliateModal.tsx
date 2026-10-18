@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Check, Copy, Gift, Loader2, Users, X } from 'lucide-react';
 import { useAffiliate } from '../hooks/useAffiliate';
 import { useLangStore } from '../store/useLangStore';
@@ -83,21 +84,22 @@ export const AffiliateModal: React.FC<AffiliateModalProps> = ({ open, onClose })
     timerRef.current = setTimeout(() => setCopied(false), 2000);
   };
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center px-4"
+      className="fixed inset-0 z-50 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-label={t('affiliate.title')}
     >
       {/* Latar gelap */}
       <div
-        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+        className="fixed inset-0 bg-black/70 backdrop-blur-sm"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      <div className="relative w-full max-w-md rounded-2xl border border-white/10 bg-bg-panel p-6 sm:p-7">
+      <div className="flex min-h-full items-center justify-center p-4">
+        <div className="relative w-full max-w-md rounded-2xl border border-white/10 bg-bg-panel p-5 sm:p-7">
         {/* Tutup */}
         <button
           type="button"
@@ -176,7 +178,7 @@ export const AffiliateModal: React.FC<AffiliateModalProps> = ({ open, onClose })
             </div>
 
             {/* Statistik */}
-            <div className="mt-5 grid grid-cols-2 gap-3">
+            <div className="mt-4 grid grid-cols-2 gap-3">
               <div className="rounded-lg border border-white/10 bg-bg-base px-3 py-3">
                 <div className="flex items-center gap-1.5 text-text-tertiary">
                   <Users size={13} strokeWidth={1.5} />
@@ -195,12 +197,14 @@ export const AffiliateModal: React.FC<AffiliateModalProps> = ({ open, onClose })
               </div>
             </div>
 
-            <p className="mt-4 text-[11px] leading-relaxed text-text-tertiary">
+            <p className="mt-3 text-[11px] leading-relaxed text-text-tertiary">
               {t('affiliate.rewardInfo')}
             </p>
           </>
         )}
+        </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };

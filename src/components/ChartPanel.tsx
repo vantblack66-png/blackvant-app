@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { createChart, CandlestickSeries } from 'lightweight-charts';
 import type { IChartApi, ISeriesApi, Time } from 'lightweight-charts';
 import { useMarketStore } from '../store/useMarketStore';
+import { useLangStore } from '../store/useLangStore';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import type { AssetSymbol, Candle } from '../types/market';
 
@@ -53,6 +54,8 @@ export default function ChartPanel() {
   } | null>(null);
 
   const activeSymbol = useMarketStore((s) => s.activeSymbol);
+  const timeframe = useMarketStore((s) => s.timeframe);
+  const { t } = useLangStore();
   // Langgan hanya candle aset AKTIF sahaja
   const activeCandles = useMarketStore((s) => s.candles[s.activeSymbol]);
   const isMobile = useMediaQuery('(max-width: 767px)');
@@ -207,8 +210,33 @@ export default function ChartPanel() {
   }, [isMobile]);
 
   return (
-    <div className="w-full h-full bg-panel">
-      <div ref={containerRef} className="w-full h-full" style={{ minHeight: 300 }} />
+    <div className="flex h-full w-full flex-col bg-panel">
+      {/* Tajuk chart — aset aktif + timeframe */}
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/5 px-4 py-2.5">
+        <div className="flex min-w-0 items-baseline gap-2">
+          <h2 className="truncate font-mono text-sm font-semibold tracking-wide text-text-primary">
+            {activeSymbol}
+          </h2>
+          <span className="truncate text-[11px] text-text-secondary">
+            {t('assets.' + activeSymbol)}
+          </span>
+        </div>
+
+        <span className="shrink-0 whitespace-nowrap rounded-full border border-accent-primary/30 bg-accent-primary/10 px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-accent-primary">
+          {t('timeframe.' + timeframe)}
+        </span>
+      </div>
+
+      {/* Chart + watermark */}
+      <div className="relative min-h-0 flex-1">
+        <div ref={containerRef} className="h-full w-full" style={{ minHeight: 300 }} />
+
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden">
+          <span className="select-none font-display text-5xl font-bold tracking-widest text-white/[0.035] sm:text-7xl lg:text-8xl">
+            {activeSymbol}
+          </span>
+        </div>
+      </div>
     </div>
   );
 }
