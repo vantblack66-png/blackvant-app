@@ -60,12 +60,20 @@ export const NewsPanel: React.FC = () => {
   // Keadaan memuat (kali pertama)
   if (isLoading && newsItems.length === 0) {
     return (
-      <div className="h-full bg-panel p-6">
-        <div className="flex justify-between items-center mb-3">
-          <div className="h-6 w-32 bg-border rounded shimmer animate-shimmer motion-reduce:animate-none"></div>
+      <div className="h-full bg-panel flex flex-col">
+        <div className="p-6 border-b border-border flex justify-between items-center">
+          <div className="flex items-center gap-2">
+            <img
+              src="/branding/logo-mark.png"
+              alt=""
+              aria-hidden="true"
+              className="h-5 w-5 rounded-full object-contain ring-1 ring-accent-primary/25"
+            />
+            <h3 className="font-semibold">{t('news.title')}</h3>
+          </div>
           <div className="h-4 w-16 bg-border rounded shimmer animate-shimmer motion-reduce:animate-none"></div>
         </div>
-        <div className="space-y-3">
+        <div className="p-4 space-y-3">
           {[...Array(3)].map((_, i) => (
             <div key={i} className="p-4 border-b border-border/50">
               <div className="h-3 w-20 bg-border rounded shimmer animate-shimmer motion-reduce:animate-none mb-2"></div>
