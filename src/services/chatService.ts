@@ -176,7 +176,13 @@ export async function streamChatCompletion({
       'Content-Type': 'application/json',
       Authorization: `Bearer ${token}`,
     },
-    body: JSON.stringify({ model: MODEL, stream: true, temperature: 0.7, messages: apiMessages }),
+    body: JSON.stringify({
+      model: MODEL,
+      stream: true,
+      temperature: 0.7,
+      max_tokens: 800,
+      messages: apiMessages,
+    }),
     signal,
   });
 
