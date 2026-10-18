@@ -3,6 +3,18 @@
 Semua perubahan penting projek ini didokumentasikan dalam fail ini.
 Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.16.0] - 2026-10-19
+
+### Added
+- **NOWPayments — top-up kredit kripto**
+  - Worker `blackvant-payments` (`/invoice`, `/webhook`, `/health`)
+  - Jadual `payment_intents` + `payments` (RLS, service_role sahaja)
+  - RPC `credit_topup()` — idempotent (payment_id unik), kredit ke `vant_reserve` + ledger `topup`
+  - Pengesahan **HMAC-SHA512** (`x-nowpayments-sig`) untuk webhook
+  - Modal **Top Up** di Treasury (4 pakej: $10=500 … $100=5000)
+  - Pakej & kredit ditentukan **server-side** (tidak boleh dimanipulasi frontend)
+  - Selepas bayar: `?topup=success` + refresh baki automatik
+
 ## [1.15.0] - 2026-10-18
 
 ### Added

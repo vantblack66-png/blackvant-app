@@ -207,6 +207,18 @@ const id = {
       primary: 'Utama',
       totalCredits: 'Jumlah kredit',
       unit: { credit: 'kredit' },
+      topup: {
+        title: 'Tambah Kredit',
+        subtitle: 'Bayaran kripto melalui NOWPayments',
+        cta: 'Tambah Kredit',
+        select: 'Pilih',
+        working: 'Mencipta invois…',
+        note: 'Anda akan dihalakan ke NOWPayments. Kredit ditambah ke VANT Reserve selepas pembayaran disahkan.',
+        error: 'Gagal mencipta invois. Sila cuba lagi.',
+        success: 'Pembayaran diterima — kredit akan muncul dalam VANT Reserve selepas disahkan.',
+        cancel: 'Pembayaran dibatalkan.',
+        close: 'Tutup'
+      },
       wallets: {
         vant_reserve: { name: 'VANT Reserve', desc: 'Kredit top-up (tidak boleh ditukar kepada tunai)' },
         core_node: { name: 'Core Node', desc: 'Kredit utama & bonus alu-aluan', note: 'Kredit Core Node hanya untuk penggunaan AI.' },
@@ -692,6 +704,18 @@ const en = {
       primary: 'Primary',
       totalCredits: 'Total credits',
       unit: { credit: 'credits' },
+      topup: {
+        title: 'Top Up Credits',
+        subtitle: 'Crypto payment via NOWPayments',
+        cta: 'Top Up',
+        select: 'Select',
+        working: 'Creating invoice…',
+        note: 'You will be redirected to NOWPayments. Credits are added to VANT Reserve after the payment is confirmed.',
+        error: 'Could not create the invoice. Please try again.',
+        success: 'Payment received — credits will appear in VANT Reserve after confirmation.',
+        cancel: 'Payment cancelled.',
+        close: 'Close'
+      },
       wallets: {
         vant_reserve: { name: 'VANT Reserve', desc: 'Top-up credits (cannot be converted to cash)' },
         core_node: { name: 'Core Node', desc: 'Main credits & welcome bonus', note: 'Core Node credits are for AI usage only.' },

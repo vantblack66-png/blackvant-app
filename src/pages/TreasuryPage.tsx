@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRightLeft,
   Coins,
@@ -13,6 +13,7 @@ import { useTreasury } from '../hooks/useTreasury';
 import type { LedgerRow, TreasuryErrorCode, WalletKey } from '../hooks/useTreasury';
 import { formatCredits, formatCurrency } from '../utils/format';
 import { AppHeader } from '../components/AppHeader';
+import { TopUpModal } from '../components/TopUpModal';
 
 interface Message {
   kind: 'ok' | 'error';
@@ -47,14 +48,31 @@ const WALLETS: ReadonlyArray<{
  */
 export const TreasuryPage: React.FC = () => {
   const { t, language } = useLangStore();
-  const { treasury, ledger, loading, failed, transfer } = useTreasury(true);
+  const { treasury, ledger, loading, failed, transfer, refresh } = useTreasury(true);
 
   const [from, setFrom] = useState<WalletKey>('core_node');
   const [to, setTo] = useState<WalletKey>('alpha_vault');
   const [amount, setAmount] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState<Message | null>(null);
+  const [topupOpen, setTopupOpen] = useState(false);
   const formRef = useRef<HTMLDivElement>(null);
+
+  const topupStatus = useMemo(
+    () => new URLSearchParams(window.location.search).get('topup'),
+    [],
+  );
+
+  // Selepas kembali dari NOWPayments — semak baki beberapa kali (webhook mungkin lewat)
+  useEffect(() => {
+    if (topupStatus !== 'success') return;
+    const first = setTimeout(refresh, 4000);
+    const second = setTimeout(refresh, 12000);
+    return () => {
+      clearTimeout(first);
+      clearTimeout(second);
+    };
+  }, [topupStatus, refresh]);
 
   const locale = language === 'id' ? 'id-ID' : 'en-US';
   const available = treasury ? treasury[from] : 0;
@@ -131,6 +149,17 @@ export const TreasuryPage: React.FC = () => {
           </h1>
           <p className="mt-1 text-sm text-text-secondary">{t('treasury.subtitle')}</p>
         </div>
+
+        {topupStatus === 'success' && (
+          <div role="status" className="mt-4 rounded-lg border border-up/30 bg-up/10 px-3 py-2.5 text-xs text-up">
+            {t('treasury.topup.success')}
+          </div>
+        )}
+        {topupStatus === 'cancel' && (
+          <div role="status" className="mt-4 rounded-lg border border-accent-down/30 bg-accent-down/10 px-3 py-2.5 text-xs text-accent-down">
+            {t('treasury.topup.cancel')}
+          </div>
+        )}
 
         {loading && (
           <div className="mt-10 flex items-center justify-center gap-2 text-sm text-text-secondary">
@@ -209,23 +238,33 @@ export const TreasuryPage: React.FC = () => {
                       {t('treasury.wallets.' + wallet.key + '.desc')}
                     </p>
                     {wallet.key === 'vant_reserve' && (
-                      <div className="mt-3 grid grid-cols-2 gap-1.5">
+                      <div className="mt-3 space-y-1.5">
                         <button
                           type="button"
-                          disabled={balance <= 0}
-                          onClick={() => startTransfer('vant_reserve', 'core_node')}
-                          className="rounded-md border border-white/10 px-2 py-1.5 text-[10px] text-text-secondary transition-colors hover:border-accent-primary/40 hover:text-accent-primary disabled:cursor-not-allowed disabled:opacity-40"
+                          onClick={() => setTopupOpen(true)}
+                          className="w-full rounded-md border border-accent-primary/40 bg-accent-primary/10 px-2 py-1.5 text-[10px] font-semibold text-accent-primary transition-colors hover:bg-accent-primary/15"
                         >
-                          → {t('treasury.transfer.quickCore')}
+                          + {t('treasury.topup.cta')}
                         </button>
-                        <button
-                          type="button"
-                          disabled={balance <= 0}
-                          onClick={() => startTransfer('vant_reserve', 'alpha_vault')}
-                          className="rounded-md border border-white/10 px-2 py-1.5 text-[10px] text-text-secondary transition-colors hover:border-accent-primary/40 hover:text-accent-primary disabled:cursor-not-allowed disabled:opacity-40"
-                        >
-                          → {t('treasury.transfer.quickAlpha')}
-                        </button>
+
+                        <div className="grid grid-cols-2 gap-1.5">
+                          <button
+                            type="button"
+                            disabled={balance <= 0}
+                            onClick={() => startTransfer('vant_reserve', 'core_node')}
+                            className="rounded-md border border-white/10 px-2 py-1.5 text-[10px] text-text-secondary transition-colors hover:border-accent-primary/40 hover:text-accent-primary disabled:cursor-not-allowed disabled:opacity-40"
+                          >
+                            → {t('treasury.transfer.quickCore')}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={balance <= 0}
+                            onClick={() => startTransfer('vant_reserve', 'alpha_vault')}
+                            className="rounded-md border border-white/10 px-2 py-1.5 text-[10px] text-text-secondary transition-colors hover:border-accent-primary/40 hover:text-accent-primary disabled:cursor-not-allowed disabled:opacity-40"
+                          >
+                            → {t('treasury.transfer.quickAlpha')}
+                          </button>
+                        </div>
                       </div>
                     )}
                     {wallet.key === 'core_node' && (
@@ -437,6 +476,8 @@ export const TreasuryPage: React.FC = () => {
           </>
         )}
       </main>
+
+      <TopUpModal open={topupOpen} onClose={() => setTopupOpen(false)} />
     </div>
   );
 };
