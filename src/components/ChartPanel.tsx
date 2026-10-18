@@ -231,10 +231,13 @@ export default function ChartPanel() {
       <div className="relative min-h-0 flex-1">
         <div ref={containerRef} className="h-full w-full" style={{ minHeight: 300 }} />
 
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden">
-          <span className="select-none font-display text-5xl font-bold tracking-widest text-white/[0.035] sm:text-7xl lg:text-8xl">
-            {activeSymbol}
-          </span>
+        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center overflow-hidden">
+          <img
+            src="/branding/logo-watermark.png"
+            alt=""
+            aria-hidden="true"
+            className="h-64 w-64 select-none object-contain opacity-[0.05] md:h-96 md:w-96"
+          />
         </div>
       </div>
     </div>

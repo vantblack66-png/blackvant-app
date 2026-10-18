@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { BarChart3, LayoutGrid, List, TrendingUp, Wallet, X, Zap } from 'lucide-react';
 import { useLangStore } from '../store/useLangStore';
 import { useMarketStore, ALL_ASSETS } from '../store/useMarketStore';
-import { useCoreNodeBalance } from '../hooks/useTreasury';
+import { useCreditStore } from '../store/useCreditStore';
 import { MarketHeatmap } from './MarketHeatmap';
 import { WatchlistItem } from './WatchlistItem';
 
@@ -15,8 +15,19 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
   const { t } = useLangStore();
   const activeSymbol = useMarketStore((s) => s.activeSymbol);
   const setActiveSymbol = useMarketStore((s) => s.setActiveSymbol);
-  const coreBalance = useCoreNodeBalance(true);
+  const coreBalance = useCreditStore((s) => s.coreNode);
+  const refreshCredit = useCreditStore((s) => s.refresh);
   const [view, setView] = useState<'list' | 'heatmap'>('list');
+
+  // Baki kredit: muat semula pada mount + fokus tetingkap
+  useEffect(() => {
+    void refreshCredit();
+    const onFocus = () => {
+      void refreshCredit();
+    };
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, [refreshCredit]);
 
   return (
     <>

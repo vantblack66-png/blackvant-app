@@ -2,18 +2,23 @@
  * Hook Chatbot AI — hantar mesej, terima jawapan streaming dari DeepSeek.
  */
 
-import { useCallback, useRef } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useChatStore } from '../store/useChatStore';
+import { useCreditStore } from '../store/useCreditStore';
 import { streamChatCompletion } from '../services/chatService';
 import type { ChatMessage } from '../types/chat';
+
+export type CreditError = 'insufficient_credits' | 'error' | null;
 
 export interface UseChatResult {
   messages: ChatMessage[];
   isStreaming: boolean;
   error: string | null;
+  creditError: CreditError;
   sendMessage: (text: string) => Promise<void>;
   stop: () => void;
   clearMessages: () => void;
+  clearCreditError: () => void;
 }
 
 export function useChat(): UseChatResult {
@@ -23,11 +28,22 @@ export function useChat(): UseChatResult {
   const clearMessages = useChatStore((s) => s.clearMessages);
 
   const abortRef = useRef<AbortController | null>(null);
+  const [creditError, setCreditError] = useState<CreditError>(null);
+
+  const clearCreditError = useCallback(() => setCreditError(null), []);
 
   const sendMessage = useCallback(async (text: string) => {
     const content = text.trim();
     if (!content) return;
     if (useChatStore.getState().isStreaming) return;
+
+    // Potong 1 kredit Core Node SEBELUM hantar ke AI
+    const spendResult = await useCreditStore.getState().spend();
+    if (spendResult !== 'ok') {
+      setCreditError(spendResult === 'insufficient_credits' ? 'insufficient_credits' : 'error');
+      return;
+    }
+    setCreditError(null);
 
     const { addMessage, appendToMessage, updateMessage, setStreaming, setError } =
       useChatStore.getState();
@@ -93,5 +109,5 @@ export function useChat(): UseChatResult {
     useChatStore.getState().setStreaming(false);
   }, []);
 
-  return { messages, isStreaming, error, sendMessage, stop, clearMessages };
+  return { messages, isStreaming, error, creditError, sendMessage, stop, clearMessages, clearCreditError };
 }

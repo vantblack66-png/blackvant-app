@@ -9,7 +9,7 @@ type Mode = 'login' | 'signup';
 
 /**
  * Skrin log masuk / daftar (protected route gate).
- * Semua teks melalui t() â€” dwibahasa ID/EN.
+ * Semua teks melalui t() — dwibahasa ID/EN.
  */
 export const AuthScreen: React.FC = () => {
   const { t } = useLangStore();

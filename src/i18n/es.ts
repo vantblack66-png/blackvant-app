@@ -280,7 +280,7 @@ export const esOverrides: Record<string, unknown> = {
     },
   },
   radar: {
-    title: 'Radar IA',
+    title: 'BlackVant Radar',
     empty: 'No hay alertas por ahora',
     scanning: 'Escaneando...',
     paused: 'Pausado',
@@ -306,7 +306,7 @@ export const esOverrides: Record<string, unknown> = {
     },
   },
   chat: {
-    title: 'Chat IA',
+    title: 'BlackVant Chat',
     empty: 'Pregunta sobre el mercado, indicadores, alertas del Radar o noticias recientes.',
     placeholder: 'Escribe un mensaje…',
     send: 'Enviar',
@@ -318,6 +318,7 @@ export const esOverrides: Record<string, unknown> = {
     suggestion1: 'Resume las condiciones actuales del mercado',
     suggestion2: 'Explica las últimas alertas del Radar',
     suggestion3: '¿Cuál es el sentimiento de las noticias recientes?',
+    insufficientCredits: 'Créditos insuficientes. Mueve créditos desde la Reserva VANT.',
   },
   timeframe: {
     '1m': '1 minuto',
@@ -354,6 +355,7 @@ export const esOverrides: Record<string, unknown> = {
     neutral: 'Neutral',
   },
   aiPanel: {
+    brand: 'BlackVant AI',
     title: 'Análisis IA',
     confidence: 'Confianza',
     sentiment: 'Sentimiento',
@@ -411,7 +413,7 @@ export const esOverrides: Record<string, unknown> = {
     open: 'Apertura',
   },
   news: {
-    title: 'Noticias de mercado',
+    title: 'BlackVant News',
     noNews: 'No hay noticias disponibles',
     sentiment: 'Sentimiento',
     relatedTo: 'Relacionado con',

@@ -1,6 +1,6 @@
 import { useLangStore } from '../store/useLangStore';
 
-/** Skrin pemuatan berjenama â€” logo mark + glow gold */
+/** Skrin pemuatan berjenama — logo mark + glow gold */
 export default function LoadingScreen() {
   const { t } = useLangStore();
 

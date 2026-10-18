@@ -1,5 +1,4 @@
 import React, { useMemo } from 'react';
-import { Sparkles } from 'lucide-react';
 import { useLangStore } from '../store/useLangStore';
 import { useMarketStore } from '../store/useMarketStore';
 import { deriveSignal } from '../utils/signals';
@@ -75,9 +74,14 @@ export const AIPanel: React.FC = () => {
   return (
     <div className="h-full bg-panel flex flex-col">
       {/* Header */}
-      <div className="p-6 border-b border-border flex items-center space-x-2">
-        <Sparkles size={20} className="text-accent-ai" />
-        <h3 className="font-semibold">{t('aiPanel.title')}</h3>
+      <div className="p-6 border-b border-border flex items-center gap-2">
+        <img
+          src="/branding/logo-mark.png"
+          alt=""
+          aria-hidden="true"
+          className="h-6 w-6 rounded-full object-contain ring-1 ring-accent-primary/25 drop-shadow-[0_0_6px_rgba(255,184,0,0.25)]"
+        />
+        <h3 className="font-semibold">{t('aiPanel.brand')}</h3>
       </div>
 
       <div className="p-6 space-y-4 overflow-y-auto">

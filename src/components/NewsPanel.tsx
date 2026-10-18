@@ -83,7 +83,15 @@ export const NewsPanel: React.FC = () => {
     return (
       <div className="h-full bg-panel flex flex-col">
         <div className="p-6 border-b border-border">
-          <h3 className="font-semibold">{t('news.title')}</h3>
+          <div className="flex items-center gap-2">
+            <img
+              src="/branding/logo-mark.png"
+              alt=""
+              aria-hidden="true"
+              className="h-5 w-5 rounded-full object-contain ring-1 ring-accent-primary/25"
+            />
+            <h3 className="font-semibold">{t('news.title')}</h3>
+          </div>
         </div>
         <div className="flex-1 flex flex-col items-center justify-center text-center p-6 space-y-3">
           <p className="text-sm text-text-secondary">{t('news.error')}</p>
@@ -103,7 +111,15 @@ export const NewsPanel: React.FC = () => {
     <div className="h-full bg-panel flex flex-col">
       {/* Header */}
       <div className="p-6 border-b border-border flex justify-between items-center">
-        <h3 className="font-semibold">{t('news.title')}</h3>
+        <div className="flex items-center gap-2">
+          <img
+            src="/branding/logo-mark.png"
+            alt=""
+            aria-hidden="true"
+            className="h-5 w-5 rounded-full object-contain ring-1 ring-accent-primary/25"
+          />
+          <h3 className="font-semibold">{t('news.title')}</h3>
+        </div>
         <div className="text-xs text-text-secondary flex items-center space-x-1">
           <Clock size={12} />
           <span>{lastUpdated ? formatTimeAgo(lastUpdated) : t('common.loading')}</span>

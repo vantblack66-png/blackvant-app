@@ -1,5 +1,5 @@
 import React from 'react';
-import { Radar, Play, Pause, RefreshCw, Check, MessageSquare } from 'lucide-react';
+import { Play, Pause, RefreshCw, Check, MessageSquare } from 'lucide-react';
 import { useLangStore } from '../store/useLangStore';
 import { useRadarStore } from '../store/useRadarStore';
 import { scanAllSymbols } from '../services/radarService';
@@ -50,8 +50,13 @@ export const RadarPanel: React.FC = () => {
     <div className="h-full flex flex-col bg-panel">
       {/* Header */}
       <div className="p-4 border-b border-border flex items-center justify-between">
-        <div className="flex items-center space-x-2">
-          <Radar size={16} className="text-accent-ai" />
+        <div className="flex items-center gap-2">
+          <img
+            src="/branding/logo-mark.png"
+            alt=""
+            aria-hidden="true"
+            className="h-5 w-5 rounded-full object-contain ring-1 ring-accent-primary/25"
+          />
           <span className="font-semibold text-sm">{t('radar.title')}</span>
           {unacknowledged > 0 && (
             <span className="px-1.5 py-0.5 rounded-full bg-accent-ai text-bg-base text-[10px] font-semibold">

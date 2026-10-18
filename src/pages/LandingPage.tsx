@@ -44,7 +44,7 @@ const HeroMock: React.FC = () => (
         <span className="h-2 w-2 rounded-full bg-white/15" />
         <span className="h-2 w-2 rounded-full bg-white/15" />
         <span className="ml-2 text-[11px] font-medium text-text-primary">XAUUSD</span>
-        <span className="text-[10px] text-text-tertiary">Â· 1H</span>
+        <span className="text-[10px] text-text-tertiary">· 1H</span>
       </div>
       <span className="flex items-center gap-1.5 text-[10px] text-up">
         <span className="h-1.5 w-1.5 rounded-full bg-up" />
@@ -59,7 +59,7 @@ const HeroMock: React.FC = () => (
       </span>
       <span className="font-mono text-xs text-up">+1.24%</span>
     </div>
-    <p className="mt-0.5 text-[11px] text-text-tertiary">Gold Spot Â· USD</p>
+    <p className="mt-0.5 text-[11px] text-text-tertiary">Gold Spot · USD</p>
 
     {/* Carta candle */}
     <svg
@@ -125,7 +125,7 @@ const HeroMock: React.FC = () => (
 );
 
 /**
- * Landing page awam â€” laluan `/`.
+ * Landing page awam — laluan `/`.
  * Dibina dengan CSS/SVG sahaja (tiada imej berat) dan dwibahasa ID/EN.
  */
 export const LandingPage: React.FC = () => {
@@ -354,7 +354,7 @@ export const LandingPage: React.FC = () => {
                   {t('landing.pricing.proPrice')}
                 </span>
               </div>
-              <p className="mt-3 font-display text-3xl text-text-tertiary">â€”</p>
+              <p className="mt-3 font-display text-3xl text-text-tertiary">—</p>
               <p className="mt-2 text-sm text-text-secondary">{t('landing.pricing.proDesc')}</p>
               <ul className="mt-5 space-y-2">
                 {[t('landing.pricing.proDesc')].map((item) => (
@@ -476,7 +476,7 @@ export const LandingPage: React.FC = () => {
               {t('landing.footer.disclaimer')}
             </p>
             <p className="mt-4 text-[11px] text-text-tertiary">
-              Â© {new Date().getFullYear()} BlackVant. {t('landing.footer.rights')}
+              © {new Date().getFullYear()} BlackVant. {t('landing.footer.rights')}
             </p>
           </div>
         </div>

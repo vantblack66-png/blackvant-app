@@ -311,7 +311,7 @@ const id = {
 
     // Radar AI
     radar: {
-      title: 'Radar AI',
+      title: 'BlackVant Radar',
       empty: 'Tiada alert buat masa ini',
       scanning: 'Memindai...',
       paused: 'Dijeda',
@@ -344,7 +344,7 @@ const id = {
 
     // Chatbot AI
     chat: {
-      title: 'Chat AI',
+      title: 'BlackVant Chat',
       empty: 'Tanya apa-apa tentang pasaran, indikator, alert Radar, atau berita terkini.',
       placeholder: 'Taip mesej…',
       send: 'Hantar',
@@ -355,7 +355,8 @@ const id = {
       assistant: 'AI',
       suggestion1: 'Ringkaskan keadaan pasaran sekarang',
       suggestion2: 'Terangkan alert Radar terkini',
-      suggestion3: 'Apa sentimen berita terkini?'
+      suggestion3: 'Apa sentimen berita terkini?',
+      insufficientCredits: 'Kredit tidak mencukupi. Sila pindahkan dari VANT Reserve.'
     },
     
     // Timeframe selector
@@ -400,6 +401,7 @@ const id = {
     
     // AI Panel
     aiPanel: {
+      brand: 'BlackVant AI',
       title: 'Analisis AI',
       confidence: 'Kepercayaan',
       sentiment: 'Sentimen',
@@ -469,7 +471,7 @@ const id = {
     
     // News section
     news: {
-      title: 'Berita Market',
+      title: 'BlackVant News',
       noNews: 'Tidak ada berita tersedia',
       sentiment: 'Sentimen',
       relatedTo: 'Terkait dengan',
@@ -794,7 +796,7 @@ const en = {
 
     // Radar AI
     radar: {
-      title: 'Radar AI',
+      title: 'BlackVant Radar',
       empty: 'No alerts at the moment',
       scanning: 'Scanning...',
       paused: 'Paused',
@@ -827,7 +829,7 @@ const en = {
 
     // AI Chatbot
     chat: {
-      title: 'AI Chat',
+      title: 'BlackVant Chat',
       empty: 'Ask anything about the market, indicators, Radar alerts, or recent news.',
       placeholder: 'Type a message…',
       send: 'Send',
@@ -838,7 +840,8 @@ const en = {
       assistant: 'AI',
       suggestion1: 'Summarise the current market conditions',
       suggestion2: 'Explain the latest Radar alerts',
-      suggestion3: 'What is the recent news sentiment?'
+      suggestion3: 'What is the recent news sentiment?',
+      insufficientCredits: 'Not enough credits. Please move some from VANT Reserve.'
     },
     
     // Timeframe selector
@@ -883,6 +886,7 @@ const en = {
     
     // AI Panel
     aiPanel: {
+      brand: 'BlackVant AI',
       title: 'AI Analysis',
       confidence: 'Confidence',
       sentiment: 'Sentiment',
@@ -952,7 +956,7 @@ const en = {
     
     // News section
     news: {
-      title: 'Market News',
+      title: 'BlackVant News',
       noNews: 'No news available',
       sentiment: 'Sentiment',
       relatedTo: 'Related to',

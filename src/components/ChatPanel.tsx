@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Bot, Send, Square, Trash2 } from 'lucide-react';
+import { Bot, Send, Square, Trash2, Zap } from 'lucide-react';
 import { useLangStore } from '../store/useLangStore';
+import { useCreditStore } from '../store/useCreditStore';
 import { useChat } from '../hooks/useChat';
 import type { ChatMessage } from '../types/chat';
 
@@ -37,8 +38,18 @@ const MessageBubble: React.FC<{ message: ChatMessage; labelYou: string; labelAi:
 
 export const ChatPanel: React.FC = () => {
   const { t } = useLangStore();
-  const { messages, isStreaming, sendMessage, stop, clearMessages } = useChat();
+  const { messages, isStreaming, sendMessage, stop, clearMessages, creditError, clearCreditError } =
+    useChat();
+  const coreNode = useCreditStore((s) => s.coreNode);
+  const refreshCredit = useCreditStore((s) => s.refresh);
   const [input, setInput] = useState('');
+
+  const noCredits = coreNode !== null && coreNode <= 0;
+
+  // Muat baki kredit semasa panel dibuka
+  useEffect(() => {
+    void refreshCredit();
+  }, [refreshCredit]);
 
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -60,17 +71,29 @@ export const ChatPanel: React.FC = () => {
     <div className="h-full flex flex-col bg-panel">
       {/* Header */}
       <div className="p-4 border-b border-border flex items-center justify-between">
-        <div className="flex items-center space-x-2">
-          <Bot size={16} className="text-accent-ai" />
+        <div className="flex items-center gap-2">
+          <img
+            src="/branding/logo-mark.png"
+            alt=""
+            aria-hidden="true"
+            className="h-5 w-5 rounded-full object-contain ring-1 ring-accent-primary/25"
+          />
           <span className="font-semibold text-sm">{t('chat.title')}</span>
         </div>
-        <button
-          onClick={clearMessages}
-          title={t('chat.clear')}
-          className="p-1.5 rounded hover:bg-bg-hover transition-colors"
-        >
-          <Trash2 size={14} />
-        </button>
+        <div className="flex items-center gap-2">
+          <span className="flex items-center gap-1 rounded-full border border-accent-primary/30 bg-accent-primary/10 px-2 py-0.5 font-mono text-[10px] text-accent-primary">
+            <Zap size={10} strokeWidth={2} />
+            {coreNode === null ? '—' : coreNode}
+            <span className="font-sans text-text-tertiary">{t('treasury.unit.credit')}</span>
+          </span>
+          <button
+            onClick={clearMessages}
+            title={t('chat.clear')}
+            className="p-1.5 rounded hover:bg-bg-hover transition-colors"
+          >
+            <Trash2 size={14} />
+          </button>
+        </div>
       </div>
 
       {/* Senarai mesej */}
@@ -84,7 +107,7 @@ export const ChatPanel: React.FC = () => {
                 <button
                   key={s}
                   onClick={() => void sendMessage(s)}
-                  disabled={isStreaming}
+                  disabled={isStreaming || noCredits}
                   className="text-left text-xs px-3 py-3 rounded-md bg-border/30 hover:bg-border/60 text-text-primary transition-colors disabled:opacity-50"
                 >
                   {s}
@@ -105,6 +128,31 @@ export const ChatPanel: React.FC = () => {
         <div ref={bottomRef} />
       </div>
 
+      {/* Kredit tidak mencukupi */}
+      {(creditError || noCredits) && (
+        <div
+          role="alert"
+          className="mx-4 mb-2 flex items-start justify-between gap-2 rounded-lg border border-accent-down/40 bg-accent-down/10 p-3 text-xs text-accent-down"
+        >
+          <div>
+            <p>{t('chat.insufficientCredits')}</p>
+            <a href="/treasury" className="mt-1 inline-block font-medium underline">
+              {t('treasury.title')} →
+            </a>
+          </div>
+          {creditError && (
+            <button
+              type="button"
+              onClick={clearCreditError}
+              aria-label={t('affiliate.close')}
+              className="shrink-0 text-accent-down/70 hover:text-accent-down"
+            >
+              ✕
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Input */}
       <div className="p-4 border-t border-border">
         <div className="flex items-end space-x-2">
@@ -119,7 +167,7 @@ export const ChatPanel: React.FC = () => {
             }}
             rows={1}
             placeholder={t('chat.placeholder')}
-            disabled={isStreaming}
+            disabled={isStreaming || noCredits}
             className="flex-1 resize-none bg-base border border-border rounded-md px-3 py-3 text-sm outline-none focus:border-accent-ai disabled:opacity-60"
           />
 
@@ -134,7 +182,7 @@ export const ChatPanel: React.FC = () => {
           ) : (
             <button
               onClick={handleSend}
-              disabled={!input.trim()}
+              disabled={!input.trim() || noCredits}
               title={t('chat.send')}
               className="p-3 rounded-md bg-accent-ai text-bg-base hover:opacity-90 transition-opacity disabled:opacity-40"
             >

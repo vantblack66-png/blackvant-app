@@ -280,7 +280,7 @@ export const zhOverrides: Record<string, unknown> = {
     },
   },
   radar: {
-    title: 'AI 雷达',
+    title: 'BlackVant Radar',
     empty: '目前没有警报',
     scanning: '扫描中...',
     paused: '已暂停',
@@ -306,7 +306,7 @@ export const zhOverrides: Record<string, unknown> = {
     },
   },
   chat: {
-    title: 'AI 对话',
+    title: 'BlackVant Chat',
     empty: '询问市场、指标、雷达警报或最新新闻。',
     placeholder: '输入消息…',
     send: '发送',
@@ -318,6 +318,7 @@ export const zhOverrides: Record<string, unknown> = {
     suggestion1: '总结当前市场状况',
     suggestion2: '解释最新的雷达警报',
     suggestion3: '最近的新闻情绪如何？',
+    insufficientCredits: '积分不足，请先从 VANT 储备转入。',
   },
   timeframe: {
     '1m': '1 分钟',
@@ -354,6 +355,7 @@ export const zhOverrides: Record<string, unknown> = {
     neutral: '中性',
   },
   aiPanel: {
+    brand: 'BlackVant AI',
     title: 'AI 分析',
     confidence: '信心',
     sentiment: '情绪',
@@ -411,7 +413,7 @@ export const zhOverrides: Record<string, unknown> = {
     open: '开盘',
   },
   news: {
-    title: '市场新闻',
+    title: 'BlackVant News',
     noNews: '暂无新闻',
     sentiment: '情绪',
     relatedTo: '相关资产',
