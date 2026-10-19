@@ -11,9 +11,9 @@ const id = {
     // App metadata
     app: {
       title: 'Blackvant',
-      description: 'Dashboard analisis pasar berbasis AI untuk emas, perak, dan kripto'
+      description: 'Dasbor analisis pasar berbasis AI untuk emas, perak, dan kripto'
     },
-    
+
     // Navigation & Header
     header: {
       title: 'Blackvant',
@@ -23,9 +23,9 @@ const id = {
       offline: 'OFFLINE',
       connection: {
         connected: 'Live',
-        connecting: 'Menyambung...',
+        connecting: 'Menghubungkan...',
         disconnected: 'Terputus',
-        error: 'Ralat sambungan'
+        error: 'Kesalahan koneksi'
       }
     },
 
@@ -40,25 +40,25 @@ const id = {
       radar: 'Radar',
       chat: 'Chat AI',
       news: 'Berita',
-      calendar: 'Kalendar'
+      calendar: 'Kalender'
     },
 
     // Market heatmap
     heatmap: {
-      list: 'Senarai',
+      list: 'Daftar',
       grid: 'Heatmap',
       change: 'Perubahan 24J'
     },
 
     // Economic calendar
     calendar: {
-      note: 'Kalendar disediakan oleh TradingView'
+      note: 'Kalender disediakan oleh TradingView'
     },
 
     // Navigasi bawah (mobile)
     nav: {
       menu: 'Menu',
-      chart: 'Carta',
+      chart: 'Grafik',
       metrics: 'Metrik',
       chat: 'Chat',
       alerts: 'Alert',
@@ -66,152 +66,152 @@ const id = {
       backToTrading: 'Kembali ke Trading'
     },
 
-    // Laman tidak dijumpai (404)
+    // Halaman tidak ditemukan (404)
     notFound: {
       code: '404',
-      title: 'Halaman tidak dijumpai',
-      message: 'Halaman yang anda cari tidak wujud atau telah dipindahkan.',
-      cta: 'Kembali ke laman utama'
+      title: 'Halaman tidak ditemukan',
+      message: 'Halaman yang Anda cari tidak ada atau sudah dipindahkan.',
+      cta: 'Kembali ke beranda'
     },
 
     // Auth (Supabase)
     auth: {
-      tagline: 'Analisis pasaran peribadi anda',
-      login: 'Log Masuk',
+      tagline: 'Analisis pasar pribadi Anda',
+      login: 'Masuk',
       signup: 'Daftar',
-      email: 'E-mel',
-      password: 'Kata Laluan',
+      email: 'Email',
+      password: 'Kata Sandi',
       emailPlaceholder: 'nama@contoh.com',
-      passwordPlaceholder: 'Minimum 6 aksara',
-      submitLogin: 'Log Masuk',
-      submitSignup: 'Cipta Akaun',
-      working: 'Sila tunggu...',
-      showPassword: 'Tunjuk kata laluan',
-      hidePassword: 'Sembunyi kata laluan',
-      logout: 'Log Keluar',
-      signedInAs: 'Log masuk sebagai',
-      language: 'Tukar bahasa',
-      check_email: 'Akaun dicipta! Sila sahkan e-mel anda, kemudian log masuk.',
-      protected: 'Akses dilindungi oleh Supabase Auth',
-      forgot: 'Lupa kata laluan?',
-      resetTitle: 'Tetapkan semula kata laluan anda',
-      newpassTitle: 'Masukkan kata laluan baharu',
-      sendReset: 'Hantar pautan reset',
-      savePassword: 'Simpan kata laluan',
-      backToLogin: 'Kembali ke log masuk',
-      newPassword: 'Kata laluan baharu',
-      reset_sent: 'Pautan reset telah dihantar. Sila semak peti masuk anda.',
-      password_updated: 'Kata laluan dikemas kini. Membuka dashboard…',
+      passwordPlaceholder: 'Minimal 6 karakter',
+      submitLogin: 'Masuk',
+      submitSignup: 'Buat Akun',
+      working: 'Mohon tunggu...',
+      showPassword: 'Tampilkan kata sandi',
+      hidePassword: 'Sembunyikan kata sandi',
+      logout: 'Keluar',
+      signedInAs: 'Masuk sebagai',
+      language: 'Ganti bahasa',
+      check_email: 'Akun dibuat! Silakan verifikasi email Anda, lalu masuk.',
+      protected: 'Dilindungi oleh Supabase Auth',
+      forgot: 'Lupa kata sandi?',
+      resetTitle: 'Atur ulang kata sandi Anda',
+      newpassTitle: 'Masukkan kata sandi baru',
+      sendReset: 'Kirim tautan reset',
+      savePassword: 'Simpan kata sandi',
+      backToLogin: 'Kembali ke halaman masuk',
+      newPassword: 'Kata sandi baru',
+      reset_sent: 'Tautan reset sudah dikirim. Silakan periksa kotak masuk Anda.',
+      password_updated: 'Kata sandi diperbarui. Membuka dasbor…',
       errors: {
-        invalid_credentials: 'E-mel atau kata laluan salah.',
-        email_not_confirmed: 'E-mel belum disahkan. Sila semak peti masuk anda.',
-        user_exists: 'Akaun dengan e-mel ini sudah wujud. Sila log masuk.',
-        weak_password: 'Kata laluan terlalu lemah (minimum 6 aksara).',
-        rate_limit: 'Terlalu banyak percubaan. Cuba lagi sebentar nanti.',
-        invalid_email: 'Format e-mel tidak sah.',
-        network: 'Tiada sambungan internet. Cuba lagi.',
-        unknown: 'Ralat tidak dijangka. Cuba lagi.'
+        invalid_credentials: 'Email atau kata sandi salah.',
+        email_not_confirmed: 'Email belum diverifikasi. Silakan periksa kotak masuk Anda.',
+        user_exists: 'Akun dengan email ini sudah ada. Silakan masuk.',
+        weak_password: 'Kata sandi terlalu lemah (minimal 6 karakter).',
+        rate_limit: 'Terlalu banyak percobaan. Coba lagi beberapa saat lagi.',
+        invalid_email: 'Format email tidak valid.',
+        network: 'Tidak ada koneksi internet. Coba lagi.',
+        unknown: 'Terjadi kesalahan tak terduga. Coba lagi.'
       }
     },
 
     // Affiliate
     affiliate: {
-      title: 'Program Affiliate',
-      subtitle: 'Jemput kawan, kumpul kredit.',
-      yourLink: 'Pautan jemputan anda',
-      copy: 'Salin Pautan',
+      title: 'Program Afiliasi',
+      subtitle: 'Undang teman, kumpulkan kredit.',
+      yourLink: 'Tautan undangan Anda',
+      copy: 'Salin Tautan',
       copied: 'Tersalin!',
-      code: 'Kod',
-      invites: 'Rakan dijemput',
+      code: 'Kode',
+      invites: 'Teman diundang',
       credits: 'Kredit',
-      rewardInfo: 'Anda menerima 500 kredit untuk setiap rakan yang mendaftar melalui pautan anda.',
-      loading: 'Memuatkan...',
-      error: 'Gagal memuatkan statistik. Cuba lagi.',
+      rewardInfo: 'Anda menerima 500 kredit untuk setiap teman yang mendaftar melalui tautan Anda.',
+      loading: 'Memuat...',
+      error: 'Gagal memuat statistik. Coba lagi.',
       close: 'Tutup'
     },
 
-    // Landing page (awam)
+    // Landing page (publik)
     landing: {
       nav: {
-        features: 'Ciri',
+        features: 'Fitur',
         pricing: 'Harga',
-        affiliate: 'Affiliate',
-        login: 'Log Masuk',
-        getStarted: 'Mula Sekarang',
-        dashboard: 'Ke Dashboard'
+        affiliate: 'Afiliasi',
+        login: 'Masuk',
+        getStarted: 'Mulai Sekarang',
+        dashboard: 'Ke Dasbor'
       },
-      invited: 'Anda dijemput! Dapatkan 500 kredit percuma.',
+      invited: 'Anda diundang! Dapatkan 500 kredit gratis.',
       hero: {
-        tagline: 'Kecerdasan Pasaran Berkuasa AI',
+        tagline: 'Kecerdasan Pasar Berbasis AI',
         title: 'Signal, not noise.',
-        subtitle: 'Terminal intelijen peribadi untuk pedagang serius. Data masa nyata, analisis teknikal, dan insight AI untuk Kripto, Emas, dan Perak.',
-        cta: 'Mula Percuma',
-        ctaInvited: 'Tuntut 500 Kredit & Mula',
-        secondary: 'Lihat ciri',
+        subtitle: 'Terminal intelijen pribadi untuk trader serius. Data real-time, analisis teknikal, dan insight AI untuk Kripto, Emas, dan Perak.',
+        cta: 'Mulai Gratis',
+        ctaInvited: 'Klaim 500 Kredit & Mulai',
+        secondary: 'Lihat fitur',
         live: 'LIVE',
         delayed: 'DELAYED',
-        loading: 'memuatkan data…',
+        loading: 'memuat data…',
         unavailable: 'data tidak tersedia',
         source: 'Sumber: Binance · PAXG/USDT',
-        updatedAt: 'dikemas kini {{time}}'
+        updatedAt: 'diperbarui {{time}}'
       },
       stats: {
         assets: '16 aset',
         assetsLabel: 'Kripto, emas & perak',
         live: 'Live',
-        liveLabel: 'Suapan data pasaran',
+        liveLabel: 'Umpan data pasar',
         scan: '24/7',
-        scanLabel: 'Imbasan pola AI'
+        scanLabel: 'Pemindaian pola AI'
       },
       features: {
-        eyebrow: 'Ciri',
-        title: 'Dibina untuk fokus.',
-        subtitle: 'Semua yang anda perlu untuk membaca pasaran — tiada yang berlebihan.',
+        eyebrow: 'Fitur',
+        title: 'Dibangun untuk fokus.',
+        subtitle: 'Semua yang Anda butuhkan untuk membaca pasar — tanpa yang berlebihan.',
         ai: {
           title: 'Analisis AI',
-          desc: 'Tanya terminal tentang kondisi pasaran dan dapatkan jawapan berpandukan data harga langsung, bukan komen generik.'
+          desc: 'Tanya terminal tentang kondisi pasar dan dapatkan jawaban berdasarkan data harga langsung, bukan komentar generik.'
         },
         radar: {
           title: 'Alert Radar',
-          desc: 'Pengesanan pola automatik — breakout, persilangan MACD, RSI ekstrem — diimbas seluruh aset setiap 30 saat.'
+          desc: 'Deteksi pola otomatis — breakout, persilangan MACD, RSI ekstrem — dipindai di seluruh aset setiap 30 detik.'
         },
         metrics: {
-          title: 'Metrik Live',
-          desc: 'RSI, MACD, purata bergerak dan volum, dikira semula secara langsung untuk 16 aset pada setiap timeframe.'
+          title: 'Metrik Langsung',
+          desc: 'RSI, MACD, rata-rata bergerak dan volume, dihitung ulang secara langsung untuk 16 aset pada setiap timeframe.'
         }
       },
       pricing: {
         eyebrow: 'Harga',
-        title: 'Mula percuma. Kekal peribadi.',
-        subtitle: 'Akses awal adalah percuma sementara kami menyiapkan pelan berbayar.',
+        title: 'Mulai gratis. Tetap pribadi.',
+        subtitle: 'Akses awal gratis selama kami menyiapkan paket berbayar.',
         freeTitle: 'Akses Awal',
-        freePrice: 'Percuma',
-        freeDesc: 'Dashboard penuh, tanpa kad kredit.',
-        freeCta: 'Mula Percuma',
+        freePrice: 'Gratis',
+        freeDesc: 'Dasbor penuh, tanpa kartu kredit.',
+        freeCta: 'Mulai Gratis',
         proTitle: 'Pro',
-        proPrice: 'Akan datang',
-        proDesc: 'AI tanpa had, alert keutamaan, dan banyak lagi.',
-        proCta: 'Sertai senarai menunggu',
-        note: 'Tiada kad kredit diperlukan. Data anda kekal milik anda.',
+        proPrice: 'Segera hadir',
+        proDesc: 'AI tanpa batas, alert prioritas, dan banyak lagi.',
+        proCta: 'Gabung daftar tunggu',
+        note: 'Tanpa kartu kredit. Data Anda tetap milik Anda.',
         currencyNote: 'Harga dalam USD'
       },
       affiliate: {
-        eyebrow: 'Affiliate',
-        title: 'Jemput kawan, kumpul kredit.',
-        desc: 'Kongsi pautan jemputan peribadi anda. Apabila rakan menyertai, anda dapat 500 kredit — automatik, dipantau dalam dashboard.',
-        perk1: 'Pautan referral unik pada setiap akaun',
-        perk2: '500 kredit bagi setiap pendaftaran disahkan',
-        perk3: 'Pemantauan jemputan & kredit secara langsung',
-        cta: 'Ketahui Lanjut'
+        eyebrow: 'Afiliasi',
+        title: 'Undang teman, kumpulkan kredit.',
+        desc: 'Bagikan tautan undangan pribadi Anda. Saat teman bergabung, Anda mendapat 500 kredit — otomatis, dipantau di dasbor.',
+        perk1: 'Tautan referral unik di setiap akun',
+        perk2: '500 kredit untuk setiap pendaftaran terverifikasi',
+        perk3: 'Pemantauan undangan & kredit secara langsung',
+        cta: 'Pelajari Lebih Lanjut'
       },
       footer: {
-        tagline: 'Intelijen pasaran peribadi.',
+        tagline: 'Intelijen pasar pribadi.',
         product: 'Produk',
-        account: 'Akaun',
-        disclaimer: 'Amaran risiko: Dagangan kripto, emas dan perak melibatkan risiko kerugian yang besar. BlackVant menyediakan alat analisis, bukan nasihat kewangan.',
-        rights: 'Hak cipta terpelihara.',
+        account: 'Akun',
+        disclaimer: 'Peringatan risiko: Perdagangan kripto, emas dan perak melibatkan risiko kerugian yang besar. BlackVant menyediakan alat analisis, bukan nasihat keuangan.',
+        rights: 'Hak cipta dilindungi.',
         privacy: 'Privasi',
-        terms: 'Terma',
+        terms: 'Ketentuan',
         contact: 'Hubungi'
       }
     },
@@ -219,145 +219,145 @@ const id = {
     // Treasury (4 dompet)
     treasury: {
       title: 'Treasury',
-      subtitle: 'Empat dompet. Satu buku rekod.',
-      back: 'Kembali ke dashboard',
-      loading: 'Memuatkan dompet...',
+      subtitle: 'Empat dompet. Satu buku catatan.',
+      back: 'Kembali ke dasbor',
+      loading: 'Memuat dompet...',
       primary: 'Utama',
-      totalCredits: 'Jumlah kredit',
+      totalCredits: 'Total kredit',
       unit: { credit: 'kredit' },
       topup: {
         title: 'Tambah Kredit',
-        subtitle: 'Bayaran kripto melalui NOWPayments',
+        subtitle: 'Pembayaran kripto melalui NOWPayments',
         cta: 'Tambah Kredit',
         select: 'Pilih',
-        working: 'Mencipta invois…',
-        note: 'Anda akan dihalakan ke NOWPayments. Kredit ditambah ke VANT Reserve selepas pembayaran disahkan.',
-        error: 'Gagal mencipta invois. Sila cuba lagi.',
-        success: 'Pembayaran diterima — kredit akan muncul dalam VANT Reserve selepas disahkan.',
+        working: 'Membuat invoice…',
+        note: 'Anda akan diarahkan ke NOWPayments. Kredit ditambahkan ke VANT Reserve setelah pembayaran terverifikasi.',
+        error: 'Gagal membuat invoice. Silakan coba lagi.',
+        success: 'Pembayaran diterima — kredit akan muncul di VANT Reserve setelah diverifikasi.',
         cancel: 'Pembayaran dibatalkan.',
         close: 'Tutup'
       },
       wallets: {
-        vant_reserve: { name: 'VANT Reserve', desc: 'Kredit top-up (tidak boleh ditukar kepada tunai)' },
-        core_node: { name: 'Core Node', desc: 'Kredit utama & bonus alu-aluan', note: 'Kredit Core Node hanya untuk penggunaan AI.' },
-        alpha_vault: { name: 'Alpha Vault', desc: 'Diperuntukkan untuk auto-trade' },
-        settlement_vault: { name: 'Settlement Vault', desc: 'Komisen tunai (USD)' }
+        vant_reserve: { name: 'VANT Reserve', desc: 'Kredit top-up (tidak dapat ditukar menjadi tunai)' },
+        core_node: { name: 'Core Node', desc: 'Kredit utama & bonus sambutan', note: 'Kredit Core Node hanya untuk penggunaan AI.' },
+        alpha_vault: { name: 'Alpha Vault', desc: 'Dialokasikan untuk auto-trade' },
+        settlement_vault: { name: 'Settlement Vault', desc: 'Komisi tunai (USD)' }
       },
       transfer: {
-        title: 'Pindah kredit',
-        desc: 'VANT Reserve → Core Node / Alpha Vault · Alpha Vault → VANT Reserve. Core Node tidak boleh dipindahkan.',
+        title: 'Pindahkan kredit',
+        desc: 'VANT Reserve → Core Node / Alpha Vault · Alpha Vault → VANT Reserve. Core Node tidak dapat dipindahkan.',
         from: 'Dari',
         to: 'Ke',
         quickCore: 'Ke Core',
         quickAlpha: 'Ke Alpha',
         withdraw: 'Tarik ke VANT Reserve',
-        noTarget: 'Tiada pilihan',
+        noTarget: 'Tidak ada pilihan',
         toAlpha: 'Core → Alpha',
         toCore: 'Alpha → Core',
         amount: 'Jumlah',
         max: 'Maks',
         available: 'Tersedia: {{value}} kredit',
-        submit: 'Pindah',
+        submit: 'Pindahkan',
         working: 'Memproses...',
-        success: 'Pindahan berjaya.',
-        note: 'Setiap pergerakan direkod dalam ledger oleh pelayan — bukan di frontend.'
+        success: 'Pemindahan berhasil.',
+        note: 'Setiap pergerakan dicatat di ledger oleh server — bukan di frontend.'
       },
       ledger: {
-        title: 'Buku rekod',
-        empty: 'Tiada transaksi lagi.',
+        title: 'Buku catatan',
+        empty: 'Belum ada transaksi.',
         types: {
-          welcome_bonus: 'Bonus alu-aluan',
-          transfer_in: 'Pindahan masuk',
-          transfer_out: 'Pindahan keluar',
+          welcome_bonus: 'Bonus sambutan',
+          transfer_in: 'Transfer masuk',
+          transfer_out: 'Transfer keluar',
           topup: 'Top-up',
-          commission: 'Komisen',
-          adjustment: 'Pelarasan'
+          commission: 'Komisi',
+          adjustment: 'Penyesuaian'
         }
       },
       errors: {
-        insufficient_funds: 'Baki tidak mencukupi.',
-        invalid_amount: 'Jumlah tidak sah.',
-        transfer_not_allowed: 'Pindahan ini tidak dibenarkan.',
-        not_authenticated: 'Sesi tamat. Sila log masuk semula.',
-        treasury_not_found: 'Dompet tidak dijumpai.',
-        network: 'Tiada sambungan. Cuba lagi.',
-        unknown: 'Ralat tidak dijangka. Cuba lagi.'
+        insufficient_funds: 'Saldo tidak mencukupi.',
+        invalid_amount: 'Jumlah tidak valid.',
+        transfer_not_allowed: 'Pemindahan ini tidak diizinkan.',
+        not_authenticated: 'Sesi berakhir. Silakan masuk kembali.',
+        treasury_not_found: 'Dompet tidak ditemukan.',
+        network: 'Tidak ada koneksi. Coba lagi.',
+        unknown: 'Terjadi kesalahan tak terduga. Coba lagi.'
       }
     },
 
     // Alpha Vault (simulasi auto-trade)
     alphaVault: {
       title: 'Alpha Vault',
-      subtitle: 'Simulasi auto-trade dengan data pasaran langsung.',
+      subtitle: 'Simulasi auto-trade dengan data pasar langsung.',
       back: 'Kembali ke Treasury',
-      loading: 'Memuatkan bot...',
-      available: 'Tersedia untuk peruntukan',
+      loading: 'Memuat bot...',
+      available: 'Tersedia untuk alokasi',
       livePrice: 'Harga langsung',
       status: 'Status',
       running: 'Berjalan',
-      idle: 'Sedia',
+      idle: 'Siap',
       active: 'Bot aktif',
-      started: 'Mula',
+      started: 'Mulai',
       stop: 'Hentikan & selesaikan',
       stopping: 'Menyelesaikan...',
       allocated: 'Modal',
       entry: 'Harga masuk',
       live: 'Harga langsung',
-      pnl: 'P&L semasa',
-      estFee: 'Anggaran performance fee (20% keuntungan): {{value}} kredit',
-      asset: 'Pasaran',
-      amount: 'Peruntukkan kredit',
+      pnl: 'P&L saat ini',
+      estFee: 'Perkiraan performance fee (20% keuntungan): {{value}} kredit',
+      asset: 'Pasar',
+      amount: 'Alokasikan kredit',
       max: 'Maks',
-      start: 'Mula bot',
-      starting: 'Memulakan...',
-      note: 'Kredit dikunci dari Alpha Vault semasa bot berjalan. Ini simulasi — tiada pesanan sebenar dihantar.',
+      start: 'Mulai bot',
+      starting: 'Memulai...',
+      note: 'Kredit dikunci dari Alpha Vault selama bot berjalan. Ini simulasi — tidak ada order sebenarnya yang dikirim.',
       open: 'Buka Auto-Trade',
       settled: 'Bot diselesaikan',
       settledPnl: 'P&L',
       settledFee: 'Performance fee',
-      settledReturned: 'Dipulangkan ke vault',
+      settledReturned: 'Dikembalikan ke vault',
       close: 'Tutup',
-      noBalance: 'Pindahkan kredit ke Alpha Vault dari Treasury dahulu.',
+      noBalance: 'Pindahkan kredit ke Alpha Vault dari Treasury terlebih dahulu.',
       strategies: {
-        safe_haven: { name: 'Safe Haven', desc: 'Risiko rendah. Peruntukan konservatif pada BTC/ETH dengan kawalan ketat.' },
-        momentum_scalper: { name: 'Momentum Scalper', desc: 'Risiko sederhana. Mengikut momentum jangka pendek dengan masuk/keluar pantas.' },
-        degen_alpha: { name: 'Degen Alpha', desc: 'Risiko tinggi. Pendedahan agresif untuk potensi maksimum — dan drawdown.' }
+        safe_haven: { name: 'Safe Haven', desc: 'Risiko rendah. Alokasi konservatif pada BTC/ETH dengan kontrol ketat.' },
+        momentum_scalper: { name: 'Momentum Scalper', desc: 'Risiko sedang. Mengikuti momentum jangka pendek dengan masuk/keluar cepat.' },
+        degen_alpha: { name: 'Degen Alpha', desc: 'Risiko tinggi. Eksposur agresif untuk potensi maksimum — dan drawdown.' }
       },
-      risk: { low: 'Risiko rendah', medium: 'Risiko sederhana', high: 'Risiko tinggi' },
+      risk: { low: 'Risiko rendah', medium: 'Risiko sedang', high: 'Risiko tinggi' },
       errors: {
         bot_already_active: 'Satu bot sudah berjalan.',
-        insufficient_funds: 'Kredit tidak mencukupi dalam Alpha Vault.',
-        invalid_amount: 'Jumlah tidak sah.',
-        invalid_price: 'Gagal mendapatkan harga pasaran yang sah.',
-        invalid_strategy: 'Strategi tidak sah.',
-        invalid_asset: 'Pasaran tidak sah.',
-        no_active_bot: 'Tiada bot aktif.',
-        not_authenticated: 'Sesi tamat. Sila log masuk semula.',
-        treasury_not_found: 'Treasury tidak dijumpai.',
-        network: 'Tiada sambungan. Cuba lagi.',
-        unknown: 'Ralat tidak dijangka. Cuba lagi.'
+        insufficient_funds: 'Kredit tidak cukup di Alpha Vault.',
+        invalid_amount: 'Jumlah tidak valid.',
+        invalid_price: 'Gagal mendapatkan harga pasar yang valid.',
+        invalid_strategy: 'Strategi tidak valid.',
+        invalid_asset: 'Pasar tidak valid.',
+        no_active_bot: 'Tidak ada bot aktif.',
+        not_authenticated: 'Sesi berakhir. Silakan masuk kembali.',
+        treasury_not_found: 'Treasury tidak ditemukan.',
+        network: 'Tidak ada koneksi. Coba lagi.',
+        unknown: 'Terjadi kesalahan tak terduga. Coba lagi.'
       }
     },
 
     // Radar AI
     radar: {
       title: 'BlackVant Radar',
-      empty: 'Tiada alert buat masa ini',
+      empty: 'Tidak ada alert saat ini',
       scanning: 'Memindai...',
       paused: 'Dijeda',
       scanNow: 'Pindai sekarang',
       pause: 'Jeda',
-      resume: 'Sambung',
-      acknowledge: 'Akui',
-      acknowledged: 'Diakui',
-      discuss: 'Bincang',
-      discussed: 'Dibincang',
+      resume: 'Lanjutkan',
+      acknowledge: 'Konfirmasi',
+      acknowledged: 'Dikonfirmasi',
+      discuss: 'Diskusikan',
+      discussed: 'Didiskusikan',
       alertCount: '{{count}} alert',
       priority: {
         low: 'Rendah',
-        medium: 'Sederhana',
+        medium: 'Sedang',
         high: 'Tinggi',
-        critical: 'Kritikal'
+        critical: 'Kritis'
       },
       alert: {
         rsi_overbought: 'RSI Terlalu Tinggi ({{value}})',
@@ -375,40 +375,40 @@ const id = {
     // Chatbot AI
     chat: {
       title: 'BlackVant Chat',
-      empty: 'Tanya apa-apa tentang pasaran, indikator, alert Radar, atau berita terkini.',
-      placeholder: 'Taip mesej…',
-      send: 'Hantar',
-      stop: 'Henti',
-      clear: 'Kosongkan perbualan',
-      thinking: 'Sedang berfikir…',
+      empty: 'Tanya apa saja tentang pasar, indikator, alert Radar, atau berita terbaru.',
+      placeholder: 'Ketik pesan…',
+      send: 'Kirim',
+      stop: 'Hentikan',
+      clear: 'Kosongkan percakapan',
+      thinking: 'Sedang berpikir…',
       you: 'Anda',
       assistant: 'AI',
-      suggestion1: 'Ringkaskan keadaan pasaran sekarang',
-      suggestion2: 'Terangkan alert Radar terkini',
-      suggestion3: 'Apa sentimen berita terkini?',
-      insufficientCredits: 'Sisa kredit Core Node anda tidak mencukupi. Sila pindahkan kredit dari VANT Reserve di Treasury.'
+      suggestion1: 'Ringkas kondisi pasar saat ini',
+      suggestion2: 'Jelaskan alert Radar terbaru',
+      suggestion3: 'Bagaimana sentimen berita terbaru?',
+      insufficientCredits: 'Sisa kredit Core Node Anda tidak mencukupi. Silakan pindahkan kredit dari VANT Reserve di Treasury.'
     },
-    
+
     // Timeframe selector
     timeframe: {
       '1m': '1 Menit',
-      '5m': '5 Menit', 
+      '5m': '5 Menit',
       '15m': '15 Menit',
       '1h': '1 Jam',
       '4h': '4 Jam',
       '1d': '1 Hari'
     },
-    
+
     // Asset names
     assets: {
       XAUUSD: 'Emas (XAU/USD)',
       XAGUSD: 'Perak (XAG/USD)',
       XPTUSD: 'Platinum (XPT/USD)',
       XPDUSD: 'Paladium (XPD/USD)',
-      COPPERUSD: 'Copper (CU/USD)',
+      COPPERUSD: 'Tembaga (CU/USD)',
       WTIUSD: 'Minyak Mentah WTI (WTI/USD)',
       BRENTUSD: 'Minyak Mentah Brent (Brent/USD)',
-      NATGASUSD: 'Gas Asli (NG/USD)',
+      NATGASUSD: 'Gas Alam (NG/USD)',
       BTCUSD: 'Bitcoin (BTC/USD)',
       ETHUSD: 'Ethereum (ETH/USD)',
       SOLUSD: 'Solana (SOL/USD)',
@@ -418,33 +418,33 @@ const id = {
       DOGEUSD: 'Dogecoin (DOGE/USD)',
       LINKUSD: 'Chainlink (LINK/USD)'
     },
-    
+
     // Trading signals
     signals: {
       BUY: 'BELI',
-      SELL: 'JUAL', 
+      SELL: 'JUAL',
       NEUTRAL: 'NETRAL',
       bullish: 'Bullish',
       bearish: 'Bearish',
       neutral: 'Netral'
     },
-    
+
     // AI Panel
     aiPanel: {
       brand: 'BlackVant AI',
       title: 'Analisis AI',
-      confidence: 'Kepercayaan',
+      confidence: 'Keyakinan',
       sentiment: 'Sentimen',
       score: 'Skor',
       summary: 'Ringkasan',
-      lastUpdate: 'Update terakhir',
+      lastUpdate: 'Pembaruan terakhir',
       summaryText: {
-        bullish: 'Bias bullish: momentum dan trend menyokong kenaikan.',
-        bearish: 'Bias bearish: momentum dan trend menyokong penurunan.',
-        neutral: 'Bias neutral: pasaran tanpa arah yang jelas.'
+        bullish: 'Bias bullish: momentum dan tren mendukung kenaikan.',
+        bearish: 'Bias bearish: momentum dan tren mendukung penurunan.',
+        neutral: 'Bias netral: pasar tanpa arah yang jelas.'
       }
     },
-    
+
     // Metrics Table
     metrics: {
       title: 'Metrik Teknikal',
@@ -452,12 +452,12 @@ const id = {
       macd: 'MACD',
       macdSignal: 'Sinyal MACD',
       ma20: 'MA 20',
-      ma50: 'MA 50', 
+      ma50: 'MA 50',
       volume: 'Volume',
       status: {
-        overbought: 'Terlebih Beli',
-        oversold: 'Terlebih Jual',
-        neutral: 'Neutral',
+        overbought: 'Jenuh Beli',
+        oversold: 'Jenuh Jual',
+        neutral: 'Netral',
         bullish: 'Bullish',
         bearish: 'Bearish',
         above: 'Di Atas',
@@ -467,13 +467,13 @@ const id = {
         normal: 'Normal'
       }
     },
-    
+
     // Prediction Log
     predictions: {
       title: 'Riwayat Prediksi',
       symbol: 'Aset',
       direction: 'Arah',
-      confidence: 'Kepercayaan',
+      confidence: 'Keyakinan',
       entryPrice: 'Harga Masuk',
       createdAt: 'Dibuat',
       result: 'Hasil',
@@ -484,7 +484,7 @@ const id = {
         PENDING: 'MENUNGGU'
       }
     },
-    
+
     // Common terms
     common: {
       loading: 'Memuat...',
@@ -498,7 +498,7 @@ const id = {
       close: 'Tutup',
       open: 'Buka'
     },
-    
+
     // News section
     news: {
       title: 'BlackVant News',
@@ -513,12 +513,12 @@ const id = {
       finnhub: 'Finnhub',
       cointelegraph: 'Cointelegraph',
       coindesk: 'CoinDesk',
-      other: 'Lain-lain',
+      other: 'Lainnya',
       positive: 'Positif',
       negative: 'Negatif',
       neutral: 'Netral',
-      error: 'Berita tidak dapat dimuatkan',
-      retry: 'Cuba lagi'
+      error: 'Berita tidak dapat dimuat',
+      retry: 'Coba lagi'
     }
 };
 
