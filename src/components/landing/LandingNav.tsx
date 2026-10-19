@@ -1,0 +1,153 @@
+import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { useAuthStore } from '../../store/useAuthStore';
+
+const NAV_LINKS = [
+  { label: 'Platform', href: '#platform' },
+  { label: 'Traction', href: '#traction' },
+  { label: 'Technology', href: '#technology' },
+  { label: 'Investors', href: '#investor' },
+];
+
+export function LandingNav() {
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  const authenticated = useAuthStore((s) => s.status === 'authenticated');
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 16);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open]);
+
+  return (
+    <header
+      className={`sticky top-0 z-50 transition-colors duration-300 ${
+        scrolled || open
+          ? 'border-b border-white/[0.08] bg-[#07070A]/85 backdrop-blur-xl'
+          : 'border-b border-transparent bg-transparent'
+      }`}
+    >
+      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
+        <a
+          href="/"
+          className="group flex shrink-0 items-center gap-2.5"
+          aria-label="BlackVant home"
+        >
+          <img
+            src="/branding/logo-mark-160.webp"
+            alt=""
+            width={30}
+            height={30}
+            decoding="async"
+            className="h-[30px] w-[30px] object-contain transition-transform duration-300 group-hover:scale-105"
+          />
+          <span className="font-display text-[13px] leading-none tracking-[0.18em] sm:text-sm">
+            <span className="text-silver-500">BLACK</span>
+            <span className="text-gold-500">VANT</span>
+          </span>
+        </a>
+
+        <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
+          {NAV_LINKS.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className="rounded-full px-3.5 py-2 text-[13px] text-white/55 transition-colors hover:bg-white/[0.04] hover:text-text-primary"
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          {!authenticated && (
+            <a
+              href="/login"
+              className="hidden rounded-full px-3.5 py-2 text-[13px] text-white/60 transition-colors hover:text-text-primary sm:inline-flex"
+            >
+              Sign in
+            </a>
+          )}
+          <a
+            href={authenticated ? '/app' : '/login'}
+            className="group hidden items-center gap-1.5 rounded-full bg-accent-primary px-4 py-2 text-[12px] font-semibold text-[#07070A] transition-all duration-300 hover:bg-accent-hover hover:shadow-[0_0_30px_-6px_rgba(255,184,0,0.55)] sm:text-[13px] md:inline-flex"
+          >
+            {authenticated ? 'Open Terminal' : 'Launch Terminal'}
+            <ArrowUpRight
+              size={14}
+              strokeWidth={2.2}
+              className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+            />
+          </a>
+
+          <button
+            type="button"
+            onClick={() => setOpen((value) => !value)}
+            aria-expanded={open}
+            aria-controls="landing-mobile-menu"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-white/70 transition-colors hover:bg-white/[0.06] hover:text-text-primary md:hidden"
+          >
+            {open ? <X size={17} /> : <Menu size={17} />}
+          </button>
+        </div>
+      </div>
+
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            id="landing-mobile-menu"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.3, ease: 'easeOut' }}
+            className="overflow-hidden border-t border-white/[0.06] md:hidden"
+          >
+            <nav className="mx-auto flex max-w-7xl flex-col px-5 py-4" aria-label="Mobile">
+              {NAV_LINKS.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setOpen(false)}
+                  className="flex items-center justify-between border-b border-white/[0.05] py-3.5 text-sm text-white/65 transition-colors last:border-b-0 hover:text-text-primary"
+                >
+                  {link.label}
+                  <ArrowUpRight size={14} className="text-white/25" />
+                </a>
+              ))}
+              <a
+                href={authenticated ? '/app' : '/login'}
+                onClick={() => setOpen(false)}
+                className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-full bg-accent-primary px-4 py-3 text-sm font-semibold text-[#07070A]"
+              >
+                {authenticated ? 'Open Terminal' : 'Launch Terminal'}
+                <ArrowUpRight size={15} strokeWidth={2.2} />
+              </a>
+              {!authenticated && (
+                <a
+                  href="/login"
+                  onClick={() => setOpen(false)}
+                  className="mt-2 rounded-full border border-white/10 px-4 py-3 text-center text-sm font-medium text-text-primary transition-colors hover:bg-white/[0.05]"
+                >
+                  Sign in
+                </a>
+              )}
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
+  );
+}
