@@ -8,6 +8,8 @@ export type AssetSymbol =
   | "XAUUSD" | "XAGUSD"                          // Logam spot
   | "XPTUSD" | "XPDUSD" | "COPPERUSD"            // Logam TradFi (Binance Futures)
   | "WTIUSD" | "BRENTUSD" | "NATGASUSD"          // Tenaga TradFi (Binance Futures)
+  | "USDBRLUSD"                                  // Forex TradFi (Binance Futures)
+  | "SPYUSD" | "QQQUSD" | "NVDAUSD"              // Indeks & saham TradFi (Binance Futures)
   | "BTCUSD" | "ETHUSD" | "SOLUSD" | "BNBUSD"    // Crypto
   | "XRPUSD" | "ADAUSD" | "DOGEUSD"
   | "LINKUSD";                                   // Chainlink
@@ -104,4 +106,8 @@ export const SYMBOL_TO_FUTURES: Partial<Record<AssetSymbol, string>> = {
   WTIUSD: "clusdt",
   BRENTUSD: "bzusdt",
   NATGASUSD: "natgasusdt",
+  USDBRLUSD: "usdbrlusdt",
+  SPYUSD: "spyusdt",
+  QQQUSD: "qqqusdt",
+  NVDAUSD: "nvdausdt",
 };

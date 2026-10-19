@@ -7,7 +7,7 @@ interface CoinIconProps {
 }
 
 /** Warna + teks jenama bagi setiap aset */
-const COIN_CONFIG: Record<AssetSymbol, { text: string; color: string }> = {
+const COIN_CONFIG: Record<AssetSymbol, { text: string; color: string; fontScale?: number }> = {
   BTCUSD: { text: '₿', color: '#f7931a' },
   ETHUSD: { text: 'Ξ', color: '#627eea' },
   XAUUSD: { text: 'Au', color: '#f0b90b' },
@@ -18,6 +18,10 @@ const COIN_CONFIG: Record<AssetSymbol, { text: string; color: string }> = {
   WTIUSD: { text: 'WTI', color: '#3A3A3A' },
   BRENTUSD: { text: 'BRT', color: '#1F3A5F' },
   NATGASUSD: { text: 'NG', color: '#38BDF8' },
+  USDBRLUSD: { text: 'R$', color: '#009C3B' },
+  SPYUSD: { text: 'SPY', color: '#1E3A8A', fontScale: 0.36 },
+  QQQUSD: { text: 'QQQ', color: '#6D28D9', fontScale: 0.36 },
+  NVDAUSD: { text: 'NVDA', color: '#76B900', fontScale: 0.31 },
   SOLUSD: { text: 'S', color: '#14f195' },
   BNBUSD: { text: 'B', color: '#f3ba2f' },
   XRPUSD: { text: 'X', color: '#23292f' },
@@ -39,7 +43,7 @@ function CoinIcon({ symbol, size = 24 }: CoinIconProps) {
         height: size,
         background: config.color,
         color: '#fff',
-        fontSize: size * 0.45,
+        fontSize: size * (config.fontScale ?? 0.45),
       }}
     >
       {config.text}

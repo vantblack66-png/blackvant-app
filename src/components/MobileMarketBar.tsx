@@ -5,7 +5,10 @@ import { change24h, formatChange } from '../utils/marketChange';
 import type { AssetSymbol } from '../types/market';
 
 /** Aset utama untuk strip pasaran mobile */
-const SYMBOLS: AssetSymbol[] = ['XAUUSD', 'XAGUSD', 'BTCUSD', 'ETHUSD', 'WTIUSD', 'NATGASUSD'];
+const SYMBOLS: AssetSymbol[] = [
+  'XAUUSD', 'XAGUSD', 'BTCUSD', 'ETHUSD',
+  'WTIUSD', 'NATGASUSD', 'SPYUSD', 'NVDAUSD',
+];
 
 /**
  * Market strip mobile (gaya Bloomberg) — chip boleh skrol,

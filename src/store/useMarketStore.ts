@@ -43,6 +43,10 @@ const BASE_PRICES: Record<AssetSymbol, number> = {
   WTIUSD: 99,
   BRENTUSD: 107,
   NATGASUSD: 3.4,
+  USDBRLUSD: 5.05,
+  SPYUSD: 768,
+  QQQUSD: 720,
+  NVDAUSD: 218,
   BTCUSD: 48000,
   ETHUSD: 2600,
   SOLUSD: 100,
@@ -57,6 +61,8 @@ const BASE_PRICES: Record<AssetSymbol, number> = {
 export const ALL_ASSETS: AssetSymbol[] = [
   'XAUUSD', 'XAGUSD', 'XPTUSD', 'XPDUSD', 'COPPERUSD',
   'WTIUSD', 'BRENTUSD', 'NATGASUSD',
+  'USDBRLUSD',
+  'SPYUSD', 'QQQUSD', 'NVDAUSD',
   'BTCUSD', 'ETHUSD', 'SOLUSD', 'BNBUSD', 'XRPUSD', 'ADAUSD', 'DOGEUSD', 'LINKUSD',
 ];
 
@@ -99,6 +105,10 @@ const dummyMetrics: Record<AssetSymbol, Metrics> = {
   'WTIUSD': { rsi: 47.8, macd: -0.4, macdSignal: -0.2, ma20: 99.5, ma50: 101.2, volume: 5400 },
   'BRENTUSD': { rsi: 53.6, macd: 0.3, macdSignal: 0.1, ma20: 107.4, ma50: 106.8, volume: 4800 },
   'NATGASUSD': { rsi: 42.1, macd: -0.01, macdSignal: -0.005, ma20: 3.42, ma50: 3.51, volume: 22000 },
+  'USDBRLUSD': { rsi: 49.5, macd: 0.001, macdSignal: 0.0005, ma20: 5.05, ma50: 5.02, volume: 150000 },
+  'SPYUSD': { rsi: 61.2, macd: 1.2, macdSignal: 0.8, ma20: 762, ma50: 750, volume: 8500 },
+  'QQQUSD': { rsi: 59.8, macd: 1.5, macdSignal: 1.1, ma20: 715, ma50: 700, volume: 7200 },
+  'NVDAUSD': { rsi: 64.1, macd: 2.4, macdSignal: 1.9, ma20: 212, ma50: 205, volume: 45000 },
   'BTCUSD': { rsi: 72.1, macd: 350, macdSignal: 320, ma20: 48500, ma50: 47200, volume: 28500 },
   'ETHUSD': { rsi: 61.8, macd: 85, macdSignal: 80, ma20: 2650, ma50: 2580, volume: 15200 },
   'SOLUSD': { rsi: 55.4, macd: 1.2, macdSignal: 1.0, ma20: 102.4, ma50: 97.8, volume: 52000 },
@@ -180,6 +190,42 @@ const dummyAISignals: Record<AssetSymbol, AISignal> = {
     score: -32, 
     sentiment: 'bearish',
     summary: 'Bekalan tinggi menekan harga gas',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'USDBRLUSD': { 
+    symbol: 'USDBRLUSD', 
+    direction: 'NEUTRAL', 
+    confidence: 0.52, 
+    score: 4, 
+    sentiment: 'neutral',
+    summary: 'Pasangan mata uang bergerak dalam kisaran sempit',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'SPYUSD': { 
+    symbol: 'SPYUSD', 
+    direction: 'BUY', 
+    confidence: 0.66, 
+    score: 34, 
+    sentiment: 'bullish',
+    summary: 'Indeks menguat di atas rata-rata bergerak',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'QQQUSD': { 
+    symbol: 'QQQUSD', 
+    direction: 'BUY', 
+    confidence: 0.63, 
+    score: 30, 
+    sentiment: 'bullish',
+    summary: 'Sektor teknologi memimpin kenaikan',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'NVDAUSD': { 
+    symbol: 'NVDAUSD', 
+    direction: 'BUY', 
+    confidence: 0.69, 
+    score: 41, 
+    sentiment: 'bullish',
+    summary: 'Momentum kuat dengan volume tinggi',
     updatedAt: Math.floor(Date.now() / 1000)
   },
   'BTCUSD': { 

@@ -43,6 +43,10 @@ const MARKETS: ReadonlyArray<{ key: BotAsset; label: string }> = [
   { key: 'WTIUSD', label: 'WTI' },
   { key: 'BRENTUSD', label: 'BRT' },
   { key: 'NATGASUSD', label: 'NG' },
+  { key: 'USDBRLUSD', label: 'BRL' },
+  { key: 'SPYUSD', label: 'SPY' },
+  { key: 'QQQUSD', label: 'QQQ' },
+  { key: 'NVDAUSD', label: 'NVDA' },
 ];
 
 /**

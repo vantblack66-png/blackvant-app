@@ -157,7 +157,7 @@ const id = {
         updatedAt: 'diperbarui {{time}}'
       },
       stats: {
-        assets: '16 aset',
+        assets: '20 aset',
         assetsLabel: 'Kripto, emas & perak',
         live: 'Live',
         liveLabel: 'Umpan data pasar',
@@ -410,6 +410,10 @@ const id = {
       WTIUSD: 'Minyak Mentah WTI (WTI/USD)',
       BRENTUSD: 'Minyak Mentah Brent (Brent/USD)',
       NATGASUSD: 'Gas Alam (NG/USD)',
+      USDBRLUSD: 'Real Brasil (USD/BRL)',
+      SPYUSD: 'Indeks S&P 500 (SPY/USD)',
+      QQQUSD: 'Indeks Nasdaq 100 (QQQ/USD)',
+      NVDAUSD: 'NVIDIA Corp (NVDA/USD)',
       BTCUSD: 'Bitcoin (BTC/USD)',
       ETHUSD: 'Ethereum (ETH/USD)',
       SOLUSD: 'Solana (SOL/USD)',
@@ -673,7 +677,7 @@ const en = {
         updatedAt: 'updated {{time}}'
       },
       stats: {
-        assets: '16 assets',
+        assets: '20 assets',
         assetsLabel: 'Crypto, gold & silver',
         live: 'Live',
         liveLabel: 'Market data feed',
@@ -926,6 +930,10 @@ const en = {
       WTIUSD: 'WTI Crude Oil (WTI/USD)',
       BRENTUSD: 'Brent Crude Oil (Brent/USD)',
       NATGASUSD: 'Natural Gas (NG/USD)',
+      USDBRLUSD: 'USD/BRL (Brazilian Real)',
+      SPYUSD: 'S&P 500 Index (SPY/USD)',
+      QQQUSD: 'Nasdaq 100 (QQQ/USD)',
+      NVDAUSD: 'NVIDIA Corp (NVDA/USD)',
       BTCUSD: 'Bitcoin (BTC/USD)',
       ETHUSD: 'Ethereum (ETH/USD)',
       SOLUSD: 'Solana (SOL/USD)',

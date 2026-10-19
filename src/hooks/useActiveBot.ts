@@ -20,7 +20,11 @@ export type BotAsset =
   | 'COPPERUSD'
   | 'WTIUSD'
   | 'BRENTUSD'
-  | 'NATGASUSD';
+  | 'NATGASUSD'
+  | 'USDBRLUSD'
+  | 'SPYUSD'
+  | 'QQQUSD'
+  | 'NVDAUSD';
 
 export interface ActiveBot {
   user_id: string;
