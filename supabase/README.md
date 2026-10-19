@@ -43,6 +43,25 @@ Rantau audit: `admin_list_audit(limit, offset, action, target)` (admin sahaja).
 
 ---
 
+## Cara apply terpantas — satu fail bundle
+
+```bash
+node supabase/tools/bundle.mjs        # aset sahaja
+node supabase/tools/bundle.mjs --all  # + Fasa 12 §1 (peranan & audit)
+```
+
+Menghasilkan `supabase/apply/20261019_assets_bundle.sql` (atau `_full_bundle.sql`).
+Tampal **satu fail itu** dalam SQL Editor → Run. Semua migrasi idempotent, jadi selamat
+dijalankan semula.
+
+### Tools SQL melalui Management API
+
+`node supabase/tools/sql.mjs "select ..."` boleh jalankan SQL pada projek melalui API,
+tetapi token dalam env (`SUPABASE_ACCESS_TOKEN`) **perlu skop `database:write`**.
+Token semasa hanya boleh `GET /v1/projects`; semua endpoint projek memulangkan 404
+(termasuk `database/query` dan `database/query/read-only`), jadi ia **tidak boleh** menulis DDL.
+Guna SQL Editor, atau tukar kepada token dengan skop tersebut.
+
 ## Cara apply (production)
 
 1. **Backup dahulu** — Supabase → Database → Backups (atau `pg_dump`).

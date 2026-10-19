@@ -1,0 +1,53 @@
+// Gabungkan migrasi menjadi SATU fail untuk SQL Editor.
+// Penggunaan: node supabase/tools/bundle.mjs
+// Output: supabase/apply/20261019_assets_bundle.sql
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, '..');
+
+const INCLUDE_ADMIN = process.argv.includes('--all');
+
+const files = [
+  ...(INCLUDE_ADMIN ? ['migrations/20261019120000_phase12_admin_foundation.sql'] : []),
+  'migrations/20261019130000_active_bots_asset_usdbrl.sql',
+  'migrations/20261019140000_active_bots_asset_equities.sql',
+];
+
+const outDir = path.join(root, 'apply');
+fs.mkdirSync(outDir, { recursive: true });
+
+const parts = [
+  '-- ============================================================================',
+  INCLUDE_ADMIN
+    ? '-- BlackVant · BUNDLE — Fasa 12 §1 (peranan & audit) + aset baharu'
+    : '-- BlackVant · BUNDLE — aset baharu pada active_bots (USDBRLUSD, SPY, QQQ, NVDA)',
+  '-- Dijana oleh supabase/tools/bundle.mjs — JANGAN edit fail ini secara manual.',
+  `-- Dijana: ${new Date().toISOString()}`,
+  `-- Kandungan: ${INCLUDE_ADMIN ? 'admin §1 + aset' : 'aset sahaja (guna --all untuk admin §1)'}`,
+  '--',
+  '-- Semua migrasi idempotent. Jalankan sekali di SQL Editor (peranan postgres).',
+  '-- Backup dahulu. Jika mana-mana bahagian gagal, keseluruhan transaksi rollback.',
+  '-- ============================================================================',
+  '',
+];
+
+for (const rel of files) {
+  const sql = fs.readFileSync(path.join(root, rel), 'utf8');
+  parts.push(
+    '-- ────────────────────────────────────────────────────────────────────────────',
+    `-- SUMBER: ${rel}`,
+    '-- ────────────────────────────────────────────────────────────────────────────',
+    sql.trim(),
+    '',
+    '',
+  );
+}
+
+const out = path.join(outDir, INCLUDE_ADMIN ? '20261019_full_bundle.sql' : '20261019_assets_bundle.sql');
+fs.writeFileSync(out, parts.join('\n'));
+console.log(`Bundle: ${out}`);
+console.log(`Saiz: ${fs.statSync(out).size} bytes (${files.length} migrasi)`);
