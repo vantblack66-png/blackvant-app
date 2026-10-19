@@ -1,0 +1,368 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { onRequest as usersHandler } from '../../functions/api/admin/users.js';
+import { onRequest as addCreditsHandler } from '../../functions/api/admin/add-credits.js';
+import { onRequest as middleware } from '../../functions/_middleware.js';
+
+const ENV = { SUPABASE_URL: 'https://sb.test', SUPABASE_ANON_KEY: 'anon-key' };
+const ADMIN_ID = '11111111-1111-1111-1111-111111111111';
+const USER_ID = '22222222-2222-2222-2222-222222222222';
+
+const GET_ROW = {
+  id: USER_ID,
+  email: 'u1@bv.test',
+  display_name: 'U1',
+  role: 'user',
+  created_at: '2026-01-02T03:04:05.000Z',
+  vant_reserve: 100,
+  core_node: 50,
+  alpha_vault: 25,
+  settlement_vault: 5,
+};
+
+const CREDIT_ROW = {
+  ledger_id: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+  ledger_created_at: '2026-10-20T00:00:00.000Z',
+  target_user_id: USER_ID,
+  profile_email: 'u1@bv.test',
+  profile_display_name: 'U1',
+  profile_role: 'user',
+  profile_created_at: '2026-01-02T03:04:05.000Z',
+  balance_before: 100,
+  balance_after: 600,
+  out_vant_reserve: 600,
+  out_core_node: 50,
+  out_alpha_vault: 25,
+  out_settlement_vault: 5,
+};
+
+function resp(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+function installFetch(options = {}) {
+  const {
+    role = 'admin',
+    searchRows = [],
+    creditRow = null,
+    authFail = false,
+    rpcResponse = null,
+  } = options;
+  const calls = [];
+
+  globalThis.fetch = async (input, init = {}) => {
+    const url = new URL(typeof input === 'string' ? input : input.url);
+    let body = null;
+    if (init.body) {
+      try {
+        body = JSON.parse(init.body);
+      } catch {
+        body = null;
+      }
+    }
+    calls.push({
+      path: url.pathname,
+      search: url.search,
+      method: init.method || 'GET',
+      body,
+      headers: init.headers || {},
+    });
+
+    if (url.pathname === '/auth/v1/user') {
+      if (authFail) return resp({ message: 'invalid jwt' }, 401);
+      const token = String(init.headers?.Authorization || '').replace(/^Bearer /, '');
+      if (token === 'admin-token') return resp({ id: ADMIN_ID });
+      if (token === 'user-token') return resp({ id: USER_ID });
+      return resp({ message: 'invalid jwt' }, 401);
+    }
+
+    if (url.pathname === '/rest/v1/profiles') {
+      return resp([{ role }]);
+    }
+
+    if (url.pathname === '/rest/v1/rpc/admin_search_user') {
+      if (rpcResponse) return rpcResponse;
+      return resp(searchRows);
+    }
+
+    if (url.pathname === '/rest/v1/rpc/admin_add_credits') {
+      if (rpcResponse) return rpcResponse;
+      return resp(creditRow ? [creditRow] : []);
+    }
+
+    return resp({ message: 'not found' }, 404);
+  };
+
+  return calls;
+}
+
+function request(path, { method = 'GET', token, body, rawBody, origin } = {}) {
+  const headers = {};
+  if (token) headers.Authorization = `Bearer ${token}`;
+  if (origin) headers.Origin = origin;
+
+  let payload;
+  if (rawBody !== undefined) {
+    payload = rawBody;
+    headers['Content-Type'] = 'application/json';
+  } else if (body !== undefined) {
+    payload = JSON.stringify(body);
+    headers['Content-Type'] = 'application/json';
+  }
+
+  return new Request(`https://app.test${path}`, { method, headers, body: payload });
+}
+
+async function call(handler, path, opts, env = ENV) {
+  const res = await handler({ request: request(path, opts), env });
+  const text = await res.text();
+  let json = null;
+  try {
+    json = text ? JSON.parse(text) : null;
+  } catch {
+    json = null;
+  }
+  return { res, json };
+}
+
+test('GET /api/admin/users', async (t) => {
+  await t.test('OPTIONS → 204 + CORS untuk origin sah', async () => {
+    installFetch();
+    const { res } = await call(usersHandler, '/api/admin/users', {
+      method: 'OPTIONS',
+      origin: 'https://blackvant.space',
+    });
+    assert.equal(res.status, 204);
+    assert.equal(res.headers.get('access-control-allow-origin'), 'https://blackvant.space');
+  });
+
+  await t.test('tanpa token → 401', async () => {
+    const calls = installFetch();
+    const { res, json } = await call(usersHandler, '/api/admin/users?email=u1@bv.test');
+    assert.equal(res.status, 401);
+    assert.equal(json.error, 'unauthorized');
+    assert.equal(calls.length, 0);
+  });
+
+  await t.test('token tidak sah → 401', async () => {
+    installFetch({ authFail: true });
+    const { res, json } = await call(usersHandler, '/api/admin/users?email=u1@bv.test', {
+      token: 'bad-token',
+    });
+    assert.equal(res.status, 401);
+    assert.equal(json.error, 'unauthorized');
+  });
+
+  await t.test('bukan admin → 403 dan RPC tidak dipanggil', async () => {
+    const calls = installFetch({ role: 'user' });
+    const { res, json } = await call(usersHandler, '/api/admin/users?email=u1@bv.test', {
+      token: 'user-token',
+    });
+    assert.equal(res.status, 403);
+    assert.equal(json.error, 'forbidden');
+    assert.equal(calls.some((c) => c.path.includes('/rpc/')), false);
+  });
+
+  await t.test('tanpa email → 400', async () => {
+    installFetch();
+    const { res, json } = await call(usersHandler, '/api/admin/users', { token: 'admin-token' });
+    assert.equal(res.status, 400);
+    assert.equal(json.error, 'missing_email');
+  });
+
+  await t.test('email tiada → 404', async () => {
+    installFetch({ searchRows: [] });
+    const { res, json } = await call(usersHandler, '/api/admin/users?email=tiada@bv.test', {
+      token: 'admin-token',
+    });
+    assert.equal(res.status, 404);
+    assert.equal(json.error, 'user_not_found');
+  });
+
+  await t.test('admin → 200 dengan profil & baki', async () => {
+    const calls = installFetch({ searchRows: [GET_ROW] });
+    const { res, json } = await call(usersHandler, '/api/admin/users?email=U1@bv.test', {
+      token: 'admin-token',
+    });
+    assert.equal(res.status, 200);
+    assert.deepEqual(json.user, {
+      id: USER_ID,
+      email: 'u1@bv.test',
+      displayName: 'U1',
+      role: 'user',
+      createdAt: '2026-01-02T03:04:05.000Z',
+      balances: { vant_reserve: 100, core_node: 50, alpha_vault: 25, settlement_vault: 5 },
+    });
+    const rpc = calls.find((c) => c.path === '/rest/v1/rpc/admin_search_user');
+    assert.deepEqual(rpc.body, { p_email: 'U1@bv.test' });
+    assert.equal(res.headers.get('cache-control'), 'no-store');
+
+    const authCall = calls.find((c) => c.path === '/auth/v1/user');
+    assert.equal(authCall.headers.apikey, 'anon-key');
+    assert.equal(authCall.headers.Authorization, 'Bearer admin-token');
+
+    const roleCall = calls.find((c) => c.path === '/rest/v1/profiles');
+    assert.equal(roleCall.search, `?select=role&id=eq.${ADMIN_ID}`);
+    assert.equal(roleCall.headers.Authorization, 'Bearer admin-token');
+  });
+
+  await t.test('Origin tidak dibenarkan → tiada ACAO', async () => {
+    installFetch({ searchRows: [GET_ROW] });
+    const { res } = await call(usersHandler, '/api/admin/users?email=u1@bv.test', {
+      token: 'admin-token',
+      origin: 'https://evil.example',
+    });
+    assert.equal(res.headers.get('access-control-allow-origin'), null);
+  });
+
+  await t.test('env tidak lengkap → 500', async () => {
+    installFetch();
+    const { res, json } = await call(
+      usersHandler,
+      '/api/admin/users?email=u1@bv.test',
+      { token: 'admin-token' },
+      { SUPABASE_URL: 'https://sb.test' },
+    );
+    assert.equal(res.status, 500);
+    assert.equal(json.error, 'server_misconfigured');
+  });
+});
+
+test('POST /api/admin/add-credits', async (t) => {
+  const validBody = { userId: USER_ID, amount: 500, reason: 'Private round allocation' };
+
+  await t.test('GET → 405', async () => {
+    installFetch();
+    const { res, json } = await call(addCreditsHandler, '/api/admin/add-credits', {});
+    assert.equal(res.status, 405);
+    assert.equal(json.error, 'method_not_allowed');
+    assert.equal(res.headers.get('allow'), 'POST, OPTIONS');
+  });
+
+  await t.test('bukan admin → 403', async () => {
+    const calls = installFetch({ role: 'user' });
+    const { res, json } = await call(addCreditsHandler, '/api/admin/add-credits', {
+      method: 'POST',
+      token: 'user-token',
+      body: validBody,
+    });
+    assert.equal(res.status, 403);
+    assert.equal(json.error, 'forbidden');
+    assert.equal(calls.some((c) => c.path.includes('/rpc/')), false);
+  });
+
+  await t.test('JSON rosak → 400', async () => {
+    installFetch();
+    const { res, json } = await call(addCreditsHandler, '/api/admin/add-credits', {
+      method: 'POST',
+      token: 'admin-token',
+      rawBody: '{not json',
+    });
+    assert.equal(res.status, 400);
+    assert.equal(json.error, 'invalid_json');
+  });
+
+  await t.test('userId bukan UUID → 400', async () => {
+    installFetch();
+    const { res, json } = await call(addCreditsHandler, '/api/admin/add-credits', {
+      method: 'POST',
+      token: 'admin-token',
+      body: { ...validBody, userId: 'usr_123' },
+    });
+    assert.equal(res.status, 400);
+    assert.equal(json.error, 'invalid_user_id');
+  });
+
+  for (const [name, patch, expected] of [
+    ['amount perpuluhan → 422', { amount: 1.5 }, 'invalid_amount'],
+    ['amount sifar → 422', { amount: 0 }, 'invalid_amount'],
+    ['amount negatif → 422', { amount: -10 }, 'invalid_amount'],
+    ['amount > 1,000,000 → 422', { amount: 1_000_001 }, 'amount_too_large'],
+    ['reason pendek → 422', { reason: 'ab' }, 'invalid_reason'],
+    ['wallet lain → 422', { wallet: 'core_node' }, 'unsupported_wallet'],
+  ]) {
+    await t.test(name, async () => {
+      installFetch();
+      const { res, json } = await call(addCreditsHandler, '/api/admin/add-credits', {
+        method: 'POST',
+        token: 'admin-token',
+        body: { ...validBody, ...patch },
+      });
+      assert.equal(res.status, 422);
+      assert.equal(json.error, expected);
+    });
+  }
+
+  await t.test('admin → 200, kredit ke vant_reserve + transaksi', async () => {
+    const calls = installFetch({ creditRow: CREDIT_ROW });
+    const { res, json } = await call(addCreditsHandler, '/api/admin/add-credits', {
+      method: 'POST',
+      token: 'admin-token',
+      body: { ...validBody, reason: '  Private round allocation  ' },
+    });
+    assert.equal(res.status, 200);
+    assert.equal(json.user.balances.vant_reserve, 600);
+    assert.deepEqual(json.transaction, {
+      id: CREDIT_ROW.ledger_id,
+      userId: USER_ID,
+      wallet: 'vant_reserve',
+      amount: 500,
+      type: 'adjustment',
+      reason: 'Private round allocation',
+      status: 'completed',
+      createdAt: '2026-10-20T00:00:00.000Z',
+    });
+    const rpc = calls.find((c) => c.path === '/rest/v1/rpc/admin_add_credits');
+    assert.deepEqual(rpc.body, {
+      p_user_id: USER_ID,
+      p_amount: 500,
+      p_reason: 'Private round allocation',
+    });
+  });
+
+  await t.test('RPC user_not_found → 404', async () => {
+    installFetch({
+      rpcResponse: resp({ code: 'P0002', message: 'user_not_found' }, 404),
+    });
+    const { res, json } = await call(addCreditsHandler, '/api/admin/add-credits', {
+      method: 'POST',
+      token: 'admin-token',
+      body: validBody,
+    });
+    assert.equal(res.status, 404);
+    assert.equal(json.error, 'user_not_found');
+  });
+
+  await t.test('RPC forbidden (pertahanan DB) → 403', async () => {
+    installFetch({
+      rpcResponse: resp({ code: '42501', message: 'forbidden' }, 403),
+    });
+    const { res, json } = await call(addCreditsHandler, '/api/admin/add-credits', {
+      method: 'POST',
+      token: 'admin-token',
+      body: validBody,
+    });
+    assert.equal(res.status, 403);
+    assert.equal(json.error, 'forbidden');
+  });
+});
+
+test('middleware tidak menelan laluan API/admin', async (t) => {
+  const next = async () => new Response('next', { status: 200 });
+
+  for (const path of ['/api/admin/users', '/api/admin/add-credits', '/admin']) {
+    await t.test(`${path} → context.next()`, async () => {
+      const res = await middleware({
+        request: new Request(`https://app.test${path}`),
+        env: {},
+        next,
+      });
+      assert.equal(res.status, 200);
+      assert.equal(await res.text(), 'next');
+    });
+  }
+});

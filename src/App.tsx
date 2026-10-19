@@ -7,6 +7,7 @@ import { AuthScreen } from './components/AuthScreen';
 import LoadingScreen from './components/LoadingScreen';
 import NotFoundScreen from './components/NotFoundScreen';
 import { LegalPage } from './pages/LegalPage';
+import { AdminPage } from './pages/AdminPage';
 import { useAuthStore } from './store/useAuthStore';
 import { useLangStore } from './store/useLangStore';
 
@@ -30,6 +31,7 @@ function Redirect({ to }: { to: string }) {
  *   /        → LandingPage (awam)
  *   /login   → AuthScreen
  *   /app     → DashboardPage (protected)
+ *   /admin   → AdminPage (protected, role admin sahaja)
  *   lain-lain→ NotFoundScreen
  */
 function App() {
@@ -105,6 +107,13 @@ function App() {
     if (authStatus === 'loading') return <LoadingScreen />;
     if (authStatus === 'unauthenticated') return <AuthScreen />;
     return <AlphaVaultPage />;
+  }
+
+  // Protected — founder console (role admin disemak dalam AdminPage)
+  if (path === '/admin') {
+    if (authStatus === 'loading') return <LoadingScreen />;
+    if (authStatus === 'unauthenticated') return <AuthScreen />;
+    return <AdminPage />;
   }
 
   return <NotFoundScreen />;

@@ -10,7 +10,9 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:db": "node supabase/tests/phase12_admin_foundation.test.mjs && node supabase/tests/phase12_asset_usdbrl.test.mjs && node supabase/tests/phase12_asset_equities.test.mjs"
+    "test:db": "node supabase/tests/phase12_admin_foundation.test.mjs && node supabase/tests/phase12_asset_usdbrl.test.mjs && node supabase/tests/phase12_asset_equities.test.mjs && node supabase/tests/phase12_admin_users_api.test.mjs",
+    "test:api": "node --test tests/api/admin_endpoints.test.mjs",
+    "test:backend": "npm run test:db && npm run test:api"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.118.0",
@@ -23,6 +25,7 @@
     "zustand": "^5.0.15"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.3.16",
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
@@ -33,7 +36,6 @@
     "tailwindcss": "^3.4.17",
     "typescript": "~6.0.2",
     "vite": "^8.3.0",
-    "vitest": "^5.0.5",
-    "@electric-sql/pglite": "^0.3.16"
+    "vitest": "^5.0.5"
   }
 }

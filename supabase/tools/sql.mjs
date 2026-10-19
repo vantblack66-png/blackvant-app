@@ -2,7 +2,7 @@
 // Penggunaan: node supabase/tools/sql.mjs "select 1" [--file path.sql]
 // Token dibaca dari env SUPABASE_ACCESS_TOKEN (jangan hardcode).
 
-const REF = process.env.SUPABASE_PROJECT_REF ?? 'vswypsnhxiqomtpywvtr';
+const REF = process.env.SUPABASE_PROJECT_REF ?? 'vsywpsnhxiqomtpywvtr';
 const TOKEN = process.env.SUPABASE_ACCESS_TOKEN;
 
 if (!TOKEN) {

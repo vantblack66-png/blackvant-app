@@ -12,7 +12,12 @@ const root = path.resolve(here, '..');
 const INCLUDE_ADMIN = process.argv.includes('--all');
 
 const files = [
-  ...(INCLUDE_ADMIN ? ['migrations/20261019120000_phase12_admin_foundation.sql'] : []),
+  ...(INCLUDE_ADMIN
+    ? [
+        'migrations/20261019120000_phase12_admin_foundation.sql',
+        'migrations/20261019150000_admin_users_api.sql',
+      ]
+    : []),
   'migrations/20261019130000_active_bots_asset_usdbrl.sql',
   'migrations/20261019140000_active_bots_asset_equities.sql',
 ];

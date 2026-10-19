@@ -9,6 +9,8 @@ interface ImportMetaEnv {
   readonly VITE_GROQ_MODEL?: string;
   /** Endpoint chat tersuai (opsional) */
   readonly VITE_CHAT_API_URL?: string;
+  /** Base URL API admin Hermes (opsional — kosong = mock data) */
+  readonly VITE_HERMES_API_URL?: string;
 }
 
 interface ImportMeta {

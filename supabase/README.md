@@ -1,6 +1,8 @@
 # Fasa 12 — Asas Admin & Keselamatan (Backend)
 
-Status: **§1 siap & diuji** · §2 menunggu spesifikasi penuh (mesej terpotong pada `ALTER TABLE profiles ...`).
+Status: **§1 & §2 (carian + kredit) siap, diuji, dan telah diapply ke production**
+(lihat [`../API_CONTRACT.md`](../API_CONTRACT.md)); tindakan admin lain masih menunggu
+spesifikasi.
 
 Skop fail ini: database + RPC sahaja. **Tiada perubahan UI/frontend.**
 
@@ -12,6 +14,8 @@ Skop fail ini: database + RPC sahaja. **Tiada perubahan UI/frontend.**
 |---|---|
 | `migrations/20261019120000_phase12_admin_foundation.sql` | Role, `is_admin()`, kunci privilege, trigger guard, audit log, RPC `admin_set_role` / `admin_list_audit` |
 | `tests/phase12_admin_foundation.test.mjs` | 25 ujian keselamatan pada Postgres sebenar (PGlite) — `npm run test:db` |
+| `migrations/20261019150000_admin_users_api.sql` | RPC `admin_search_user()` + `admin_add_credits()` untuk endpoint admin |
+| `tests/phase12_admin_users_api.test.mjs` | 39 ujian: admin/user/anon, carian, kredit, ledger, audit, validasi |
 | `migrations/20261019130000_active_bots_asset_usdbrl.sql` | Tambah aset Forex `USDBRLUSD` pada `active_bots` (CHECK atau ENUM) |
 | `tests/phase12_asset_usdbrl.test.mjs` | 13 ujian: constraint + enum, idempotent, senarai lama kekal |
 | `migrations/20261019140000_active_bots_asset_equities.sql` | Tambah `SPYUSD`, `QQQUSD`, `NVDAUSD` (+ pastikan `USDBRLUSD`) |
@@ -163,13 +167,13 @@ pindahkan extension ke `extensions` dahulu.
 Bahagian mesej Zara terpotong selepas `ALTER TABLE ... CHECK (role IN ('user','admin'))`. Untuk
 melengkapkan panel admin dengan selamat, saya perlukan:
 
-1. **Senarai tindakan admin** — contoh: laraskan kredit (wallet mana?), bekukan akaun, refund,
-   reset 2FA, padam akaun, lihat transaksi. Setiap satu perlu RPC sendiri + audit + had.
-2. **Peraturan kewangan** — adakah pelarasan kredit mesti melalui `ledger` (jenis `adjustment`)
-   dan wallet mana (`vant_reserve` / `core_node`)? Adakah perlu dual-approval untuk jumlah besar?
-3. **Di mana logik berjalan** — cadangan saya: semua mutasi melalui **SECURITY DEFINER RPC** (tiada
-   service_role key dalam Worker/browser). Jika anda mahu Edge Function, ia mesti pegang
-   `service_role` dan mengesahkan JWT admin di server.
+1. **Tindakan admin lain** — bekukan akaun, refund, reset 2FA, padam akaun, lihat transaksi.
+   Carian pengguna + tambah kredit `vant_reserve` sudah siap; lihat `../API_CONTRACT.md`.
+2. **Peraturan kewangan untuk dompet lain** — kredit admin kini dikunci kepada `vant_reserve`
+   (ledger `adjustment`, had 1,000,000/panggilan). Keputusan untuk `core_node` / `alpha_vault`
+   dan dual-approval jumlah besar masih terbuka.
+3. **Di mana logik berjalan** — semua mutasi melalui **SECURITY DEFINER RPC**; endpoint admin
+   menggunakan JWT pengguna + semakan `is_admin()` di DB (tiada `service_role` dalam Function).
 4. **MFA untuk admin** — Supabase menyokong TOTP; cadangan: wajib untuk role `admin` sebelum
    sebarang RPC kewangan dibenarkan.
 5. **Retensi audit** — berapa lama? Cadangan: 7 tahun untuk rekod kewangan, eksport bulanan ke

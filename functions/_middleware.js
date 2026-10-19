@@ -11,7 +11,7 @@
  * status 404 dan X-Robots-Tag: noindex.
  */
 
-const APP_ROUTES = new Set(['/', '/login', '/app', '/treasury', '/alpha-vault', '/privacy', '/terms']);
+const APP_ROUTES = new Set(['/', '/login', '/app', '/admin', '/treasury', '/alpha-vault', '/privacy', '/terms']);
 
 /** Laluan dengan sambungan fail dianggap aset statik (biar Pages yang uruskan). */
 const FILE_EXTENSION = /\.(?:avif|css|gif|ico|jpe?g|js|json|map|mjs|png|svg|txt|webmanifest|webp|woff2?|xml)$/i;
@@ -23,6 +23,11 @@ export async function onRequest(context) {
   // Lencongan Mesra: URL dashboard lama → /app
   if (path === '/dashboard') {
     return Response.redirect(url.origin + '/app', 301);
+  }
+
+  // API admin ialah Pages Functions sebenar — jangan tangkap dengan SPA 404.
+  if (path === '/api' || path.startsWith('/api/')) {
+    return context.next();
   }
 
   if (APP_ROUTES.has(path) || FILE_EXTENSION.test(path)) {
