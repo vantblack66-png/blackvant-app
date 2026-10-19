@@ -12,7 +12,10 @@ Skop fail ini: database + RPC sahaja. **Tiada perubahan UI/frontend.**
 |---|---|
 | `migrations/20261019120000_phase12_admin_foundation.sql` | Role, `is_admin()`, kunci privilege, trigger guard, audit log, RPC `admin_set_role` / `admin_list_audit` |
 | `tests/phase12_admin_foundation.test.mjs` | 25 ujian keselamatan pada Postgres sebenar (PGlite) — `npm run test:db` |
+| `migrations/20261019130000_active_bots_asset_usdbrl.sql` | Tambah aset Forex `USDBRLUSD` pada `active_bots` (CHECK atau ENUM) |
+| `tests/phase12_asset_usdbrl.test.mjs` | 13 ujian: constraint + enum, idempotent, senarai lama kekal |
 | `audit/security_inventory.sql` | 6 query read-only untuk sahkan RLS/GRANT/SECURITY DEFINER di production |
+| `audit/asset_whitelist_inventory.sql` | Cari semua constraint/enum/fungsi yang menyekat senarai aset |
 
 ---
 
@@ -66,6 +69,31 @@ Rantau audit: `admin_list_audit(limit, offset, action, target)` (admin sahaja).
    select policyname, cmd, roles from pg_policies
     where schemaname='public' and tablename='profiles';
    ```
+
+---
+
+## Tambah aset Forex `USDBRLUSD` (Alpha Vault)
+
+Fail: `migrations/20261019130000_active_bots_asset_usdbrl.sql`
+
+**Cara ia bekerja (bukan hardcode):**
+
+1. Kesan sama ada `active_bots.asset` (atau `symbol`) ialah **ENUM** → `ALTER TYPE ... ADD VALUE IF NOT EXISTS 'USDBRLUSD'`.
+2. Jika **CHECK constraint**: baca senarai literal SEBENAR dari `pg_get_constraintdef`, tambah `USDBRLUSD`, kemudian
+   `DROP` + `ADD ... NOT VALID` + `VALIDATE` (kurang lock, nama constraint asal dikekalkan).
+3. Jika tiada constraint langsung: cipta satu dengan senarai lalai BotAsset + `USDBRLUSD` dan **RAISE NOTICE** untuk semakan.
+4. Idempotent — run kedua tidak mengubah apa-apa. `lock_timeout = 5s` supaya DDL tidak menyekat production lama.
+
+**Penting sebelum/semasa apply:**
+
+- Jalankan `audit/asset_whitelist_inventory.sql` dahulu. Jika **`bot_start()`** mempunyai whitelist sendiri
+  (kod frontend memetakan ralat `invalid_asset`), constraint jadual sahaja **tidak cukup** — fungsi itu juga
+  mesti dikemas. Hantar output query #4 (`pg_get_functiondef('public.bot_start')`) untuk saya patch.
+- `USDBRLUSD` dieja tepat seperti yang diarahkan. Nota: pasangan Forex konvensional ialah `USDBRL` (USD per BRL),
+  bukan `USDBRLUSD` — jika ini silap taip, tukar sebelum UI/Ali mula menghantar nilai ini.
+- Harga entry bot datang dari klien (`p_entry_price`); Binance tiada pasangan BRL. Sumber harga Forex perlu
+  ditambah di lapisan data (bukan dalam migrasi ini).
+- Data sedia ada tidak diubah: constraint baharu hanya **melonggarkan** senarai, tidak menolak baris lama.
 
 ---
 

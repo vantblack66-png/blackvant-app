@@ -10,7 +10,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:db": "node supabase/tests/phase12_admin_foundation.test.mjs"
+    "test:db": "node supabase/tests/phase12_admin_foundation.test.mjs && node supabase/tests/phase12_asset_usdbrl.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.118.0",
