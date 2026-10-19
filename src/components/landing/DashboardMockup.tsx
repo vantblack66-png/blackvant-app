@@ -1,18 +1,31 @@
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowUpRight, BrainCircuit, ShieldCheck, Zap } from 'lucide-react';
 import { EASE } from './motion';
-
-const AREA_PATH =
-  'M0 128 C22 124 34 132 54 116 C74 100 88 112 108 96 C128 80 142 94 162 74 C182 54 198 72 218 58 C238 44 254 62 274 44 C294 26 310 46 330 30 C350 14 368 30 388 20 C408 10 428 22 448 10 C462 3 472 8 480 4 L480 160 L0 160 Z';
-
-const LINE_PATH =
-  'M0 128 C22 124 34 132 54 116 C74 100 88 112 108 96 C128 80 142 94 162 74 C182 54 198 72 218 58 C238 44 254 62 274 44 C294 26 310 46 330 30 C350 14 368 30 388 20 C408 10 428 22 448 10 C462 3 472 8 480 4';
+import { LiveHeroChart } from './LiveHeroChart';
 
 /**
  * Mockup terminal untuk hero — dibina dengan CSS/SVG (tiada imej berat).
  * Semua angka adalah simulasi dan dilabel sedemikian.
  */
 export function DashboardMockup() {
+  const [confidence, setConfidence] = useState(87.4);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'hidden') return;
+
+      setConfidence((current) => {
+        const next = current + (Math.random() - 0.5) * 0.6;
+        return Math.round(Math.min(88.9, Math.max(86.1, next)) * 10) / 10;
+      });
+    }, 2200);
+
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const confidenceLabel = `${confidence.toFixed(1)}%`;
+
   return (
     <div className="relative mx-auto w-full max-w-[560px] lg:mx-0">
       {/* Cahaya ambient di belakang terminal */}
@@ -44,7 +57,7 @@ export function DashboardMockup() {
           </div>
           <div className="mt-2.5 flex items-center justify-between gap-6 border-t border-white/[0.06] pt-2">
             <span className="text-[9px] text-white/35">Confidence</span>
-            <span className="font-mono text-[10px] text-accent-primary">87.4%</span>
+            <span className="font-mono text-[10px] text-accent-primary">{confidenceLabel}</span>
           </div>
         </motion.div>
       </motion.div>
@@ -140,47 +153,7 @@ export function DashboardMockup() {
                   <span>2,900</span>
                   <span>1D</span>
                 </div>
-                <svg
-                  viewBox="0 0 480 160"
-                  className="h-36 w-full sm:h-40"
-                  aria-hidden="true"
-                  preserveAspectRatio="none"
-                >
-                  <defs>
-                    <linearGradient id="hero-area" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#FFB800" stopOpacity="0.28" />
-                      <stop offset="100%" stopColor="#FFB800" stopOpacity="0" />
-                    </linearGradient>
-                    <linearGradient id="hero-line" x1="0" y1="0" x2="1" y2="0">
-                      <stop offset="0%" stopColor="#B8860B" />
-                      <stop offset="55%" stopColor="#FFB800" />
-                      <stop offset="100%" stopColor="#FFE27A" />
-                    </linearGradient>
-                  </defs>
-
-                  {[40, 80, 120].map((y) => (
-                    <line
-                      key={y}
-                      x1="0"
-                      x2="480"
-                      y1={y}
-                      y2={y}
-                      stroke="rgba(255,255,255,0.055)"
-                      strokeDasharray="2 6"
-                    />
-                  ))}
-
-                  <path d={AREA_PATH} fill="url(#hero-area)" />
-                  <path
-                    d={LINE_PATH}
-                    fill="none"
-                    stroke="url(#hero-line)"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  />
-                  <circle cx="480" cy="4" r="3" fill="#FFE27A" />
-                  <circle cx="480" cy="4" r="7" fill="#FFB800" fillOpacity="0.18" />
-                </svg>
+                <LiveHeroChart />
 
                 <div className="mt-1 flex items-center justify-between border-t border-white/[0.05] pt-3">
                   <div className="flex items-center gap-1">
@@ -207,7 +180,7 @@ export function DashboardMockup() {
               {/* Metrik bawah */}
               <div className="mt-4 grid grid-cols-3 gap-1.5">
                 {[
-                  { label: 'Confidence', value: '87.4%', tone: 'text-accent-primary' },
+                  { label: 'Confidence', value: confidenceLabel, tone: 'text-accent-primary' },
                   { label: 'Latency', value: '42ms', tone: 'text-text-primary' },
                   { label: 'Risk', value: 'LOW', tone: 'text-up' },
                 ].map((metric) => (
