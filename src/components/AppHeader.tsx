@@ -35,12 +35,12 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ title, backTo = '/app', ba
 
           <a href="/" className="flex shrink-0 items-center" aria-label="BlackVant">
             <img
-              src="/branding/logo-header.png"
+              src="/branding/logo-header-256.webp"
               alt="BlackVant"
               className="hidden h-8 w-auto object-contain sm:block"
             />
             <img
-              src="/branding/logo-mark.png"
+              src="/branding/logo-mark-160.webp"
               alt="BlackVant"
               className="h-8 w-8 object-contain sm:hidden"
             />

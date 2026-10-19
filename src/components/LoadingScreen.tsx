@@ -12,7 +12,7 @@ export default function LoadingScreen() {
 
         {/* Logo mark */}
         <img
-          src="/branding/logo-mark.png"
+          src="/branding/logo-mark-160.webp"
           alt="BlackVant"
           className="relative h-20 w-20 object-contain animate-pulse-soft motion-reduce:animate-none"
         />

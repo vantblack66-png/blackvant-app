@@ -63,6 +63,15 @@ export const zhOverrides: Record<string, unknown> = {
     language: '更改语言',
     check_email: '账户已创建！请确认邮箱后再登录。',
     protected: '由 Supabase Auth 保护',
+    forgot: '忘记密码？',
+    resetTitle: '重置密码',
+    newpassTitle: '设置新密码',
+    sendReset: '发送重置链接',
+    savePassword: '保存密码',
+    backToLogin: '返回登录',
+    newPassword: '新密码',
+    reset_sent: '重置链接已发送，请检查邮箱。',
+    password_updated: '密码已更新，正在打开仪表板…',
     errors: {
       invalid_credentials: '邮箱或密码错误。',
       email_not_confirmed: '邮箱尚未确认，请查收邮件。',
@@ -106,6 +115,12 @@ export const zhOverrides: Record<string, unknown> = {
       cta: '免费开始',
       ctaInvited: '领取 500 积分并开始',
       secondary: '浏览功能',
+      live: '实时',
+      delayed: '延迟',
+      loading: '正在加载数据…',
+      unavailable: '数据不可用',
+      source: '来源：Binance · PAXG/USDT',
+      updatedAt: '更新于 {{time}}',
     },
     stats: {
       assets: '16 种资产',
@@ -129,7 +144,7 @@ export const zhOverrides: Record<string, unknown> = {
       },
       metrics: {
         title: '实时指标',
-        desc: 'RSI、MACD、均线与成交量，针对 10 种资产在每个周期实时重算。',
+        desc: 'RSI、MACD、均线与成交量，针对 16 种资产在每个周期实时重算。',
       },
     },
     pricing: {
@@ -163,6 +178,9 @@ export const zhOverrides: Record<string, unknown> = {
       disclaimer:
         '风险提示：交易加密货币、黄金与白银存在重大亏损风险。BlackVant 提供分析工具，并非投资建议。',
       rights: '版权所有。',
+      privacy: '隐私政策',
+      terms: '服务条款',
+      contact: '联系我们',
     },
   },
   treasury: {

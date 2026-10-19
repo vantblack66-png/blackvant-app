@@ -64,7 +64,7 @@ export const NewsPanel: React.FC = () => {
         <div className="p-6 border-b border-border flex justify-between items-center">
           <div className="flex items-center gap-2">
             <img
-              src="/branding/logo-mark.png"
+              src="/branding/logo-mark-160.webp"
               alt=""
               aria-hidden="true"
               className="h-5 w-5 rounded-full object-contain ring-1 ring-accent-primary/25"
@@ -93,7 +93,7 @@ export const NewsPanel: React.FC = () => {
         <div className="p-6 border-b border-border">
           <div className="flex items-center gap-2">
             <img
-              src="/branding/logo-mark.png"
+              src="/branding/logo-mark-160.webp"
               alt=""
               aria-hidden="true"
               className="h-5 w-5 rounded-full object-contain ring-1 ring-accent-primary/25"
@@ -121,7 +121,7 @@ export const NewsPanel: React.FC = () => {
       <div className="p-6 border-b border-border flex justify-between items-center">
         <div className="flex items-center gap-2">
           <img
-            src="/branding/logo-mark.png"
+            src="/branding/logo-mark-160.webp"
             alt=""
             aria-hidden="true"
             className="h-5 w-5 rounded-full object-contain ring-1 ring-accent-primary/25"

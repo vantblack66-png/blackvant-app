@@ -3,6 +3,25 @@
 Semua perubahan penting projek ini didokumentasikan dalam fail ini.
 Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.18.0] - 2026-10-19
+
+### Fixed — audit blackvant.space
+- **Data hero landing bukan lagi angka palsu**
+  - Harga, % perubahan 24j, candle dan metrik (RSI/MACD/MA20) diambil dari Binance REST (PAXG/USDT)
+  - Badge bertukar `LIVE` → `DELAYED` selepas 2 min tanpa kemas kini; sumber + masa kemas kini dipaparkan
+  - Jika feed gagal: nilai `—` + "data tidak tersedia" (tiada nombor rekaan)
+- **Status HTTP betul** — `functions/_middleware.js` memulangkan **404 sebenar** untuk laluan tidak dikenali (sebelum ini soft-404 200); `/dashboard` → 301 `/app`
+- **`robots.txt` & `sitemap.xml` sebenar** (sebelum ini kedua-duanya memulangkan index.html)
+- **Header keselamatan** — HSTS, X-Frame-Options, Permissions-Policy, Referrer-Policy; CSP dihantar sebagai **Report-Only** dahulu; aset ber-hash kini `immutable, max-age=31536000`
+- **Reset kata laluan** — pautan "Lupa kata laluan?", e-mel reset Supabase, skrin kata laluan baharu selepas pautan recovery
+- **Halaman undang-undang** `/privacy` & `/terms` (EN + BM) + pautan di footer landing dan skrin auth
+
+### Changed
+- Metadata SEO: tajuk/description/canonical/robots per laluan (`useSeo`), `html lang` ikut bahasa aktif
+- Angka aset diselaraskan kepada **16** (sebelum ini 16 vs 10 vs "8 kripto" bercanggah)
+- Imej jenama: `logo-mark.png` 222 KB → WebP 14 KB; `logo-header` & `logo-watermark` juga WebP
+- `h1` ditambah pada skrin auth, `alt=""` untuk logo dekoratif, input ada `id`/`name`
+
 ## [1.17.0] - 2026-10-19
 
 ### Security

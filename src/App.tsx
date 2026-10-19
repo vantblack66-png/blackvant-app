@@ -6,7 +6,9 @@ import { AlphaVaultPage } from './pages/AlphaVaultPage';
 import { AuthScreen } from './components/AuthScreen';
 import LoadingScreen from './components/LoadingScreen';
 import NotFoundScreen from './components/NotFoundScreen';
+import { LegalPage } from './pages/LegalPage';
 import { useAuthStore } from './store/useAuthStore';
+import { useLangStore } from './store/useLangStore';
 
 /** Normalisasi laluan (buang trailing slash, index.html → /) */
 function normalizePath(pathname: string): string {
@@ -33,10 +35,16 @@ function Redirect({ to }: { to: string }) {
 function App() {
   const authStatus = useAuthStore((s) => s.status);
   const initAuth = useAuthStore((s) => s.init);
+  const language = useLangStore((s) => s.language);
 
   useEffect(() => {
     initAuth();
   }, [initAuth]);
+
+  // Atribut lang mesti ikut bahasa aktif (screen reader + SEO)
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
 
   const path = normalizePath(window.location.pathname);
   const wasUnauthenticated = useRef(false);
@@ -64,12 +72,19 @@ function App() {
     return <LandingPage />;
   }
 
-  // Log masuk / daftar
+  // Log masuk / daftar / tukar kata laluan selepas pautan recovery
   if (path === '/login') {
+    const isRecovery =
+      window.location.search.includes('reset=') || window.location.hash.includes('type=recovery');
+
     if (authStatus === 'loading') return <LoadingScreen />;
-    if (authStatus === 'unauthenticated') return <AuthScreen />;
+    if (authStatus === 'unauthenticated' || isRecovery) return <AuthScreen />;
     return <Redirect to="/app" />;
   }
+
+  // Dokumen undang-undang (awam)
+  if (path === '/privacy') return <LegalPage kind="privacy" />;
+  if (path === '/terms') return <LegalPage kind="terms" />;
 
   // Protected — dashboard
   if (path === '/app') {

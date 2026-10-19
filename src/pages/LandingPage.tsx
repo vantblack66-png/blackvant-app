@@ -1,72 +1,148 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Activity, ArrowRight, Check, Gift, Radar, Sparkles } from 'lucide-react';
 import { useLangStore } from '../store/useLangStore';
 import { useAuthStore } from '../store/useAuthStore';
 import { getStoredReferral } from '../lib/referral';
 import { LanguageMenu } from '../components/LanguageMenu';
+import { buildMetrics } from '../utils/indicators';
+import { binanceSymbolFor, fetchKlines } from '../services/binanceService';
+import { useSeo } from '../hooks/useSeo';
+import type { Candle } from '../types/market';
 
-/** Data candle statik untuk mockup hero (bukan data live) */
-const MOCK_CANDLES: ReadonlyArray<readonly [number, number, number, number]> = [
-  [4112, 4126, 4104, 4120],
-  [4120, 4131, 4114, 4126],
-  [4126, 4130, 4112, 4115],
-  [4115, 4122, 4106, 4119],
-  [4119, 4135, 4116, 4131],
-  [4131, 4138, 4122, 4127],
-  [4127, 4133, 4118, 4121],
-  [4121, 4136, 4119, 4133],
-  [4133, 4148, 4128, 4145],
-  [4145, 4152, 4137, 4140],
-  [4140, 4147, 4133, 4144],
-  [4144, 4160, 4141, 4157],
-  [4157, 4164, 4148, 4152],
-  [4152, 4159, 4143, 4148],
-  [4148, 4166, 4146, 4162],
-  [4162, 4171, 4155, 4168],
-  [4168, 4176, 4160, 4164],
-  [4164, 4178, 4161, 4175],
-];
+/**
+ * Data hero diambil dari Binance REST (PAXG/USDT sebagai proksi emas spot).
+ * Tiada angka hardcoded — kalau feed gagal, papar "data tidak tersedia"
+ * dan bukan nilai palsu.
+ */
+const HERO_TIMEFRAME = '1h';
+const HERO_CANDLE_LIMIT = 60;
+const HERO_VISIBLE_CANDLES = 18;
+const HERO_REFRESH_MS = 30_000;
+const HERO_STALE_MS = 150_000;
 
-const MOCK_MIN = 4098;
-const MOCK_MAX = 4182;
-const MOCK_LAST = 4158.2;
+/** Endpoint ticker 24j Binance (mirror CORS-friendly dahulu) */
+const TICKER_BASES = ['https://data-api.binance.vision', 'https://api.binance.com'];
 
-/** Skala harga â†’ koordinat SVG */
-const toY = (value: number): number => 132 - ((value - MOCK_MIN) / (MOCK_MAX - MOCK_MIN)) * 120;
+interface GoldTicker {
+  price: number;
+  changePct: number;
+}
 
-/** Mockup terminal (CSS + SVG, tiada imej luaran) */
-const HeroMock: React.FC = () => (
-  <div className="w-full rounded-xl border border-white/10 bg-[#0B0B0F] p-4 sm:p-5">
-    {/* Bar atas */}
-    <div className="flex items-center justify-between border-b border-white/5 pb-3">
-      <div className="flex items-center gap-2">
-        <span className="h-2 w-2 rounded-full bg-white/15" />
-        <span className="h-2 w-2 rounded-full bg-white/15" />
-        <span className="h-2 w-2 rounded-full bg-white/15" />
-        <span className="ml-2 text-[11px] font-medium text-text-primary">XAUUSD</span>
-        <span className="text-[10px] text-text-tertiary">· 1H</span>
+interface HeroData extends GoldTicker {
+  candles: Candle[];
+  rsi: number;
+  macd: number;
+  ma20: number;
+  at: number;
+}
+
+async function fetchGoldTicker(): Promise<GoldTicker | null> {
+  const symbol = (binanceSymbolFor('XAUUSD') ?? 'paxgusdt').toUpperCase();
+
+  for (const base of TICKER_BASES) {
+    try {
+      const res = await fetch(`${base}/api/v3/ticker/24hr?symbol=${symbol}`, {
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!res.ok) continue;
+      const data = (await res.json()) as { lastPrice?: string; priceChangePercent?: string };
+      const price = Number(data.lastPrice);
+      const changePct = Number(data.priceChangePercent);
+      if (Number.isFinite(price) && price > 0) {
+        return { price, changePct: Number.isFinite(changePct) ? changePct : 0 };
+      }
+    } catch {
+      // cuba base seterusnya
+    }
+  }
+  return null;
+}
+
+/** Selepas 2 minit tanpa kemas kini, data dilabel "delayed" (bukan LIVE). */
+function useHeroMarket(): { data: HeroData | null; loading: boolean; stale: boolean } {
+  const [data, setData] = useState<HeroData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    let disposed = false;
+
+    const load = async () => {
+      try {
+        const [ticker, candles] = await Promise.all([
+          fetchGoldTicker(),
+          fetchKlines('XAUUSD', HERO_TIMEFRAME, HERO_CANDLE_LIMIT),
+        ]);
+        if (disposed || !ticker || candles.length < 30) return;
+
+        const metrics = buildMetrics(candles);
+        setData({
+          ...ticker,
+          candles,
+          rsi: metrics.rsi,
+          macd: metrics.macd,
+          ma20: metrics.ma20,
+          at: Date.now(),
+        });
+      } catch (err) {
+        console.warn('[Landing] data hero gagal dimuat:', err);
+      } finally {
+        if (!disposed) setLoading(false);
+      }
+    };
+
+    void load();
+    const refresh = setInterval(() => void load(), HERO_REFRESH_MS);
+    const tick = setInterval(() => setNow(Date.now()), 15_000);
+
+    return () => {
+      disposed = true;
+      clearInterval(refresh);
+      clearInterval(tick);
+    };
+  }, []);
+
+  const stale = data !== null && now - data.at > HERO_STALE_MS;
+  return { data, loading, stale };
+}
+
+const formatPrice = (value: number): string =>
+  value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+const formatSigned = (value: number, digits = 2): string =>
+  `${value >= 0 ? '+' : ''}${value.toFixed(digits)}`;
+
+/** Carta candle ringkas — skala dikira dari data sebenar */
+const HeroChart: React.FC<{ candles: Candle[] }> = ({ candles }) => {
+  const view = candles.slice(-HERO_VISIBLE_CANDLES);
+
+  if (view.length === 0) {
+    return (
+      <div className="mt-3 flex h-32 w-full items-center justify-center rounded-lg border border-dashed border-white/10 text-[11px] text-text-tertiary sm:h-36">
+        —
       </div>
-      <span className="flex items-center gap-1.5 text-[10px] text-up">
-        <span className="h-1.5 w-1.5 rounded-full bg-up" />
-        LIVE
-      </span>
-    </div>
+    );
+  }
 
-    {/* Harga */}
-    <div className="mt-4 flex items-baseline gap-3">
-      <span className="font-mono text-2xl sm:text-3xl font-semibold text-text-primary tabular-nums">
-        4,158.20
-      </span>
-      <span className="font-mono text-xs text-up">+1.24%</span>
-    </div>
-    <p className="mt-0.5 text-[11px] text-text-tertiary">Gold Spot · USD</p>
+  const highs = view.map((c) => c.high);
+  const lows = view.map((c) => c.low);
+  const max = Math.max(...highs);
+  const min = Math.min(...lows);
+  const pad = (max - min) * 0.08 || 1;
+  const hi = max + pad;
+  const lo = min - pad;
+  const toY = (value: number): number => 132 - ((value - lo) / (hi - lo)) * 120;
 
-    {/* Carta candle */}
+  const slot = 320 / view.length;
+  const bodyWidth = Math.min(11, slot * 0.62);
+  const lastClose = view[view.length - 1].close;
+
+  return (
     <svg
       viewBox="0 0 320 140"
       className="mt-3 h-32 w-full sm:h-36"
       role="img"
-      aria-label="Gold price chart preview"
+      aria-label={`Gold chart, ${view.length} hourly candles, last price ${formatPrice(lastClose)} USD`}
     >
       {[0.25, 0.5, 0.75].map((ratio) => (
         <line
@@ -80,56 +156,155 @@ const HeroMock: React.FC = () => (
         />
       ))}
 
-      {/* Garis harga terakhir */}
       <line
         x1="0"
         x2="320"
-        y1={toY(MOCK_LAST)}
-        y2={toY(MOCK_LAST)}
+        y1={toY(lastClose)}
+        y2={toY(lastClose)}
         stroke="#FFB800"
         strokeWidth="1"
         strokeDasharray="3 3"
         opacity="0.5"
       />
 
-      {MOCK_CANDLES.map(([open, high, low, close], index) => {
-        const x = 6 + index * 17;
-        const up = close >= open;
+      {view.map((candle, index) => {
+        const up = candle.close >= candle.open;
         const color = up ? '#0ecb81' : '#f6465d';
-        const bodyTop = toY(Math.max(open, close));
-        const bodyHeight = Math.max(1.5, Math.abs(toY(open) - toY(close)));
+        const center = slot * index + slot / 2;
 
         return (
-          <g key={index}>
-            <line x1={x + 4.5} x2={x + 4.5} y1={toY(high)} y2={toY(low)} stroke={color} strokeWidth="1" />
-            <rect x={x} y={bodyTop} width="9" height={bodyHeight} fill={color} rx="1" />
+          <g key={candle.time}>
+            <line
+              x1={center}
+              x2={center}
+              y1={toY(candle.high)}
+              y2={toY(candle.low)}
+              stroke={color}
+              strokeWidth="1"
+            />
+            <rect
+              x={center - bodyWidth / 2}
+              y={toY(Math.max(candle.open, candle.close))}
+              width={bodyWidth}
+              height={Math.max(1.5, Math.abs(toY(candle.open) - toY(candle.close)))}
+              fill={color}
+              rx="1"
+            />
           </g>
         );
       })}
     </svg>
+  );
+};
 
-    {/* Metrik */}
-    <div className="mt-3 grid grid-cols-3 gap-2 border-t border-white/5 pt-3">
-      {[
-        { label: 'RSI', value: '54.2' },
-        { label: 'MACD', value: '+12.4' },
-        { label: 'MA20', value: '4,102' },
-      ].map((metric) => (
-        <div key={metric.label}>
-          <p className="text-[9px] uppercase tracking-wider text-text-tertiary">{metric.label}</p>
-          <p className="mt-0.5 font-mono text-xs text-text-primary tabular-nums">{metric.value}</p>
+/** Mockup terminal (CSS + SVG, data harga sebenar) */
+const HeroMock: React.FC = () => {
+  const { t } = useLangStore();
+  const { data, loading, stale } = useHeroMarket();
+
+  const badge = data === null ? null : stale ? t('landing.hero.delayed') : t('landing.hero.live');
+  const badgeColor = stale ? 'text-accent-primary' : 'text-up';
+
+  return (
+    <div className="w-full rounded-xl border border-white/10 bg-[#0B0B0F] p-4 sm:p-5">
+      {/* Bar atas */}
+      <div className="flex items-center justify-between border-b border-white/5 pb-3">
+        <div className="flex items-center gap-2">
+          <span className="h-2 w-2 rounded-full bg-white/15" />
+          <span className="h-2 w-2 rounded-full bg-white/15" />
+          <span className="h-2 w-2 rounded-full bg-white/15" />
+          <span className="ml-2 text-[11px] font-medium text-text-primary">XAUUSD</span>
+          <span className="text-[10px] text-text-tertiary">· 1H</span>
         </div>
-      ))}
+        {badge && (
+          <span className={`flex items-center gap-1.5 text-[10px] ${badgeColor}`}>
+            <span className={`h-1.5 w-1.5 rounded-full ${stale ? 'bg-accent-primary' : 'bg-up'}`} />
+            {badge}
+          </span>
+        )}
+      </div>
+
+      {/* Harga */}
+      <div className="mt-4 flex items-baseline gap-3">
+        <span className="font-mono text-2xl font-semibold tabular-nums text-text-primary sm:text-3xl">
+          {data ? formatPrice(data.price) : '—'}
+        </span>
+        {data && (
+          <span
+            className={`font-mono text-xs ${data.changePct >= 0 ? 'text-up' : 'text-down'}`}
+          >
+            {formatSigned(data.changePct)}%
+          </span>
+        )}
+      </div>
+      <p className="mt-0.5 text-[11px] text-text-tertiary">
+        Gold Spot · USD
+        {loading && !data ? ` · ${t('landing.hero.loading')}` : ''}
+        {!loading && !data ? ` · ${t('landing.hero.unavailable')}` : ''}
+      </p>
+
+      <HeroChart candles={data?.candles ?? []} />
+
+      {/* Metrik */}
+      <div className="mt-3 grid grid-cols-3 gap-2 border-t border-white/5 pt-3">
+        {[
+          { label: 'RSI', value: data ? data.rsi.toFixed(1) : '—' },
+          { label: 'MACD', value: data ? formatSigned(data.macd, 1) : '—' },
+          { label: 'MA20', value: data ? formatPrice(data.ma20) : '—' },
+        ].map((metric) => (
+          <div key={metric.label}>
+            <p className="text-[9px] uppercase tracking-wider text-text-tertiary">{metric.label}</p>
+            <p className="mt-0.5 font-mono text-xs tabular-nums text-text-primary">{metric.value}</p>
+          </div>
+        ))}
+      </div>
+
+      {/* Sumber + masa kemas kini — telus, tiada dakwaan palsu */}
+      <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-text-tertiary">
+        <span>{t('landing.hero.source')}</span>
+        {data && (
+          <span>
+            · {t('landing.hero.updatedAt', {
+              time: new Date(data.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            })}
+          </span>
+        )}
+      </p>
     </div>
-  </div>
-);
+  );
+};
 
 /**
  * Landing page awam — laluan `/`.
  * Dibina dengan CSS/SVG sahaja (tiada imej berat) dan dwibahasa ID/EN.
  */
+const LANDING_SEO: Record<string, { title: string; description: string }> = {
+  en: {
+    title: 'Blackvant — AI Market Analysis for Gold, Silver & Crypto',
+    description:
+      'Private market intelligence terminal: live gold, silver and crypto data, RSI/MACD metrics, pattern alerts and AI analysis. Free early access, no card required.',
+  },
+  id: {
+    title: 'Blackvant — Analisis Pasaran AI untuk Emas, Perak & Kripto',
+    description:
+      'Terminal intelijen pasaran peribadi: data emas, perak dan kripto secara langsung, metrik RSI/MACD, amaran pola dan analisis AI. Akses awal percuma, tanpa kad.',
+  },
+  zh: {
+    title: 'Blackvant — 黄金、白银与加密货币 AI 市场分析',
+    description:
+      '私人市场情报终端：黄金、白银与加密货币实时数据，RSI/MACD 指标、形态提醒与 AI 分析。免费早期访问，无需信用卡。',
+  },
+  es: {
+    title: 'Blackvant — Análisis de mercado con IA para oro, plata y cripto',
+    description:
+      'Terminal privado de inteligencia de mercado: datos en vivo de oro, plata y cripto, métricas RSI/MACD, alertas de patrones y análisis con IA. Acceso anticipado gratis.',
+  },
+};
+
 export const LandingPage: React.FC = () => {
-  const { t } = useLangStore();
+  const { t, language } = useLangStore();
+  const seo = LANDING_SEO[language] ?? LANDING_SEO.en;
+  useSeo({ title: seo.title, description: seo.description, path: '/' });
   const authStatus = useAuthStore((s) => s.status);
   const authenticated = authStatus === 'authenticated';
   const invited = useMemo(() => getStoredReferral() !== null, []);
@@ -142,7 +317,14 @@ export const LandingPage: React.FC = () => {
       <header className="sticky top-0 z-40 border-b border-white/5 bg-bg-base/85 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5 sm:px-8">
           <a href="/" className="flex items-center gap-2.5 shrink-0" aria-label="BlackVant">
-            <img src="/branding/logo-mark.png" alt="BlackVant" className="h-8 w-8 object-contain" />
+            <img
+              src="/branding/logo-mark-160.webp"
+              alt=""
+              width={32}
+              height={32}
+              decoding="async"
+              className="h-8 w-8 object-contain"
+            />
             <span className="font-display text-sm sm:text-base tracking-wider leading-none whitespace-nowrap">
               <span className="text-silver-500">BLACK</span>
               <span className="text-gold-500">VANT</span>
@@ -430,7 +612,14 @@ export const LandingPage: React.FC = () => {
           <div className="grid gap-8 md:grid-cols-[1.6fr_1fr_1fr]">
             <div>
               <div className="flex items-center gap-2.5">
-                <img src="/branding/logo-mark.png" alt="BlackVant" className="h-7 w-7 object-contain" />
+                <img
+                  src="/branding/logo-mark-160.webp"
+                  alt=""
+                  width={28}
+                  height={28}
+                  decoding="async"
+                  className="h-7 w-7 object-contain"
+                />
                 <span className="font-display text-sm tracking-wider leading-none">
                   <span className="text-silver-500">BLACK</span>
                   <span className="text-gold-500">VANT</span>
@@ -472,6 +661,20 @@ export const LandingPage: React.FC = () => {
           </div>
 
           <div className="mt-10 border-t border-white/5 pt-6">
+            <div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-text-secondary">
+              <a href="/privacy" className="hover:text-text-primary transition-colors">
+                {t('landing.footer.privacy')}
+              </a>
+              <a href="/terms" className="hover:text-text-primary transition-colors">
+                {t('landing.footer.terms')}
+              </a>
+              <a
+                href="mailto:support@blackvant.space"
+                className="hover:text-text-primary transition-colors"
+              >
+                {t('landing.footer.contact')}
+              </a>
+            </div>
             <p className="max-w-3xl text-[11px] leading-relaxed text-text-tertiary">
               {t('landing.footer.disclaimer')}
             </p>

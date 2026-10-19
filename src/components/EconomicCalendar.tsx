@@ -25,7 +25,7 @@ export const EconomicCalendar: React.FC = () => {
           </p>
         </div>
         <img
-          src="/branding/logo-mark.png"
+          src="/branding/logo-mark-160.webp"
           alt=""
           aria-hidden="true"
           className="h-7 w-7 shrink-0 rounded-full object-contain ring-1 ring-accent-primary/20"

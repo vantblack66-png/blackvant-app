@@ -25,7 +25,7 @@ export type AuthErrorCode =
   | 'network'
   | 'unknown';
 
-export type AuthInfoCode = 'check_email';
+export type AuthInfoCode = 'check_email' | 'reset_sent' | 'password_updated';
 
 interface AuthState {
   status: AuthStatus;
@@ -40,6 +40,10 @@ interface AuthState {
   signIn: (email: string, password: string) => Promise<boolean>;
   signUp: (email: string, password: string) => Promise<boolean>;
   signOut: () => Promise<void>;
+  /** Hantar pautan reset kata laluan ke e-mel */
+  requestPasswordReset: (email: string) => Promise<boolean>;
+  /** Simpan kata laluan baharu (selepas klik pautan recovery) */
+  updatePassword: (password: string) => Promise<boolean>;
   clearMessages: () => void;
 }
 
@@ -178,6 +182,36 @@ export const useAuthStore = create<AuthState>()((set) => ({
     if (!supabase) return;
     await supabase.auth.signOut();
     set({ session: null, user: null, status: 'unauthenticated', errorCode: null, infoCode: null });
+  },
+
+  requestPasswordReset: async (email) => {
+    if (!supabase) return false;
+    set({ pending: true, errorCode: null, infoCode: null });
+
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/login?reset=1`,
+    });
+    if (error) {
+      set({ pending: false, errorCode: mapAuthError(error) });
+      return false;
+    }
+
+    set({ pending: false, infoCode: 'reset_sent' });
+    return true;
+  },
+
+  updatePassword: async (password) => {
+    if (!supabase) return false;
+    set({ pending: true, errorCode: null, infoCode: null });
+
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) {
+      set({ pending: false, errorCode: mapAuthError(error) });
+      return false;
+    }
+
+    set({ pending: false, infoCode: 'password_updated' });
+    return true;
   },
 
   clearMessages: () => set({ errorCode: null, infoCode: null }),

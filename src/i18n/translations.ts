@@ -93,6 +93,15 @@ const id = {
       language: 'Tukar bahasa',
       check_email: 'Akaun dicipta! Sila sahkan e-mel anda, kemudian log masuk.',
       protected: 'Akses dilindungi oleh Supabase Auth',
+      forgot: 'Lupa kata laluan?',
+      resetTitle: 'Tetapkan semula kata laluan anda',
+      newpassTitle: 'Masukkan kata laluan baharu',
+      sendReset: 'Hantar pautan reset',
+      savePassword: 'Simpan kata laluan',
+      backToLogin: 'Kembali ke log masuk',
+      newPassword: 'Kata laluan baharu',
+      reset_sent: 'Pautan reset telah dihantar. Sila semak peti masuk anda.',
+      password_updated: 'Kata laluan dikemas kini. Membuka dashboard…',
       errors: {
         invalid_credentials: 'E-mel atau kata laluan salah.',
         email_not_confirmed: 'E-mel belum disahkan. Sila semak peti masuk anda.',
@@ -138,7 +147,13 @@ const id = {
         subtitle: 'Terminal intelijen peribadi untuk pedagang serius. Data masa nyata, analisis teknikal, dan insight AI untuk Kripto, Emas, dan Perak.',
         cta: 'Mula Percuma',
         ctaInvited: 'Tuntut 500 Kredit & Mula',
-        secondary: 'Lihat ciri'
+        secondary: 'Lihat ciri',
+        live: 'LIVE',
+        delayed: 'DELAYED',
+        loading: 'memuatkan data…',
+        unavailable: 'data tidak tersedia',
+        source: 'Sumber: Binance · PAXG/USDT',
+        updatedAt: 'dikemas kini {{time}}'
       },
       stats: {
         assets: '16 aset',
@@ -162,7 +177,7 @@ const id = {
         },
         metrics: {
           title: 'Metrik Live',
-          desc: 'RSI, MACD, purata bergerak dan volum, dikira semula secara langsung untuk 10 aset pada setiap timeframe.'
+          desc: 'RSI, MACD, purata bergerak dan volum, dikira semula secara langsung untuk 16 aset pada setiap timeframe.'
         }
       },
       pricing: {
@@ -194,7 +209,10 @@ const id = {
         product: 'Produk',
         account: 'Akaun',
         disclaimer: 'Amaran risiko: Dagangan kripto, emas dan perak melibatkan risiko kerugian yang besar. BlackVant menyediakan alat analisis, bukan nasihat kewangan.',
-        rights: 'Hak cipta terpelihara.'
+        rights: 'Hak cipta terpelihara.',
+        privacy: 'Privasi',
+        terms: 'Terma',
+        contact: 'Hubungi'
       }
     },
 
@@ -590,6 +608,15 @@ const en = {
       language: 'Change language',
       check_email: 'Account created! Please confirm your email, then sign in.',
       protected: 'Protected by Supabase Auth',
+      forgot: 'Forgot your password?',
+      resetTitle: 'Reset your password',
+      newpassTitle: 'Set a new password',
+      sendReset: 'Send reset link',
+      savePassword: 'Save password',
+      backToLogin: 'Back to sign in',
+      newPassword: 'New password',
+      reset_sent: 'Reset link sent. Please check your inbox.',
+      password_updated: 'Password updated. Opening your dashboard…',
       errors: {
         invalid_credentials: 'Incorrect email or password.',
         email_not_confirmed: 'Email not confirmed yet. Please check your inbox.',
@@ -635,7 +662,13 @@ const en = {
         subtitle: 'The private intelligence terminal for serious traders. Real-time data, technical analysis, and AI insights for Crypto, Gold, and Silver.',
         cta: 'Start for Free',
         ctaInvited: 'Claim 500 Free Credits & Start',
-        secondary: 'Explore features'
+        secondary: 'Explore features',
+        live: 'LIVE',
+        delayed: 'DELAYED',
+        loading: 'loading data…',
+        unavailable: 'data unavailable',
+        source: 'Source: Binance · PAXG/USDT',
+        updatedAt: 'updated {{time}}'
       },
       stats: {
         assets: '16 assets',
@@ -659,7 +692,7 @@ const en = {
         },
         metrics: {
           title: 'Live Metrics',
-          desc: 'RSI, MACD, moving averages and volume, recalculated in real time for 10 assets on every timeframe.'
+          desc: 'RSI, MACD, moving averages and volume, recalculated in real time for 16 assets on every timeframe.'
         }
       },
       pricing: {
@@ -691,7 +724,10 @@ const en = {
         product: 'Product',
         account: 'Account',
         disclaimer: 'Risk warning: Trading crypto, gold and silver involves substantial risk of loss. BlackVant provides analysis tools, not financial advice.',
-        rights: 'All rights reserved.'
+        rights: 'All rights reserved.',
+        privacy: 'Privacy',
+        terms: 'Terms',
+        contact: 'Contact'
       }
     },
 

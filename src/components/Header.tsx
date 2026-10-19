@@ -48,12 +48,12 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
         <h1 className="flex items-center shrink-0">
           {/* Logo Naga BV — penuh di desktop, mark di mobile */}
           <img
-            src="/branding/logo-header.png"
+            src="/branding/logo-header-256.webp"
             alt="BlackVant"
             className="hidden sm:block h-9 w-auto object-contain"
           />
           <img
-            src="/branding/logo-mark.png"
+            src="/branding/logo-mark-160.webp"
             alt="BlackVant"
             className="h-9 w-9 object-contain sm:hidden"
           />

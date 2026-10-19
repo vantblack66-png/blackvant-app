@@ -233,7 +233,7 @@ export default function ChartPanel() {
 
         <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center overflow-hidden">
           <img
-            src="/branding/logo-watermark.png"
+            src="/branding/logo-watermark-512.webp"
             alt=""
             aria-hidden="true"
             className="h-64 w-64 select-none object-contain opacity-[0.05] md:h-96 md:w-96"

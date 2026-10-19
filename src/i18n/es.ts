@@ -63,6 +63,15 @@ export const esOverrides: Record<string, unknown> = {
     language: 'Cambiar idioma',
     check_email: '¡Cuenta creada! Confirma tu correo y luego inicia sesión.',
     protected: 'Protegido por Supabase Auth',
+    forgot: '¿Olvidaste tu contraseña?',
+    resetTitle: 'Restablece tu contraseña',
+    newpassTitle: 'Introduce una contraseña nueva',
+    sendReset: 'Enviar enlace',
+    savePassword: 'Guardar contraseña',
+    backToLogin: 'Volver al inicio de sesión',
+    newPassword: 'Contraseña nueva',
+    reset_sent: 'Enlace enviado. Revisa tu correo.',
+    password_updated: 'Contraseña actualizada. Abriendo el panel…',
     errors: {
       invalid_credentials: 'Correo o contraseña incorrectos.',
       email_not_confirmed: 'Correo sin confirmar. Revisa tu bandeja de entrada.',
@@ -106,6 +115,12 @@ export const esOverrides: Record<string, unknown> = {
       cta: 'Empezar gratis',
       ctaInvited: 'Reclamar 500 créditos y empezar',
       secondary: 'Ver funciones',
+      live: 'EN VIVO',
+      delayed: 'RETRASADO',
+      loading: 'cargando datos…',
+      unavailable: 'datos no disponibles',
+      source: 'Fuente: Binance · PAXG/USDT',
+      updatedAt: 'actualizado {{time}}',
     },
     stats: {
       assets: '16 activos',
@@ -129,7 +144,7 @@ export const esOverrides: Record<string, unknown> = {
       },
       metrics: {
         title: 'Métricas en vivo',
-        desc: 'RSI, MACD, medias móviles y volumen, recalculados en tiempo real para 10 activos en cada temporalidad.',
+        desc: 'RSI, MACD, medias móviles y volumen, recalculados en tiempo real para 16 activos en cada temporalidad.',
       },
     },
     pricing: {
@@ -163,6 +178,9 @@ export const esOverrides: Record<string, unknown> = {
       disclaimer:
         'Advertencia de riesgo: operar con cripto, oro y plata implica un riesgo sustancial de pérdida. BlackVant ofrece herramientas de análisis, no asesoramiento financiero.',
       rights: 'Todos los derechos reservados.',
+      privacy: 'Privacidad',
+      terms: 'Términos',
+      contact: 'Contacto',
     },
   },
   treasury: {
