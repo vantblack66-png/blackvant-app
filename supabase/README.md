@@ -14,6 +14,8 @@ Skop fail ini: database + RPC sahaja. **Tiada perubahan UI/frontend.**
 | `tests/phase12_admin_foundation.test.mjs` | 25 ujian keselamatan pada Postgres sebenar (PGlite) — `npm run test:db` |
 | `migrations/20261019130000_active_bots_asset_usdbrl.sql` | Tambah aset Forex `USDBRLUSD` pada `active_bots` (CHECK atau ENUM) |
 | `tests/phase12_asset_usdbrl.test.mjs` | 13 ujian: constraint + enum, idempotent, senarai lama kekal |
+| `migrations/20261019140000_active_bots_asset_equities.sql` | Tambah `SPYUSD`, `QQQUSD`, `NVDAUSD` (+ pastikan `USDBRLUSD`) |
+| `tests/phase12_asset_equities.test.mjs` | 22 ujian: 3 senario (constraint lama, constraint sudah ada USDBRL, enum) |
 | `audit/security_inventory.sql` | 6 query read-only untuk sahkan RLS/GRANT/SECURITY DEFINER di production |
 | `audit/asset_whitelist_inventory.sql` | Cari semua constraint/enum/fungsi yang menyekat senarai aset |
 
@@ -83,6 +85,22 @@ Fail: `migrations/20261019130000_active_bots_asset_usdbrl.sql`
    `DROP` + `ADD ... NOT VALID` + `VALIDATE` (kurang lock, nama constraint asal dikekalkan).
 3. Jika tiada constraint langsung: cipta satu dengan senarai lalai BotAsset + `USDBRLUSD` dan **RAISE NOTICE** untuk semakan.
 4. Idempotent — run kedua tidak mengubah apa-apa. `lock_timeout = 5s` supaya DDL tidak menyekat production lama.
+
+### Aset Indeks & Saham (SPYUSD, QQQUSD, NVDAUSD)
+
+Fail: `migrations/20261019140000_active_bots_asset_equities.sql` — corak sama, tetapi menerima **senarai**
+nilai baharu dan hanya menambah yang belum ada (idempotent, tiada duplikasi). Ia turut memastikan
+`USDBRLUSD` ada, jadi satu migrasi ini membawa DB ke senarai akhir walaupun migrasi sebelumnya belum
+diapply.
+
+Senarai akhir dalam `active_bots` = **18 aset**, bukan 20: `XAUUSD` dan `XAGUSD` sengaja tiada kerana
+kedua-duanya bukan pasangan Binance dan tidak digunakan oleh bot Alpha Vault. Jumlah 20 aset platform =
+16 aset asas + `USDBRLUSD` + 3 aset ekuiti.
+
+**Nota data (bukan skop DB):** SPY/QQQ/NVDA ialah ekuiti AS — tiada suapan Binance, ada waktu pasaran,
+dan tiada dalam `binanceService`. `bot_start()` menerima `p_entry_price` dari klien, jadi bot boleh
+mula dengan harga yang dihantar UI, tetapi PnL langsung/penutupan memerlukan sumber harga ekuiti
+(market-hours aware). Bincang dengan Ali sebelum bot ekuiti diaktifkan.
 
 **Penting sebelum/semasa apply:**
 
