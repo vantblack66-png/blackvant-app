@@ -1,6 +1,7 @@
 import React from 'react';
 import { useLangStore } from '../store/useLangStore';
 import { ALL_ASSETS, useMarketStore } from '../store/useMarketStore';
+import { shortAssetLabel } from '../types/market';
 import { change24h } from '../utils/marketChange';
 
 /** Warna Finviz-style: hijau/merah terang untuk pergerakan >2% */
@@ -50,7 +51,7 @@ export const MarketHeatmap: React.FC = () => {
               }`}
             >
               <span className="block truncate text-[10px] font-semibold leading-none">
-                {symbol.replace('USD', '')}
+                {shortAssetLabel(symbol)}
               </span>
               <span className="mt-1 block font-mono text-[10px] tabular-nums">
                 {pct === null ? '—' : `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%`}

@@ -2,7 +2,7 @@ import React from 'react';
 import { useLangStore } from '../store/useLangStore';
 import { useMarketStore } from '../store/useMarketStore';
 import { change24h, formatChange } from '../utils/marketChange';
-import type { AssetSymbol } from '../types/market';
+import { shortAssetLabel, type AssetSymbol } from '../types/market';
 
 /** Aset utama untuk strip pasaran mobile */
 const SYMBOLS: AssetSymbol[] = [
@@ -45,7 +45,7 @@ export const MobileMarketBar: React.FC = () => {
               }`}
             >
               <span className={`block text-[10px] font-semibold tracking-wide ${active ? 'text-accent-primary' : 'text-text-primary'}`}>
-                {symbol.replace('USD', '')}
+                {shortAssetLabel(symbol)}
               </span>
               <span
                 className={`mt-0.5 block font-mono text-[11px] tabular-nums ${

@@ -3,6 +3,12 @@
  * Semua tipe didefinisikan dengan strict TypeScript
  */
 
+/** Label pendek untuk paparan (XAUUSD → XAU, USDBRLUSD → USDBRL) */
+export function shortAssetLabel(symbol: AssetSymbol): string {
+  if (symbol === "USDBRLUSD") return "USDBRL";
+  return symbol.replace(/USD$/, "");
+}
+
 /** Simbol aset yang didukung dalam aplikasi */
 export type AssetSymbol =
   | "XAUUSD" | "XAGUSD"                          // Logam spot

@@ -22,20 +22,11 @@ Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 - Imej jenama: `logo-mark.png` 222 KB → WebP 14 KB; `logo-header` & `logo-watermark` juga WebP
 - `h1` ditambah pada skrin auth, `alt=""` untuk logo dekoratif, input ada `id`/`name`
 
-## [1.18.0] - 2026-10-19
-
-### Added
-- **4 aset TradFi baharu (Binance Futures)** — jumlah **20 aset**
-  - `USDBRLUSD` (USD/BRL) → `usdbrlusdt`
-  - `SPYUSD` (S&P 500) → `spyusdt`
-  - `QQQUSD` (Nasdaq 100) → `qqqusdt`
-  - `NVDAUSD` (NVIDIA) → `nvdausdt`
-  - Ikon: `R$`, `SPY`, `QQQ`, `NVDA` (font auto-scale)
-  - Terjemahan EN/ID/ZH/ES
-  - Alpha Vault: **12 pasaran** (DB constraint + `bot_start` dikemas kini)
-  - Mobile market strip: tambah SPY & NVDA
+## [1.18.1] - 2026-10-19
 
 ### Fixed
+- Label `USDBRL` betul dalam heatmap & strip mobile (sebelum ini `BRLUSD`)
+- CSP Report-Only: buang `upgrade-insecure-requests` yang diabaikan browser (amaran konsol)
 - Vitest hanya menjalankan unit test `src/` — ujian migrasi DB kekal di `npm run test:db`
 
 ## [1.17.0] - 2026-10-19
