@@ -11,6 +11,7 @@
 import { useEffect } from 'react';
 import { useMarketStore } from '../store/useMarketStore';
 import {
+  binanceStreamSymbols,
   binanceSymbolFor,
   buildFuturesStreamUrl,
   buildStreamUrl,
@@ -87,6 +88,19 @@ export function useBinanceData(): void {
 
     // 1a2) Bootstrap sejarah untuk SEMUA aset Futures (watchlist/heatmap)
     for (const { asset } of futuresStreamSymbols()) {
+      if (asset === activeSymbol) continue;
+      fetchKlines(asset, interval, 120)
+        .then((candles) => {
+          if (disposed) return;
+          if (candles.length > 0) setCandles(asset, candles);
+        })
+        .catch(() => {
+          // diam — fallback bootstrap sahaja
+        });
+    }
+
+    // 1a2b) Bootstrap sejarah untuk aset Spot Binance (24J heatmap tepat)
+    for (const { asset } of binanceStreamSymbols()) {
       if (asset === activeSymbol) continue;
       fetchKlines(asset, interval, 120)
         .then((candles) => {
