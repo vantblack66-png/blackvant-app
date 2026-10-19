@@ -145,7 +145,8 @@ Secrets yang diperlukan (GitHub → Settings → Secrets and variables → Actio
 - Setiap pengguna dapat `referral_code` unik (8 aksara) secara automatik (trigger DB).
 - Pautan jemputan: `https://blackvant.space/?ref=CODE`
 - Kod disimpan dalam `localStorage` sehingga pendaftaran, dihantar sebagai metadata
-  `referral_code` → trigger mengisi `referred_by` + menambah **500 kredit**.
+  `referral_code` → trigger mengisi `referred_by`, menambah **100 kredit ke Core Node**
+  (boleh digunakan) dan merekod ledger `affiliate_bonus`.
 - Statistik (kod, kredit, jumlah jemputan) melalui RPC `get_affiliate_stats()`
   (`security definer`, hanya baris milik pengguna sendiri).
 - UI: avatar → **Program Affiliate**.

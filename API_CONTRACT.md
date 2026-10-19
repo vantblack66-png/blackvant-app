@@ -381,10 +381,12 @@ Pengendalian ralat yang disyorkan:
 npm run test:backend
 ```
 
-- `test:db` — 39 ujian SQL pada Postgres (PGlite): admin vs user vs anon, carian,
-  kredit, ledger, audit, validasi, grant, idempotency migrasi.
-- `test:api` — 28 ujian HTTP: 401/403/404/405/422, CORS, validasi body, pemetaan ralat,
-  bentuk respons, dan middleware laluan `/api`.
+- `test:db` — 124 ujian SQL pada Postgres (PGlite), termasuk 39 ujian admin API dan
+  25 ujian credit AI/affiliate: peranan, carian, kredit, ledger, audit, validasi, grant.
+- `test:api` — 28 ujian HTTP admin: 401/403/404/405/422, CORS, validasi body, pemetaan
+  ralat, bentuk respons, dan middleware laluan `/api`.
+- `test:worker` — 15 ujian Worker Groq: 401, 402, 400, laluan lain, dan bukti Groq
+  hanya dipanggil selepas RPC kredit berjaya.
 
 Ujian HTTP menggunakan `fetch` stub; ia tidak memanggil Supabase sebenar. Ujian SQL
 menggunakan skema stub yang sama dengan `phase12_admin_foundation.test.mjs`.

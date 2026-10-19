@@ -10,9 +10,10 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:db": "node supabase/tests/phase12_admin_foundation.test.mjs && node supabase/tests/phase12_asset_usdbrl.test.mjs && node supabase/tests/phase12_asset_equities.test.mjs && node supabase/tests/phase12_admin_users_api.test.mjs",
+    "test:db": "node supabase/tests/phase12_admin_foundation.test.mjs && node supabase/tests/phase12_asset_usdbrl.test.mjs && node supabase/tests/phase12_asset_equities.test.mjs && node supabase/tests/phase12_admin_users_api.test.mjs && node supabase/tests/phase12_ai_credit_affiliate.test.mjs",
     "test:api": "node --test tests/api/admin_endpoints.test.mjs",
-    "test:backend": "npm run test:db && npm run test:api"
+    "test:worker": "node --test tests/worker-groq/worker.test.mjs",
+    "test:backend": "npm run test:db && npm run test:api && npm run test:worker"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.118.0",

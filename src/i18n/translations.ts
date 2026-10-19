@@ -125,7 +125,7 @@ const id = {
       code: 'Kode',
       invites: 'Teman diundang',
       credits: 'Kredit',
-      rewardInfo: 'Anda menerima 500 kredit untuk setiap teman yang mendaftar melalui tautan Anda.',
+      rewardInfo: 'Anda menerima 100 kredit untuk setiap teman yang mendaftar melalui tautan Anda.',
       loading: 'Memuat...',
       error: 'Gagal memuat statistik. Coba lagi.',
       close: 'Tutup'
@@ -141,13 +141,13 @@ const id = {
         getStarted: 'Mulai Sekarang',
         dashboard: 'Ke Dasbor'
       },
-      invited: 'Anda diundang! Dapatkan 500 kredit gratis.',
+      invited: 'Anda diundang! Dapatkan 50 kredit gratis.',
       hero: {
         tagline: 'Kecerdasan Pasar Berbasis AI',
         title: 'Signal, not noise.',
         subtitle: 'Terminal intelijen pribadi untuk trader serius. Data real-time, analisis teknikal, dan insight AI untuk Kripto, Emas, dan Perak.',
         cta: 'Mulai Gratis',
-        ctaInvited: 'Klaim 500 Kredit & Mulai',
+        ctaInvited: 'Klaim 50 Kredit & Mulai',
         secondary: 'Lihat fitur',
         live: 'LIVE',
         delayed: 'DELAYED',
@@ -199,9 +199,9 @@ const id = {
       affiliate: {
         eyebrow: 'Afiliasi',
         title: 'Undang teman, kumpulkan kredit.',
-        desc: 'Bagikan tautan undangan pribadi Anda. Saat teman bergabung, Anda mendapat 500 kredit — otomatis, dipantau di dasbor.',
+        desc: 'Bagikan tautan undangan pribadi Anda. Saat teman bergabung, Anda mendapat 100 kredit — otomatis, dipantau di dasbor.',
         perk1: 'Tautan referral unik di setiap akun',
-        perk2: '500 kredit untuk setiap pendaftaran terverifikasi',
+        perk2: '100 kredit untuk setiap pendaftaran terverifikasi',
         perk3: 'Pemantauan undangan & kredit secara langsung',
         cta: 'Pelajari Lebih Lanjut'
       },
@@ -268,6 +268,8 @@ const id = {
         empty: 'Belum ada transaksi.',
         types: {
           welcome_bonus: 'Bonus sambutan',
+          affiliate_bonus: 'Bonus afiliasi',
+          ai_chat: 'Penggunaan AI',
           transfer_in: 'Transfer masuk',
           transfer_out: 'Transfer keluar',
           topup: 'Top-up',
@@ -645,7 +647,7 @@ const en = {
       code: 'Code',
       invites: 'Friends invited',
       credits: 'Credits',
-      rewardInfo: 'You earn 500 credits for every friend who signs up through your link.',
+      rewardInfo: 'You earn 100 credits for every friend who signs up through your link.',
       loading: 'Loading...',
       error: 'Failed to load stats. Try again.',
       close: 'Close'
@@ -661,13 +663,13 @@ const en = {
         getStarted: 'Get Started',
         dashboard: 'Go to Dashboard'
       },
-      invited: "You've been invited! Get 500 free credits.",
+      invited: "You've been invited! Get 50 free credits.",
       hero: {
         tagline: 'AI-Powered Market Intelligence',
         title: 'Signal, not noise.',
         subtitle: 'The private intelligence terminal for serious traders. Real-time data, technical analysis, and AI insights for Crypto, Gold, and Silver.',
         cta: 'Start for Free',
-        ctaInvited: 'Claim 500 Free Credits & Start',
+        ctaInvited: 'Claim 50 Free Credits & Start',
         secondary: 'Explore features',
         live: 'LIVE',
         delayed: 'DELAYED',
@@ -719,9 +721,9 @@ const en = {
       affiliate: {
         eyebrow: 'Affiliate',
         title: 'Invite friends, earn credits.',
-        desc: 'Share your private invite link. When a friend joins, you earn 500 credits — automatically, tracked in your dashboard.',
+        desc: 'Share your private invite link. When a friend joins, you earn 100 credits — automatically, tracked in your dashboard.',
         perk1: 'Unique referral link on every account',
-        perk2: '500 credits per verified signup',
+        perk2: '100 credits per verified signup',
         perk3: 'Live invite and credit tracking',
         cta: 'Learn More'
       },
@@ -788,6 +790,8 @@ const en = {
         empty: 'No transactions yet.',
         types: {
           welcome_bonus: 'Welcome bonus',
+          affiliate_bonus: 'Affiliate bonus',
+          ai_chat: 'AI usage',
           transfer_in: 'Transfer in',
           transfer_out: 'Transfer out',
           topup: 'Top-up',

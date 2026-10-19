@@ -3,23 +3,33 @@
  *
  * Aliran:
  *  1. Sahkan Authorization: Bearer <Supabase JWT>  → 401 jika tiada/salah
- *  2. Panggil RPC deduct_ai_credit() dengan JWT user → 402 jika baki 0
- *  3. Teruskan request ke Groq (streaming SSE)
+ *  2. Sahkan body ialah chat completion yang sah   → 400 sebelum potong kredit
+ *  3. Panggil RPC deduct_ai_credit() dengan JWT user → 402 jika baki 0
+ *  4. Hanya selepas kredit berjaya dipotong, hantar request ke Groq
+ *
+ * Hanya laluan POST /chat/completions dihidangkan. Tiada laluan lain boleh
+ * mencapai Groq tanpa melalui langkah 1–3.
  *
  * Secrets:
- *   GROQ_API_KEY, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_ANON_KEY
+ *   GROQ_API_KEY, SUPABASE_URL, SUPABASE_ANON_KEY
+ *
+ * Optional (ujian/local sahaja):
+ *   GROQ_API_URL — default https://api.groq.com/openai/v1/chat/completions
  */
 
-const ALLOWED_ORIGINS = [
+const ALLOWED_ORIGINS = new Set([
   'https://blackvant.space',
   'https://www.blackvant.space',
   'http://localhost:5173',
-];
+  'http://127.0.0.1:5173',
+]);
+
+const DEFAULT_GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 
 function corsHeaders(origin) {
-  const allowed = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
+  if (!origin || !ALLOWED_ORIGINS.has(origin)) return {};
   return {
-    'Access-Control-Allow-Origin': allowed,
+    'Access-Control-Allow-Origin': origin,
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     'Access-Control-Expose-Headers': 'x-credit-balance',
@@ -31,7 +41,13 @@ function corsHeaders(origin) {
 function json(data, status, origin, extra = {}) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { ...corsHeaders(origin), 'Content-Type': 'application/json', ...extra },
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      ...corsHeaders(origin),
+      ...extra,
+    },
   });
 }
 
@@ -42,38 +58,59 @@ async function verifyUser(request, env) {
   const token = header.slice(7).trim();
   if (!token) return null;
 
-  const res = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, {
-    headers: {
-      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-      Authorization: `Bearer ${token}`,
-    },
-  });
+  let res;
+  try {
+    res = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, {
+      headers: {
+        apikey: env.SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${token}`,
+      },
+    });
+  } catch {
+    return null;
+  }
   if (!res.ok) return null;
 
   const user = await res.json().catch(() => null);
-  return user && user.id ? { id: user.id, token } : null;
+  if (!user || typeof user.id !== 'string' || !user.id) return null;
+  return { id: user.id, token };
 }
 
 async function deductCredit(env, userToken) {
-  const res = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/deduct_ai_credit`, {
-    method: 'POST',
-    headers: {
-      apikey: env.SUPABASE_ANON_KEY,
-      Authorization: `Bearer ${userToken}`,
-      'Content-Type': 'application/json',
-    },
-    body: '{}',
-  });
+  let res;
+  try {
+    res = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/deduct_ai_credit`, {
+      method: 'POST',
+      headers: {
+        apikey: env.SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${userToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: '{}',
+    });
+  } catch {
+    return { ok: false, insufficient: false };
+  }
 
   const text = await res.text();
 
   if (!res.ok) {
-    if (text.includes('insufficient_credits')) return { ok: false, insufficient: true };
-    return { ok: false, insufficient: false, detail: text };
+    const message = text.toLowerCase();
+    if (message.includes('insufficient_credits') || message.includes('treasury_not_found')) {
+      return { ok: false, insufficient: true };
+    }
+    console.error('deduct_ai_credit_failed', { status: res.status });
+    return { ok: false, insufficient: false };
   }
 
-  const balance = Number(text);
-  return { ok: true, balance: Number.isFinite(balance) ? balance : 0 };
+  // RPC memulangkan baki integer selepas potongan.
+  const balance = Number(text.trim());
+  if (!Number.isFinite(balance) || balance < 0) {
+    console.error('deduct_ai_credit_invalid_response', { status: res.status });
+    return { ok: false, insufficient: false };
+  }
+
+  return { ok: true, balance };
 }
 
 export default {
@@ -84,32 +121,59 @@ export default {
       return new Response(null, { status: 204, headers: corsHeaders(origin) });
     }
 
+    const url = new URL(request.url);
+    const path = url.pathname.replace(/\/+$/, '') || '/';
+    if (path !== '/chat/completions') {
+      return json({ error: 'not_found' }, 404, origin);
+    }
+
     if (request.method !== 'POST') {
-      return json({ error: 'Guna POST untuk /chat/completions' }, 405, origin);
+      return json({ error: 'method_not_allowed' }, 405, origin, { Allow: 'POST, OPTIONS' });
+    }
+
+    if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
+      return json({ error: 'server_misconfigured' }, 500, origin);
     }
 
     if (!env.GROQ_API_KEY) {
       return json({ error: 'GROQ_API_KEY belum diset pada worker' }, 500, origin);
     }
 
-    // 1) Sahkan JWT
+    // 1) Wajib JWT Supabase yang sah.
     const user = await verifyUser(request, env);
     if (!user) {
       return json({ error: 'unauthorized' }, 401, origin);
     }
 
-    // 2) Potong 1 kredit (server-side)
+    // 2) Sahkan bentuk request sebelum sebarang kredit dipotong.
+    let payload;
+    try {
+      payload = await request.clone().json();
+    } catch {
+      return json({ error: 'invalid_json' }, 400, origin);
+    }
+
+    if (
+      !payload ||
+      typeof payload !== 'object' ||
+      !Array.isArray(payload.messages) ||
+      payload.messages.length === 0
+    ) {
+      return json({ error: 'invalid_body' }, 400, origin);
+    }
+
+    // 3) Potong 1 kredit Core Node di server.
     const credit = await deductCredit(env, user.token);
     if (!credit.ok) {
       if (credit.insufficient) {
         return json({ error: 'insufficient_credits' }, 402, origin, { 'x-credit-balance': '0' });
       }
-      return json({ error: 'credit_error', detail: credit.detail }, 500, origin);
+      return json({ error: 'credit_error' }, 500, origin);
     }
 
-    // 3) Hantar ke Groq
+    // 4) Hanya sekarang request dihantar ke Groq.
     try {
-      const upstream = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      const upstream = await fetch(env.GROQ_API_URL || DEFAULT_GROQ_URL, {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${env.GROQ_API_KEY}`,
@@ -124,15 +188,15 @@ export default {
           ...corsHeaders(origin),
           'Content-Type': upstream.headers.get('Content-Type') || 'application/json',
           'Cache-Control': 'no-store',
+          'X-Content-Type-Options': 'nosniff',
           'x-credit-balance': String(credit.balance),
         },
       });
     } catch (err) {
-      return json(
-        { error: 'upstream_error', detail: err && err.message ? err.message : 'unknown' },
-        502,
-        origin,
-      );
+      console.error('groq_upstream_error', { name: err?.name ?? 'Error' });
+      return json({ error: 'upstream_error' }, 502, origin, {
+        'x-credit-balance': String(credit.balance),
+      });
     }
   },
 };

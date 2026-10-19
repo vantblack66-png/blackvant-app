@@ -1,8 +1,8 @@
 # Fasa 12 — Asas Admin & Keselamatan (Backend)
 
-Status: **§1 & §2 (carian + kredit) siap, diuji, dan telah diapply ke production**
-(lihat [`../API_CONTRACT.md`](../API_CONTRACT.md)); tindakan admin lain masih menunggu
-spesifikasi.
+Status: **§1 & §2 (carian + kredit) siap, diuji, dan telah diapply ke production**;
+credit AI & bonus affiliate 100 juga telah diapply (lihat [`../API_CONTRACT.md`](../API_CONTRACT.md)).
+Tindakan admin lain masih menunggu spesifikasi.
 
 Skop fail ini: database + RPC sahaja. **Tiada perubahan UI/frontend.**
 
@@ -16,6 +16,10 @@ Skop fail ini: database + RPC sahaja. **Tiada perubahan UI/frontend.**
 | `tests/phase12_admin_foundation.test.mjs` | 25 ujian keselamatan pada Postgres sebenar (PGlite) — `npm run test:db` |
 | `migrations/20261019150000_admin_users_api.sql` | RPC `admin_search_user()` + `admin_add_credits()` untuk endpoint admin |
 | `tests/phase12_admin_users_api.test.mjs` | 39 ujian: admin/user/anon, carian, kredit, ledger, audit, validasi |
+| `migrations/20261020110000_deduct_ai_credit_hardening.sql` | Kunci RPC `deduct_ai_credit()`: auth, `FOR UPDATE`, baki > 0, ledger `ai_chat` |
+| `migrations/20261020120000_affiliate_bonus_100.sql` | Bonus affiliate 500 → 100; welcome bonus kekal 50 |
+| `migrations/20261020130000_affiliate_credit_to_treasury.sql` | 100 kredit affiliate masuk terus ke `treasury.core_node` + ledger `affiliate_bonus` |
+| `tests/phase12_ai_credit_affiliate.test.mjs` | 25 ujian: potong kredit AI, baki 0, ledger, referral 100 ke treasury, welcome 50 |
 | `migrations/20261019130000_active_bots_asset_usdbrl.sql` | Tambah aset Forex `USDBRLUSD` pada `active_bots` (CHECK atau ENUM) |
 | `tests/phase12_asset_usdbrl.test.mjs` | 13 ujian: constraint + enum, idempotent, senarai lama kekal |
 | `migrations/20261019140000_active_bots_asset_equities.sql` | Tambah `SPYUSD`, `QQQUSD`, `NVDAUSD` (+ pastikan `USDBRLUSD`) |
