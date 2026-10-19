@@ -11,6 +11,7 @@ import { EconomicCalendar } from '../components/EconomicCalendar';
 import { ToastContainer } from '../components/ToastContainer';
 import { PredictionLog } from '../components/PredictionLog';
 import { TickerTape } from '../components/TickerTape';
+import { MobileMarketBar } from '../components/MobileMarketBar';
 import { BottomNav } from '../components/BottomNav';
 import type { NavSection } from '../components/BottomNav';
 import LoadingScreen from '../components/LoadingScreen';
@@ -96,7 +97,7 @@ export function DashboardPage() {
   }
 
   const tabClass = (active: boolean) =>
-    `flex-1 py-3 px-0.5 text-[10px] sm:text-xs font-medium whitespace-nowrap transition-colors border-b-2 ${
+    `shrink-0 px-3 py-3 text-[11px] font-medium whitespace-nowrap transition-colors border-b-2 ${
       active
         ? 'text-white border-accent-ai'
         : 'text-text-secondary border-transparent hover:text-white'
@@ -107,8 +108,13 @@ export function DashboardPage() {
       {/* Header */}
       <Header onMenuClick={() => setSidebarOpen(true)} />
 
-      {/* Ticker tape */}
-      <TickerTape />
+      {/* Ticker tape — desktop */}
+      <div className="hidden md:block">
+        <TickerTape />
+      </div>
+
+      {/* Market strip — mobile (Bloomberg-style) */}
+      <MobileMarketBar />
 
       {/* Kandungan utama — scroll pada mobile, kolum pada md+ */}
       <div
@@ -136,8 +142,8 @@ export function DashboardPage() {
           ref={panelRef}
           className="w-full md:w-72 lg:w-80 border-t md:border-t-0 md:border-l border-border flex flex-col"
         >
-          {/* Tab header */}
-          <div className="flex border-b border-border">
+          {/* Tab header — boleh skrol di mobile */}
+          <div className="no-scrollbar flex overflow-x-auto border-b border-border">
             <button onClick={() => setTab('ai')} className={tabClass(tab === 'ai')}>
               {t('tabs.ai')}
             </button>

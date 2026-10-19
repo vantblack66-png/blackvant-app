@@ -113,7 +113,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
         </button>
 
         {/* Status koneksi + jam — pill gelap */}
-        <div className="flex items-center gap-2 bg-bg-panel border border-bg-border rounded-md px-2 py-1.5 md:px-2.5 md:py-1">
+        <div className="flex items-center gap-2 rounded-md px-1 py-1 md:border md:border-bg-border md:bg-bg-panel md:px-2.5">
           <span className={`w-2 h-2 md:w-1.5 md:h-1.5 rounded-full ${dotClass[connectionStatus]}`} />
           <span className="hidden sm:inline text-[10px] md:text-[11px] text-text-secondary font-mono">
             {t('header.connection.' + connectionStatus)}

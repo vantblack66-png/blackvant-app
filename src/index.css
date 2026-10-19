@@ -36,12 +36,16 @@
 }
 
 @layer components {
-  /* Panel asas — border sangat halus (8% putih) */
-  .panel {
+  /* Panel asas — border sangat halus (8% putih) */  .panel {
     @apply bg-bg-panel border border-bg-border rounded-md;
   }
 
   .panel-light {
     @apply bg-opacity-50 border-opacity-50;
   }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 }

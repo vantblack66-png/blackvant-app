@@ -37,7 +37,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     }`;
 
   return (
-    <nav className="fixed bottom-4 inset-x-4 h-16 rounded-full border border-bg-border bg-bg-panel/95 backdrop-blur flex items-stretch md:hidden z-20 overflow-hidden">
+    <nav className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] inset-x-4 h-16 rounded-full border border-bg-border bg-bg-panel/95 backdrop-blur flex items-stretch md:hidden z-20 overflow-hidden">
       <button onClick={onMenu} className={itemClass('menu')} aria-label={t('nav.menu')}>
         <Menu size={18} strokeWidth={1.5} />
         <span>{t('nav.menu')}</span>

@@ -1,21 +1,7 @@
 import React from 'react';
 import { useLangStore } from '../store/useLangStore';
 import { ALL_ASSETS, useMarketStore } from '../store/useMarketStore';
-import type { Candle } from '../types/market';
-
-const DAY_SECONDS = 24 * 60 * 60;
-
-/** Perubahan 24 jam dari candle sedia ada di store */
-function changePct(candles: Candle[] | undefined): number | null {
-  if (!candles || candles.length < 2) return null;
-
-  const last = candles[candles.length - 1];
-  const target = last.time - DAY_SECONDS;
-  const ref = candles.find((candle) => candle.time >= target) ?? candles[0];
-
-  if (!ref || ref.close <= 0) return null;
-  return ((last.close - ref.close) / ref.close) * 100;
-}
+import { change24h } from '../utils/marketChange';
 
 /** Warna Finviz-style: hijau/merah terang untuk pergerakan >2% */
 function tone(pct: number | null): string {
@@ -49,7 +35,7 @@ export const MarketHeatmap: React.FC = () => {
 
       <div className="grid grid-cols-3 gap-1.5">
         {ALL_ASSETS.map((symbol) => {
-          const pct = changePct(candles[symbol]);
+          const pct = change24h(candles[symbol]);
           const active = symbol === activeSymbol;
 
           return (

@@ -47,6 +47,7 @@ const id = {
     heatmap: {
       list: 'Daftar',
       grid: 'Heatmap',
+      short: '24J',
       change: 'Perubahan 24J'
     },
 
@@ -562,6 +563,7 @@ const en = {
     heatmap: {
       list: 'List',
       grid: 'Heatmap',
+      short: '24H',
       change: '24H change'
     },
 

@@ -3,6 +3,7 @@ import { createChart, CandlestickSeries } from 'lightweight-charts';
 import type { IChartApi, ISeriesApi, Time } from 'lightweight-charts';
 import { useMarketStore } from '../store/useMarketStore';
 import { useLangStore } from '../store/useLangStore';
+import { change24h, formatChange } from '../utils/marketChange';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import type { AssetSymbol, Candle } from '../types/market';
 
@@ -59,6 +60,12 @@ export default function ChartPanel() {
   // Langgan hanya candle aset AKTIF sahaja
   const activeCandles = useMarketStore((s) => s.candles[s.activeSymbol]);
   const isMobile = useMediaQuery('(max-width: 767px)');
+
+  const lastCandle = activeCandles && activeCandles.length > 0
+    ? activeCandles[activeCandles.length - 1]
+    : null;
+  const lastPrice = lastCandle ? lastCandle.close : 0;
+  const dayChange = change24h(activeCandles);
 
   // Nilai terkini untuk digunakan di dalam efek "sekali sahaja"
   const isMobileRef = useRef(isMobile);
@@ -211,20 +218,37 @@ export default function ChartPanel() {
 
   return (
     <div className="flex h-full w-full flex-col bg-panel">
-      {/* Tajuk chart — aset aktif + timeframe */}
-      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/5 px-4 py-2.5">
-        <div className="flex min-w-0 items-baseline gap-2">
-          <h2 className="truncate font-mono text-sm font-semibold tracking-wide text-text-primary">
-            {activeSymbol}
-          </h2>
-          <span className="truncate text-[11px] text-text-secondary">
+      {/* Tajuk chart — simbol, harga, perubahan 24J, timeframe */}
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/5 px-4 py-3">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <h2 className="truncate font-mono text-sm font-semibold tracking-wide text-text-primary">
+              {activeSymbol}
+            </h2>
+            <span className="shrink-0 whitespace-nowrap rounded-full border border-accent-primary/30 bg-accent-primary/10 px-2 py-0.5 text-[9px] font-medium uppercase tracking-wider text-accent-primary">
+              {t('timeframe.' + timeframe)}
+            </span>
+          </div>
+          <p className="mt-0.5 truncate text-[11px] text-text-secondary">
             {t('assets.' + activeSymbol)}
-          </span>
+          </p>
         </div>
 
-        <span className="shrink-0 whitespace-nowrap rounded-full border border-accent-primary/30 bg-accent-primary/10 px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-accent-primary">
-          {t('timeframe.' + timeframe)}
-        </span>
+        <div className="shrink-0 text-right">
+          <p className="font-mono text-sm font-medium text-text-primary tabular-nums">
+            {lastPrice > 0
+              ? lastPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+              : '—'}
+          </p>
+          <p
+            className={`mt-0.5 font-mono text-[10px] tabular-nums ${
+              dayChange === null ? 'text-text-tertiary' : dayChange >= 0 ? 'text-up' : 'text-down'
+            }`}
+          >
+            {formatChange(dayChange)}{' '}
+            <span className="font-sans text-text-tertiary">{t('heatmap.short')}</span>
+          </p>
+        </div>
       </div>
 
       {/* Chart + watermark */}
