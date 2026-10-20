@@ -13,14 +13,28 @@ import { supabase } from '../lib/supabase';
 export interface AffiliateStats {
   referral_code: string | null;
   referral_earnings: number;
-  /** Jumlah rakan yang mendaftar melalui pautan ini. */
+  /** Jumlah rakan yang mendaftar melalui pautan ini (Direct). */
   signups: number;
   /** Jumlah rakan yang telah membuat Top-Up pertama. */
   topups: number;
   /** Jumlah Top-Up berjaya daripada rakan yang dirujuk (progress lencana). */
   successfulReferralTopups: number;
+  /**
+   * Direct aktif — rakan langsung yang sudah Top-Up. Menjadi syarat Tier 2
+   * (Squad). Jika backend tidak memulangkan medan khusus, nilai ini sama
+   * dengan `successfulReferralTopups`.
+   */
+  activeDirects: number;
+  /**
+   * Squad aktif — downline Tier 2 yang sudah Top-Up. Menjadi syarat Tier 3
+   * (Legion). Jika backend belum menyediakan kiraan ini, UI menggunakan
+   * `activeDirects` sebagai anggaran konservatif supaya progress kekal bermakna.
+   */
+  squadActive: number;
   /** True apabila pengguna sudah memiliki Founding Affiliate Badge. */
   isFoundingAffiliate: boolean;
+  /** Bilangan slot Founding Affiliate yang telah diambil (0..100). */
+  foundingClaimed: number;
   /** Komisen tunai terkumpul (jika backend menyediakannya). */
   cashCommission: number;
 }
@@ -38,6 +52,8 @@ const SIGNUP_KEYS = [
   'signups',
   'signup_count',
   'total_signups',
+  'direct_count',
+  'direct_signups',
   'referrals_signed_up',
   'invites',
   'referrals',
@@ -68,10 +84,31 @@ const SUCCESSFUL_TOPUP_KEYS = [
   ...TOPUP_KEYS,
 ];
 
+const ACTIVE_DIRECT_KEYS = [
+  'active_directs',
+  'qualified_directs',
+  'active_referrals',
+  'active_referral_count',
+];
+
+const SQUAD_KEYS = [
+  'squad_active',
+  'active_squad',
+  'squad_count',
+  'qualified_squad',
+  'squad_members',
+];
+
 const FOUNDING_KEYS = [
   'is_founding_affiliate',
   'founding_affiliate',
   'is_founding',
+];
+
+const FOUNDING_CLAIMED_KEYS = [
+  'total_founding_affiliates_claimed',
+  'founding_affiliates_claimed',
+  'founding_claimed',
 ];
 
 /** Ambil nilai pertama yang wujud daripada senarai alias kolum. */
@@ -105,6 +142,12 @@ function normalizeStats(row: RawAffiliateStats): AffiliateStats {
   const signups = toCount(pick(row, SIGNUP_KEYS));
   const topups = toCount(pick(row, TOPUP_KEYS));
   const successfulTopupsRaw = pick(row, SUCCESSFUL_TOPUP_KEYS);
+  const successfulReferralTopups =
+    successfulTopupsRaw !== undefined ? toCount(successfulTopupsRaw) : topups;
+  const activeDirectsRaw = pick(row, ACTIVE_DIRECT_KEYS);
+  const activeDirects =
+    activeDirectsRaw !== undefined ? toCount(activeDirectsRaw) : successfulReferralTopups;
+  const squadRaw = pick(row, SQUAD_KEYS);
 
   return {
     referral_code: typeof row.referral_code === 'string' ? row.referral_code : null,
@@ -116,9 +159,14 @@ function normalizeStats(row: RawAffiliateStats): AffiliateStats {
         : signups * 10 + topups * 90,
     signups,
     topups,
-    successfulReferralTopups:
-      successfulTopupsRaw !== undefined ? toCount(successfulTopupsRaw) : topups,
+    successfulReferralTopups,
+    activeDirects,
+    // Backend 4-tier mengira Squad sebagai downline Tier 2 yang aktif. Jika
+    // RPC lama belum memulangkan medan itu, guna active directs sebagai
+    // anggaran supaya progress bar tidak sentiasa 0/5.
+    squadActive: squadRaw !== undefined ? toCount(squadRaw) : activeDirects,
     isFoundingAffiliate: toBoolean(pick(row, FOUNDING_KEYS)),
+    foundingClaimed: toCount(pick(row, FOUNDING_CLAIMED_KEYS)),
     cashCommission: toAmount(pick(row, COMMISSION_KEYS)),
   };
 }

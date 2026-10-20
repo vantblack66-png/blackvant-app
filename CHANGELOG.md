@@ -3,6 +3,16 @@
 Semua perubahan penting projek ini didokumentasikan dalam fail ini.
 Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.21.0] - 2026-10-20
+
+### Changed — Affiliate 4-Tier Empire Map (UI)
+- **Modal Affiliate** — visual piramid 4 tingkat: Tier 1 `+90 Credits / 10% Cash`, Tier 2 `+10 / 3%`, Tier 3 `+5 / 2%`, Tier 4 `+2 / 1%`.
+- **Status berperingkat** — Tier 1 terbuka; Tier 2–4 memaparkan ikon kunci, syarat dan progress bar (`3 Active Directs`, `10 Directs & 5 Squad`, `Founding Badge`).
+- **Aksen premium** — kredit AI dalam putih/silver, komisen tunai dalam gold; tier terbuka mendapat border, glow dan ikon centang gold.
+- **Ringkasan pendapatan** — jumlah kredit AI dan komisen tunai USD dipaparkan berasingan.
+- **Landing page** — seksyen Affiliate kini memaparkan empat tier dengan syarat unlock dan kadar tunai.
+- **Terjemahan** — EN, ID, ZH dan ES dikemas kini untuk semua teks 4-tier dan penjelasan bonus berasaskan Top-Up.
+
 ## [1.20.0] - 2026-10-20
 
 ### Added — Founding Affiliate Badge
@@ -33,6 +43,26 @@ Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 - Preflight migrasi menghentikan apply jika `ledger.type` CHECK/enum tidak membenarkan tiga jenis baharu.
 - Label ledger untuk `affiliate_signup`, `affiliate_topup_bonus`, `affiliate_cash_commission` ditambah dalam EN/ID/ZH/ES.
 - Worker `blackvant-payments` memanggil RPC `apply_affiliate_rewards` selepas `credit_topup` berjaya; kegagalan bonus memulangkan 500 untuk retry IPN.
+
+### Added — Founding Affiliate Badge
+- `profiles.successful_referral_topups` mengira rakan yang berjaya top-up (satu +90 setiap rakan).
+- `profiles.is_founding_affiliate` menandakan 100 pembawa pertama yang mencapai 10 rakan top-up.
+- `system_stats.total_founding_affiliates_claimed` menyimpan kounter global 0..100.
+- Trigger `ledger_affiliate_topup_bonus` mengira top-up dan memberi badge dengan lock `FOR UPDATE` pada `system_stats`; slot ke-100 tidak boleh dilangkau.
+- Rekod pemberian badge ditulis ke `admin_audit_log` (`founding_affiliate_awarded`).
+- Migrasi mem-backfill kiraan dan badge sedia ada (susunan masa bonus ke-10, had baki slot).
+- RPC `get_affiliate_stats()` memulangkan `successful_referral_topups`, `is_founding_affiliate`, dan `total_founding_affiliates_claimed`.
+
+### Changed — Affiliate 4-Tier Berasaskan Top-Up
+- Webhook walk up 4 level `referred_by`: L1 +90, L2 +10, L3 +5, L4 +2 kredit.
+- Syarat L2: upline >=3 referral aktif top-up. L3: >=10 Tier 1 + >=5 Tier 2 aktif. L4: Founding Affiliate.
+- Jika syarat gagal, bonus tier itu hangus; walk tetap ke level seterusnya.
+- Ledger types: `affiliate_tier1`, `affiliate_tier2`, `affiliate_tier3`, `affiliate_tier4`.
+- Idempotency per `(payment_id, kind)`; IPN berulang tidak membayar dua kali.
+- `profiles.has_topped_up` menandakan top-up pertama; `successful_referral_topups` naik sekali per rakan.
+- Bonus signup affiliate +10 dibuang; welcome 50 kredit pendaftar baru kekal.
+- Komisen tunai $5.00 USD untuk top-up >= $50 dikekalkan sebagai bonus High Roller kepada Level 1.
+- Walk mengunci pembayar dan upline L1→L4 dengan `FOR UPDATE`; badge Founding kekal dihadkan 100.
 
 ## [1.18.0] - 2026-10-19
 
