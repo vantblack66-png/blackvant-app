@@ -13,7 +13,8 @@ Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
   mengkredit $10,000.00 (bukan total termasuk GST).
 - **NOWPayments dinamik** — worker menerima `{ amount }` dan menghantar
   `price_amount: amount` ke NOWPayments. Alias baharu `/api/nowpayments/invoice`
-  disokong; `/invoice` lama kekal. Pakej lama masih berfungsi.
+  disokong; `/invoice` lama kekal. Proxy same-origin di
+  `https://blackvant.space/api/nowpayments/invoice`. Pakej lama masih berfungsi.
 - **Tiada had maksimum** — had $100,000 Dodo/NOWPayments dibuang. Satu-satunya
   had ialah saiz integer sen yang selamat (teknikal), bukan had produk.
 - **Frontend service** — `createCustomTopUpInvoice(amount)` dan overload

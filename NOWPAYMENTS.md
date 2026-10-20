@@ -9,11 +9,14 @@ pada kadar **$1.00 = 50 kredit**.
 
 | Endpoint | Kaedah | Tujuan |
 |---|---|---|
+| `https://blackvant.space/api/nowpayments/invoice` | `POST` | Proxy same-origin ke Worker (disyorkan untuk UI) |
 | `https://blackvant-payments.blackvant.workers.dev/invoice` | `POST` | Cipta invoice NOWPayments |
-| `https://blackvant-payments.blackvant.workers.dev/api/nowpayments/invoice` | `POST` | Alias yang sama |
+| `https://blackvant-payments.blackvant.workers.dev/api/nowpayments/invoice` | `POST` | Alias Worker yang sama |
 | `https://blackvant-payments.blackvant.workers.dev/webhook` | `POST` | IPN NOWPayments (HMAC-SHA512) |
 
-Kod: `worker-payments/src/index.js`.
+Kod: `worker-payments/src/index.js` (logik invoice) dan
+`functions/api/nowpayments/invoice.js` (proxy). Proxy hanya meneruskan JWT +
+body; API key NOWPayments kekal sebagai secret Worker.
 
 ## Request
 
@@ -63,7 +66,7 @@ bukan `credits`. Contoh: bayar $10,000 → VANT Reserve +$10,000.00.
 ## Contoh curl
 
 ```bash
-curl -X POST https://blackvant-payments.blackvant.workers.dev/api/nowpayments/invoice \
+curl -X POST https://blackvant.space/api/nowpayments/invoice \
   -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"amount":10000}'
