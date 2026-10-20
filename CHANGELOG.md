@@ -3,6 +3,18 @@
 Semua perubahan penting projek ini didokumentasikan dalam fail ini.
 Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.19.0] - 2026-10-20
+
+### Changed — Affiliate Tiered Reward
+- **Modal Affiliate** — senarai ganjaran berperingkat menggantikan teks "100 kredit":
+  - 🎁 +10 kredit apabila rakan mendaftar
+  - 💰 +90 kredit apabila rakan membuat Top-Up pertama
+  - 💸 RM20 komisen tunai apabila rakan Top-Up $50 atau lebih
+- **Statistik baharu** — kiraan **Sign Up** dan **Top-Up** dipaparkan dalam modal
+- **Rekaan premium** — panel glassmorphism, glow gold, dan jumlah ganjaran berwarna gold
+- **Landing page** — seksyen Affiliate baharu dengan tiga kad ganjaran + pautan navigasi
+- **Terjemahan** — EN, ID, ZH dan ES dikemas kini untuk modal & landing page
+
 ## [1.18.0] - 2026-10-19
 
 ### Fixed — audit blackvant.space

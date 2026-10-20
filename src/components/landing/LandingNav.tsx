@@ -7,6 +7,7 @@ const NAV_LINKS = [
   { label: 'Platform', href: '#platform' },
   { label: 'Traction', href: '#traction' },
   { label: 'Technology', href: '#technology' },
+  { label: 'Affiliate', href: '#affiliate' },
   { label: 'Investors', href: '#investor' },
 ];
 

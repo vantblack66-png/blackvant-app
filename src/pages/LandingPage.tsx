@@ -4,6 +4,7 @@ import { Hero } from '../components/landing/Hero';
 import { Metrics } from '../components/landing/Metrics';
 import { ProblemSolution } from '../components/landing/ProblemSolution';
 import { TechSecurity } from '../components/landing/TechSecurity';
+import { Affiliate } from '../components/landing/Affiliate';
 import { InvestorForm } from '../components/landing/InvestorForm';
 import { LandingFooter } from '../components/landing/LandingFooter';
 import { useSeo } from '../hooks/useSeo';
@@ -40,6 +41,7 @@ export const LandingPage: React.FC = () => {
           <Metrics />
           <ProblemSolution />
           <TechSecurity />
+          <Affiliate />
           <InvestorForm />
         </main>
 
