@@ -36,17 +36,16 @@ cp .env.example .env
 Edit `.env`:
 
 ```env
-GROQ_API_KEY=gsk_xxxxx
+DEEPSEEK_API_KEY=sk-xxxxx
 VITE_SUPABASE_URL=https://xxxxx.supabase.co
 VITE_SUPABASE_ANON_KEY=eyJhbGciOi...
 ```
 
-Dapatkan key percuma di https://console.groq.com/keys
+Dapatkan key di https://platform.deepseek.com/api_keys
 
-> ℹ️ Model lalai ialah `qwen/qwen3.8-27b` (pantas, tanpa token reasoning).
-> Untuk model lebih berkemampuan, tetapkan `VITE_GROQ_MODEL=openai/gpt-oss-120b`
-> dalam `.env` (model ini guna token reasoning — jawapan sedikit lebih lambat).
-> Alternatif lain: `openai/gpt-oss-20b`.
+> ℹ️ Model lalai ialah `deepseek-chat` (DeepSeek V3 — pantas dan murah).
+> Untuk penaakulan mendalam, tetapkan `VITE_DEEPSEEK_MODEL=deepseek-reasoner`
+> dalam `.env` (R1 — lebih perlahan dan lebih mahal).
 
 ## Cara Jalankan
 
@@ -69,14 +68,14 @@ Atau guna skrip:
 
 ## Deploy ke Produksi
 
-Chatbot di produksi menggunakan **Cloudflare Worker** sebagai proxy (kunci Groq
+Chatbot di produksi menggunakan **Cloudflare Worker** sebagai proxy (kunci DeepSeek
 disimpan di Cloudflare, tidak pernah masuk ke browser):
 
 ```
-Browser → https://blackvant-groq.blackvant.workers.dev/chat/completions → Groq API
+Browser → https://blackvant-groq.blackvant.workers.dev/chat/completions → DeepSeek API
 ```
 
-- **Dev**: `/api/groq` (proxy Vite) — otomatik
+- **Dev**: `/api/deepseek` (proxy Vite) — otomatik
 - **Prod**: Worker di atas — otomatik
 - Ganti dengan endpoint sendiri: `VITE_CHAT_API_URL` dalam `.env`
 
@@ -88,7 +87,7 @@ Letakkan isi `dist/` ke mana-mana host statik. SPA rewrite sudah disediakan:
 - **Netlify / Cloudflare Pages** → `dist/_redirects` (otomatik)
 - **Vercel** → `vercel.json` (di root projek)
 
-> Kunci Groq **tidak perlu** diletakkan pada host — ia hanya ada di Cloudflare Worker.
+> Kunci DeepSeek **tidak perlu** diletakkan pada host — ia hanya ada di Cloudflare Worker.
 
 ### Auto-deploy (GitHub Actions)
 
@@ -205,7 +204,7 @@ npm run test:dodo       # 21 ujian Dodo (signature, amount extraction, dynamic $
 - Zustand (state)
 - Lightweight Charts (TradingView)
 - Binance WebSocket
-- Groq AI
+- DeepSeek AI
 - Vitest
 
 ## Struktur Folder
@@ -214,7 +213,7 @@ npm run test:dodo       # 21 ujian Dodo (signature, amount extraction, dynamic $
 src/
 ├── components/   # UI (Header, Sidebar, Chart, Metrics, Radar, Chat, News, dll)
 ├── hooks/        # useBinanceData, useMetalData, useRadar, useChat, useLiveMetrics, dll
-├── services/     # binance, metal (emas/perak), radar, chat (Groq), news
+├── services/     # binance, metal (emas/perak), radar, chat (DeepSeek), news
 ├── store/        # Zustand: market, radar, chat, news, lang
 ├── utils/        # indicators (RSI/MACD/MA), signals + unit test
 ├── types/        # market, radar, chat, news

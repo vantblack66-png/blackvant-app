@@ -494,8 +494,8 @@ npm run test:backend
 - `test:api` — 53 ujian HTTP admin: 401/403/404/405/422, CORS, validasi body, pemetaan
   ralat, bentuk respons, sejarah transaksi, middleware laluan `/api`, aset hilang,
   dan query parameter.
-- `test:worker` — 15 ujian Worker Groq: 401, 402, 400, laluan lain, dan bukti Groq
-  hanya dipanggil selepas RPC kredit berjaya.
+- `test:worker` — 17 ujian Worker DeepSeek: 401, 402, 400, laluan lain, model
+  dikunci `deepseek-chat`, dan bukti DeepSeek hanya dipanggil selepas RPC kredit berjaya.
 
 Ujian HTTP menggunakan `fetch` stub; ia tidak memanggil Supabase sebenar. Ujian SQL
 menggunakan skema stub yang sama dengan `phase12_admin_foundation.test.mjs`.

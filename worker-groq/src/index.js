@@ -1,20 +1,21 @@
 /**
- * BlackVant — Groq Proxy Worker (dengan credit enforcement)
+ * BlackVant — DeepSeek Proxy Worker (dengan credit enforcement)
  *
  * Aliran:
  *  1. Sahkan Authorization: Bearer <Supabase JWT>  → 401 jika tiada/salah
  *  2. Sahkan body ialah chat completion yang sah   → 400 sebelum potong kredit
  *  3. Panggil RPC deduct_ai_credit() dengan JWT user → 402 jika baki 0
- *  4. Hanya selepas kredit berjaya dipotong, hantar request ke Groq
+ *  4. Hanya selepas kredit berjaya dipotong, hantar request ke DeepSeek
  *
  * Hanya laluan POST /chat/completions dihidangkan. Tiada laluan lain boleh
- * mencapai Groq tanpa melalui langkah 1–3.
+ * mencapai DeepSeek tanpa melalui langkah 1–3.
  *
  * Secrets:
- *   GROQ_API_KEY, SUPABASE_URL, SUPABASE_ANON_KEY
+ *   DEEPSEEK_API_KEY, SUPABASE_URL, SUPABASE_ANON_KEY
  *
  * Optional (ujian/local sahaja):
- *   GROQ_API_URL — default https://api.groq.com/openai/v1/chat/completions
+ *   DEEPSEEK_API_URL — default https://api.deepseek.com/chat/completions
+ *   DEEPSEEK_MODEL   — default deepseek-chat
  */
 
 const ALLOWED_ORIGINS = new Set([
@@ -24,7 +25,8 @@ const ALLOWED_ORIGINS = new Set([
   'http://127.0.0.1:5173',
 ]);
 
-const DEFAULT_GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
+const DEFAULT_DEEPSEEK_URL = 'https://api.deepseek.com/chat/completions';
+const DEFAULT_DEEPSEEK_MODEL = 'deepseek-chat';
 
 function corsHeaders(origin) {
   if (!origin || !ALLOWED_ORIGINS.has(origin)) return {};
@@ -135,8 +137,9 @@ export default {
       return json({ error: 'server_misconfigured' }, 500, origin);
     }
 
-    if (!env.GROQ_API_KEY) {
-      return json({ error: 'GROQ_API_KEY belum diset pada worker' }, 500, origin);
+    if (!env.DEEPSEEK_API_KEY) {
+      console.error('deepseek_api_key_missing');
+      return json({ error: 'server_misconfigured' }, 500, origin);
     }
 
     // 1) Wajib JWT Supabase yang sah.
@@ -171,16 +174,32 @@ export default {
       return json({ error: 'credit_error' }, 500, origin);
     }
 
-    // 4) Hanya sekarang request dihantar ke Groq.
+    // 4) Hanya sekarang request dihantar ke DeepSeek. Model dikunci di server
+    // supaya klien lama yang masih menghantar nama model Groq tidak menyebabkan 400.
+    const upstreamBody = JSON.stringify({
+      ...payload,
+      model: env.DEEPSEEK_MODEL || DEFAULT_DEEPSEEK_MODEL,
+    });
+
     try {
-      const upstream = await fetch(env.GROQ_API_URL || DEFAULT_GROQ_URL, {
+      const upstream = await fetch(env.DEEPSEEK_API_URL || DEFAULT_DEEPSEEK_URL, {
         method: 'POST',
         headers: {
-          Authorization: `Bearer ${env.GROQ_API_KEY}`,
+          Authorization: `Bearer ${env.DEEPSEEK_API_KEY}`,
           'Content-Type': 'application/json',
+          Accept: 'text/event-stream',
         },
-        body: request.body,
+        body: upstreamBody,
       });
+
+      // Jangan bocorkan 401/403/404 DeepSeek sebagai 401/404 kepada UI:
+      // ia masalah konfigurasi pelayan, bukan sesi pengguna.
+      if (upstream.status === 401 || upstream.status === 403 || upstream.status === 404) {
+        console.error('deepseek_upstream_config_error', { status: upstream.status });
+        return json({ error: 'upstream_config_error' }, 502, origin, {
+          'x-credit-balance': String(credit.balance),
+        });
+      }
 
       return new Response(upstream.body, {
         status: upstream.status,
@@ -193,7 +212,7 @@ export default {
         },
       });
     } catch (err) {
-      console.error('groq_upstream_error', { name: err?.name ?? 'Error' });
+      console.error('deepseek_upstream_error', { name: err?.name ?? 'Error' });
       return json({ error: 'upstream_error' }, 502, origin, {
         'x-credit-balance': String(credit.balance),
       });

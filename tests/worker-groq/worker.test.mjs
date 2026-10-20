@@ -8,8 +8,8 @@ const USER_ID = '22222222-2222-2222-2222-222222222222';
 const ENV = {
   SUPABASE_URL: 'https://sb.test',
   SUPABASE_ANON_KEY: 'anon-key',
-  GROQ_API_KEY: 'gsk-test',
-  GROQ_API_URL: 'https://groq.test/chat/completions',
+  DEEPSEEK_API_KEY: 'sk-test',
+  DEEPSEEK_API_URL: 'https://deepseek.test/chat/completions',
 };
 
 function jsonResponse(data, status = 200) {
@@ -23,7 +23,8 @@ function installFetch(options = {}) {
   const {
     authOk = true,
     rpcMode = 'ok',
-    groqThrows = false,
+    deepseekThrows = false,
+    deepseekStatus = 200,
   } = options;
   const calls = [];
 
@@ -58,8 +59,11 @@ function installFetch(options = {}) {
       return jsonResponse({ message: 'boom' }, 500);
     }
 
-    if (url.hostname === 'groq.test') {
-      if (groqThrows) throw new Error('network down');
+    if (url.hostname === 'deepseek.test') {
+      if (deepseekThrows) throw new Error('network down');
+      if (deepseekStatus !== 200) {
+        return jsonResponse({ error: 'upstream_error' }, deepseekStatus);
+      }
       return new Response('data: ok\n\n', {
         status: 200,
         headers: { 'Content-Type': 'text/event-stream' },
@@ -112,7 +116,7 @@ async function call(options = {}, env = ENV) {
   return { res, text, json };
 }
 
-test('worker-groq credit enforcement', async (t) => {
+test('worker-deepseek credit enforcement', async (t) => {
   await t.test('OPTIONS → 204 + CORS', async () => {
     installFetch();
     const { res } = await call({ method: 'OPTIONS', origin: 'https://blackvant.space', body: undefined });
@@ -135,13 +139,13 @@ test('worker-groq credit enforcement', async (t) => {
     assert.equal(calls.length, 0);
   });
 
-  await t.test('tanpa JWT → 401 tanpa panggilan RPC/Groq', async () => {
+  await t.test('tanpa JWT → 401 tanpa panggilan RPC/DeepSeek', async () => {
     const calls = installFetch();
     const { res, json } = await call({ token: null });
     assert.equal(res.status, 401);
     assert.equal(json.error, 'unauthorized');
     assert.equal(calls.some((c) => c.path.includes('deduct_ai_credit')), false);
-    assert.equal(calls.some((c) => c.host === 'groq.test'), false);
+    assert.equal(calls.some((c) => c.host === 'deepseek.test'), false);
   });
 
   await t.test('JWT tidak sah → 401', async () => {
@@ -168,24 +172,24 @@ test('worker-groq credit enforcement', async (t) => {
     assert.equal(calls.some((c) => c.path.includes('deduct_ai_credit')), false);
   });
 
-  await t.test('baki 0 → 402 dan Groq tidak dipanggil', async () => {
+  await t.test('baki 0 → 402 dan DeepSeek tidak dipanggil', async () => {
     const calls = installFetch({ rpcMode: 'insufficient' });
     const { res, json } = await call();
     assert.equal(res.status, 402);
     assert.equal(json.error, 'insufficient_credits');
     assert.equal(res.headers.get('x-credit-balance'), '0');
-    assert.equal(calls.some((c) => c.host === 'groq.test'), false);
+    assert.equal(calls.some((c) => c.host === 'deepseek.test'), false);
   });
 
-  await t.test('treasury tiada → 402 dan Groq tidak dipanggil', async () => {
+  await t.test('treasury tiada → 402 dan DeepSeek tidak dipanggil', async () => {
     const calls = installFetch({ rpcMode: 'treasury_missing' });
     const { res, json } = await call();
     assert.equal(res.status, 402);
     assert.equal(json.error, 'insufficient_credits');
-    assert.equal(calls.some((c) => c.host === 'groq.test'), false);
+    assert.equal(calls.some((c) => c.host === 'deepseek.test'), false);
   });
 
-  await t.test('kredit cukup → RPC dahulu, kemudian Groq', async () => {
+  await t.test('kredit cukup → RPC dahulu, kemudian DeepSeek', async () => {
     const calls = installFetch({ rpcMode: 'ok' });
     const { res, text } = await call();
     assert.equal(res.status, 200);
@@ -193,9 +197,9 @@ test('worker-groq credit enforcement', async (t) => {
     assert.match(text, /data: ok/);
 
     const rpcIndex = calls.findIndex((c) => c.path === '/rest/v1/rpc/deduct_ai_credit');
-    const groqIndex = calls.findIndex((c) => c.host === 'groq.test');
+    const upstreamIndex = calls.findIndex((c) => c.host === 'deepseek.test');
     assert.ok(rpcIndex >= 0, 'RPC mesti dipanggil');
-    assert.ok(groqIndex > rpcIndex, 'Groq hanya selepas RPC');
+    assert.ok(upstreamIndex > rpcIndex, 'DeepSeek hanya selepas RPC');
 
     const rpc = calls[rpcIndex];
     assert.equal(rpc.method, 'POST');
@@ -203,25 +207,54 @@ test('worker-groq credit enforcement', async (t) => {
     assert.equal(rpc.headers.apikey, 'anon-key');
   });
 
-  await t.test('RPC gagal lain → 500 tanpa Groq dan tanpa detail SQL', async () => {
+  await t.test('model dikunci deepseek-chat, header DeepSeek sahaja', async () => {
+    const calls = installFetch({ rpcMode: 'ok' });
+    const { res } = await call({
+      body: {
+        model: 'qwen/qwen3.8-27b',
+        stream: true,
+        messages: [{ role: 'user', content: 'hello' }],
+      },
+    });
+    assert.equal(res.status, 200);
+
+    const upstream = calls.find((c) => c.host === 'deepseek.test');
+    assert.ok(upstream, 'DeepSeek mesti dipanggil');
+    const sent = JSON.parse(upstream.body);
+    assert.equal(sent.model, 'deepseek-chat');
+    assert.equal(sent.stream, true);
+    assert.equal(upstream.headers.Authorization, 'Bearer sk-test');
+    assert.equal(upstream.headers['x-api-key'], undefined);
+    assert.equal(upstream.headers['HTTP-Referer'], undefined);
+  });
+
+  await t.test('DeepSeek 401 → 502 upstream_config_error, bukan 401 UI', async () => {
+    const calls = installFetch({ rpcMode: 'ok', deepseekStatus: 401 });
+    const { res, json } = await call();
+    assert.equal(res.status, 502);
+    assert.equal(json.error, 'upstream_config_error');
+    assert.ok(calls.some((c) => c.host === 'deepseek.test'));
+  });
+
+  await t.test('RPC gagal lain → 500 tanpa DeepSeek dan tanpa detail SQL', async () => {
     const calls = installFetch({ rpcMode: 'error' });
     const { res, json } = await call();
     assert.equal(res.status, 500);
     assert.equal(json.error, 'credit_error');
     assert.equal(json.detail, undefined);
-    assert.equal(calls.some((c) => c.host === 'groq.test'), false);
+    assert.equal(calls.some((c) => c.host === 'deepseek.test'), false);
   });
 
-  await t.test('RPC respons bukan nombor → 500 tanpa Groq', async () => {
+  await t.test('RPC respons bukan nombor → 500 tanpa DeepSeek', async () => {
     const calls = installFetch({ rpcMode: 'invalid' });
     const { res, json } = await call();
     assert.equal(res.status, 500);
     assert.equal(json.error, 'credit_error');
-    assert.equal(calls.some((c) => c.host === 'groq.test'), false);
+    assert.equal(calls.some((c) => c.host === 'deepseek.test'), false);
   });
 
-  await t.test('Groq gagal selepas potong → 502', async () => {
-    installFetch({ rpcMode: 'ok', groqThrows: true });
+  await t.test('DeepSeek gagal selepas potong → 502', async () => {
+    installFetch({ rpcMode: 'ok', deepseekThrows: true });
     const { res, json } = await call();
     assert.equal(res.status, 502);
     assert.equal(json.error, 'upstream_error');
@@ -229,7 +262,7 @@ test('worker-groq credit enforcement', async (t) => {
 
   await t.test('env tidak lengkap → 500 tanpa upstream', async () => {
     const calls = installFetch();
-    const { res, json } = await call({}, { GROQ_API_KEY: 'x' });
+    const { res, json } = await call({}, { DEEPSEEK_API_KEY: 'x' });
     assert.equal(res.status, 500);
     assert.equal(json.error, 'server_misconfigured');
     assert.equal(calls.length, 0);

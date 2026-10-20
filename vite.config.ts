@@ -5,16 +5,17 @@ import { defineConfig, loadEnv } from 'vite'
 export default defineConfig(({ mode }) => {
   // Baca .env (tanpa prefix VITE_) — kekal di sisi server, TIDAK terdedah ke browser
   const env = loadEnv(mode, process.cwd(), '')
-  const groqKey = env.GROQ_API_KEY
+  const deepseekKey = env.DEEPSEEK_API_KEY
 
-  // Konfigurasi proxy Groq — dikongsi oleh dev server DAN preview server,
+  // Konfigurasi proxy DeepSeek — dikongsi oleh dev server DAN preview server,
   // supaya `npm run build && npm run preview` juga berfungsi (bukan hanya `npm run dev`).
-  const groqProxy = {
-    target: 'https://api.groq.com/openai/v1',
+  // `/api/groq` dikekalkan sebagai alias legacy untuk konfigurasi dev lama.
+  const deepseekProxy = {
+    target: 'https://api.deepseek.com',
     changeOrigin: true,
     secure: true,
-    rewrite: (path: string) => path.replace(/^\/api\/groq/, ''),
-    headers: groqKey ? { Authorization: `Bearer ${groqKey}` } : {},
+    rewrite: (path: string) => path.replace(/^\/api\/(deepseek|groq)/, ''),
+    headers: deepseekKey ? { Authorization: `Bearer ${deepseekKey}` } : {},
   }
 
   return {
@@ -23,10 +24,16 @@ export default defineConfig(({ mode }) => {
     base: '/',
     plugins: [react()],
     server: {
-      proxy: { '/api/groq': groqProxy },
+      proxy: {
+        '/api/deepseek': deepseekProxy,
+        '/api/groq': deepseekProxy,
+      },
     },
     preview: {
-      proxy: { '/api/groq': groqProxy },
+      proxy: {
+        '/api/deepseek': deepseekProxy,
+        '/api/groq': deepseekProxy,
+      },
     },
   }
 })

@@ -5,6 +5,22 @@ Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Changed — Chat AI migrated to DeepSeek
+- **Worker `blackvant-groq`** kini proksi rasmi DeepSeek:
+  `https://api.deepseek.com/chat/completions` dengan
+  `Authorization: Bearer <DEEPSEEK_API_KEY>`. Tiada header Groq/OpenRouter.
+- **Model dikunci di server** kepada `deepseek-chat` (boleh tukar melalui var
+  `DEEPSEEK_MODEL`), jadi klien lama yang menghantar nama model Groq tidak
+  menyebabkan 400.
+- **Kredit kekal di hadapan:** JWT → sahkan body → `deduct_ai_credit()` → DeepSeek.
+  Respons 401/403/404 DeepSeek dipetakan kepada `502 upstream_config_error` supaya
+  UI tidak menyangka sesi pengguna tamat.
+- **Frontend** — model lalai `deepseek-chat`, env `VITE_DEEPSEEK_MODEL`; proxy dev
+  `/api/deepseek` (alias `/api/groq` dikekalkan).
+- **Ujian live** — 200 dalam 1.3s; streaming token pertama 1.1s; model respons
+  `deepseek-flash`; baki kredit berkurang 1 setiap panggilan.
+- **Ujian** — `test:worker` 17/17 lulus.
+
 ### Added — Admin Transaction History API
 - **`GET /api/admin/users/:id/transactions`** — 50 transaksi `public.ledger`
   terkini bagi seorang pengguna, disusun `created_at` menurun. Respons

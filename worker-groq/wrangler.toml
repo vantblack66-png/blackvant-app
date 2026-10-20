@@ -1,3 +1,7 @@
 name = "blackvant-groq"
 main = "src/index.js"
 compatibility_date = "2026-10-01"
+
+[vars]
+# Model DeepSeek: deepseek-chat (V3, pantas/murah) atau deepseek-reasoner (R1).
+DEEPSEEK_MODEL = "deepseek-chat"

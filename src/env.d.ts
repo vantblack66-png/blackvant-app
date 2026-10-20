@@ -5,8 +5,8 @@ interface ImportMetaEnv {
   readonly VITE_SUPABASE_URL?: string;
   /** Anon/public key Supabase — selamat didedahkan kepada browser */
   readonly VITE_SUPABASE_ANON_KEY?: string;
-  /** Nama model Groq (opsional) */
-  readonly VITE_GROQ_MODEL?: string;
+  /** Nama model DeepSeek (opsional, lalai deepseek-chat) */
+  readonly VITE_DEEPSEEK_MODEL?: string;
   /** Endpoint chat tersuai (opsional) */
   readonly VITE_CHAT_API_URL?: string;
   /** Base URL API admin Hermes (opsional — kosong = mock data) */

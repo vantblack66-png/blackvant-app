@@ -1,7 +1,7 @@
 /**
- * Service Chatbot AI (Groq).
- * Panggilan dibuat melalui Vite proxy (/api/groq/...) supaya API key
- * kekal di sisi server dev dan tidak terdedah ke browser.
+ * Service Chatbot AI (DeepSeek).
+ * Panggilan dibuat melalui Worker (JWT + potong kredit) supaya API key
+ * kekal di sisi server dan tidak terdedah ke browser.
  */
 
 import { useMarketStore, ALL_ASSETS } from '../store/useMarketStore';
@@ -14,7 +14,7 @@ import { buildMetrics } from '../utils/indicators';
 import { deriveSignal } from '../utils/signals';
 import type { ChatMessage, ChatRole } from '../types/chat';
 
-/** URL Worker produksi (proxy Groq + credit enforcement) */
+/** URL Worker produksi (proxy DeepSeek + credit enforcement) */
 const WORKER_URL = 'https://blackvant-groq.blackvant.workers.dev/chat/completions';
 
 /**
@@ -37,20 +37,20 @@ export class ChatRequestError extends Error {
   }
 }
 
-/** Model lalai Groq (boleh ganti melalui VITE_GROQ_MODEL dalam .env) */
-const DEFAULT_MODEL = 'qwen/qwen3.8-27b';
+/** Model lalai DeepSeek (boleh ganti melalui VITE_DEEPSEEK_MODEL dalam .env) */
+const DEFAULT_MODEL = 'deepseek-chat';
 
 /** Model yang digunakan — dari .env kalau ada, jika tidak guna lalai */
 const MODEL: string =
-  (import.meta.env.VITE_GROQ_MODEL as string | undefined) || DEFAULT_MODEL;
+  (import.meta.env.VITE_DEEPSEEK_MODEL as string | undefined) || DEFAULT_MODEL;
 
-/** Bentuk mesej yang dihantar ke API Groq */
+/** Bentuk mesej yang dihantar ke API DeepSeek */
 interface ApiMessage {
   role: ChatRole;
   content: string;
 }
 
-/** Bentuk satu chunk SSE dari Groq (format OpenAI) */
+/** Bentuk satu chunk SSE dari DeepSeek (format OpenAI) */
 interface ChatChunk {
   choices?: { delta?: { content?: string } }[];
 }
@@ -143,7 +143,7 @@ export interface StreamChatOptions {
 }
 
 /**
- * Hantar perbualan ke Groq dengan streaming.
+ * Hantar perbualan ke DeepSeek dengan streaming.
  * Setiap token yang diterima dipanggil menerusi onToken.
  */
 export async function streamChatCompletion({
@@ -161,7 +161,7 @@ export async function streamChatCompletion({
       .map((msg) => ({ role: msg.role, content: msg.content })),
   ];
 
-  console.log(`[Chat] Hantar ke Groq (${MODEL}, ${apiMessages.length} mesej, lang=${language})`);
+  console.log(`[Chat] Hantar ke DeepSeek (${MODEL}, ${apiMessages.length} mesej, lang=${language})`);
 
   // JWT Supabase — Worker akan sahkan & potong 1 kredit
   const session = (await supabase?.auth.getSession())?.data.session;
@@ -202,10 +202,10 @@ export async function streamChatCompletion({
     if (res.status === 401) {
       throw new ChatRequestError('unauthorized', 'unauthorized', 401);
     }
-    throw new ChatRequestError('http', `Groq HTTP ${res.status}: ${text.slice(0, 200)}`, res.status);
+    throw new ChatRequestError('http', `DeepSeek HTTP ${res.status}: ${text.slice(0, 200)}`, res.status);
   }
   if (!res.body) {
-    throw new Error('Groq: respons tidak mempunyai body (stream)');
+    throw new Error('DeepSeek: respons tidak mempunyai body (stream)');
   }
 
   const reader = res.body.getReader();
