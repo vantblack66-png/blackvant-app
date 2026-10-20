@@ -58,7 +58,12 @@ export const UserMenu: React.FC = () => {
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={t('auth.signedInAs') + ' ' + email}
+        aria-label={
+          t('auth.signedInAs') +
+          ' ' +
+          email +
+          (isFoundingAffiliate ? ' — ' + t('affiliate.foundingAffiliate') : '')
+        }
         className="flex items-center gap-2 rounded-full border border-white/10 bg-bg-panel pl-1 pr-1 md:pr-2.5 py-1 hover:border-accent-primary/40 transition-colors"
       >
         <span
