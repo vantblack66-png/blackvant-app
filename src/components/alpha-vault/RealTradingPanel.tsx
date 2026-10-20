@@ -8,6 +8,7 @@ import {
   KeyRound,
   Loader2,
   Lock,
+  Percent,
   RefreshCw,
   ShieldCheck,
   TrendingDown,
@@ -63,6 +64,27 @@ const symbolToAsset = (symbol: string): AssetSymbol => {
   if (upper === 'PAXGUSDT') return 'XAUUSD';
   const base = upper.endsWith('USDT') ? `${upper.slice(0, -4)}USD` : upper;
   return base as AssetSymbol;
+};
+
+/**
+ * Ringkasan perkongsian untung 70/30. Dipaparkan sebelum pengguna
+ * menyambung exchange atau memulakan bot supaya terma jelas.
+ */
+const ProfitShareNotice: React.FC = () => {
+  const { t } = useLangStore();
+
+  return (
+    <div className="rounded-xl border border-accent-primary/25 bg-accent-primary/[0.05] px-4 py-3">
+      <div className="flex items-start gap-2.5">
+        <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-primary/15 text-accent-primary">
+          <Percent size={14} strokeWidth={2} />
+        </span>
+        <p className="text-[11px] font-medium leading-relaxed text-text-secondary">
+          {t('realTrading.dashboard.profitShare')}
+        </p>
+      </div>
+    </div>
+  );
 };
 
 /**
@@ -355,6 +377,10 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
             ))}
           </div>
 
+          <div className="mt-4">
+            <ProfitShareNotice />
+          </div>
+
           <button
             type="button"
             onClick={() => void handleSubscribe()}
@@ -519,6 +545,10 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
             </p>
           )}
 
+          <div className="mt-4">
+            <ProfitShareNotice />
+          </div>
+
           <button
             type="submit"
             disabled={connecting || !apiKey.trim() || !secretKey.trim()}
@@ -655,6 +685,8 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
           {t('realTrading.dashboard.sessionNote')}
         </p>
       )}
+
+      <ProfitShareNotice />
 
       {settlement && (
         <div role="status" className="rounded-xl border border-up/30 bg-up/5 p-4">
@@ -1149,6 +1181,10 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
               </a>
             </p>
           )}
+
+          <div className="mt-4">
+            <ProfitShareNotice />
+          </div>
 
           <button
             type="submit"
