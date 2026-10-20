@@ -18,6 +18,9 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
+    // Produksi dihidangkan dari domain root (https://blackvant.space/).
+    // Tetapkan secara eksplisit supaya aset tidak tercari di subpath yang salah.
+    base: '/',
     plugins: [react()],
     server: {
       proxy: { '/api/groq': groqProxy },

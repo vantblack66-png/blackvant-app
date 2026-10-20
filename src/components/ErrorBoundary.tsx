@@ -1,0 +1,100 @@
+import React from 'react';
+import { AlertTriangle, Home, RefreshCw } from 'lucide-react';
+import { useLangStore } from '../store/useLangStore';
+
+interface ErrorBoundaryProps {
+  children: React.ReactNode;
+}
+
+interface ErrorBoundaryState {
+  hasError: boolean;
+  error: Error | null;
+}
+
+/**
+ * Error Boundary peringkat atas.
+ *
+ * Menangkap ralat semasa render/lifecycle supaya kegagalan satu komponen
+ * tidak mengosongkan seluruh aplikasi (skrin hitam). Ralat masih direkodkan
+ * ke console untuk debugging, tetapi pengguna melihat pemulihan yang jelas.
+ */
+export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundaryState> {
+  state: ErrorBoundaryState = { hasError: false, error: null };
+
+  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error: Error, info: React.ErrorInfo): void {
+    // Jangan log kunci API atau data sensitif — hanya ralat + komponen.
+    console.error('[BlackVant] Uncaught UI error', error, info.componentStack);
+  }
+
+  private handleReload = (): void => {
+    window.location.reload();
+  };
+
+  render(): React.ReactNode {
+    if (!this.state.hasError) return this.props.children;
+
+    // `t` dibaca terus daripada store supaya boundary kekal berfungsi walaupun
+    // pokok komponen di bawahnya gagal.
+    const t = useLangStore.getState().t;
+
+    return (
+      <div
+        className="flex min-h-screen items-center justify-center px-5 py-10"
+        style={{ backgroundColor: '#07070A', color: '#F5F5F7' }}
+      >
+        <div
+          role="alert"
+          aria-live="assertive"
+          className="w-full max-w-md rounded-2xl border border-white/10 p-6 text-center shadow-2xl"
+          style={{ backgroundColor: '#111118' }}
+        >
+          <span
+            className="mx-auto flex h-12 w-12 items-center justify-center rounded-full"
+            style={{ backgroundColor: 'rgba(255,184,0,0.12)', color: '#FFB800' }}
+          >
+            <AlertTriangle size={22} strokeWidth={1.8} />
+          </span>
+
+          <h1 className="mt-4 font-display text-xl font-semibold">
+            {t('errorBoundary.title')}
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed" style={{ color: 'rgba(245,245,247,0.65)' }}>
+            {t('errorBoundary.message')}
+          </p>
+
+          {import.meta.env.DEV && this.state.error && (
+            <pre className="mt-4 max-h-32 overflow-auto rounded-lg border border-white/10 p-3 text-left font-mono text-[10px] leading-relaxed" style={{ color: '#FF8A8A' }}>
+              {this.state.error.message}
+            </pre>
+          )}
+
+          <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+            <button
+              type="button"
+              onClick={this.handleReload}
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-opacity hover:opacity-90"
+              style={{ backgroundColor: '#FFB800', color: '#07070A' }}
+            >
+              <RefreshCw size={15} strokeWidth={2} />
+              {t('errorBoundary.reload')}
+            </button>
+            <a
+              href="/"
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-white/15 px-4 py-2.5 text-sm font-medium transition-colors hover:bg-white/5"
+              style={{ color: '#F5F5F7' }}
+            >
+              <Home size={15} strokeWidth={1.8} />
+              {t('errorBoundary.home')}
+            </a>
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+
+export default ErrorBoundary;

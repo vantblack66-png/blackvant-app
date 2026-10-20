@@ -45,6 +45,12 @@ export const zhOverrides: Record<string, unknown> = {
     message: '您访问的页面不存在或已被移动。',
     cta: '返回首页',
   },
+  errorBoundary: {
+    title: '出现错误',
+    message: '应用遇到意外错误。请刷新页面重试。',
+    reload: '刷新页面',
+    home: '返回首页',
+  },
   auth: {
     tagline: '您的私人市场分析',
     login: '登录',

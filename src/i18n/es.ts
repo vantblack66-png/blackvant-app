@@ -45,6 +45,12 @@ export const esOverrides: Record<string, unknown> = {
     message: 'La página que buscas no existe o ha sido movida.',
     cta: 'Volver al inicio',
   },
+  errorBoundary: {
+    title: 'Algo salió mal',
+    message: 'La aplicación encontró un error inesperado. Recarga la página para intentarlo de nuevo.',
+    reload: 'Recargar página',
+    home: 'Volver al inicio',
+  },
   auth: {
     tagline: 'Tu análisis de mercado personal',
     login: 'Iniciar sesión',

@@ -75,6 +75,14 @@ const id = {
       cta: 'Kembali ke beranda'
     },
 
+    // Ralat UI tidak dijangka (Error Boundary)
+    errorBoundary: {
+      title: 'Terjadi kesalahan',
+      message: 'Aplikasi menghadapi masalah yang tidak dijangka. Muat semula halaman untuk mencuba lagi.',
+      reload: 'Muat semula',
+      home: 'Kembali ke beranda'
+    },
+
     // Auth (Supabase)
     auth: {
       tagline: 'Analisis pasar pribadi Anda',
@@ -881,6 +889,14 @@ const en = {
       title: 'Page not found',
       message: 'The page you are looking for does not exist or has been moved.',
       cta: 'Back to home'
+    },
+
+    // Unexpected UI error (Error Boundary)
+    errorBoundary: {
+      title: 'Something went wrong',
+      message: 'The app hit an unexpected error. Reload the page to try again.',
+      reload: 'Reload page',
+      home: 'Back to home'
     },
 
     // Auth (Supabase)

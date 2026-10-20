@@ -52,6 +52,40 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      /*
+       * Bootstrap fallback — hanya bertindak jika bundle utama gagal dimuatkan
+       * (contoh: chunk lama selepas deploy baharu) atau React tidak sempat
+       * melekat. Pengguna tidak dibiarkan dengan skrin hitam kosong.
+       */
+      (function () {
+        function showBootFallback() {
+          var root = document.getElementById('root');
+          if (!root || root.childElementCount > 0) return;
+          if (document.getElementById('bv-boot-fallback')) return;
+
+          root.innerHTML =
+            '<div id="bv-boot-fallback" role="alert" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#07070A;color:#F5F5F7;font-family:Inter,system-ui,sans-serif;text-align:center">' +
+            '<div style="max-width:420px">' +
+            '<h1 style="font-size:20px;font-weight:600;margin:0">Unable to load BlackVant</h1>' +
+            '<p style="margin:10px 0 18px;color:rgba(245,245,247,.65);font-size:14px;line-height:1.6">Please reload the page. If the problem persists, clear your browser cache.</p>' +
+            '<button type="button" id="bv-boot-reload" style="background:#FFB800;color:#07070A;border:0;border-radius:8px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer">Reload page</button>' +
+            '</div></div>';
+
+          var button = document.getElementById('bv-boot-reload');
+          if (button) button.addEventListener('click', function () { window.location.reload(); });
+        }
+
+        // Ralat memuatkan <script type="module"> tidak sampai ke React.
+        window.addEventListener('error', function (event) {
+          var target = event.target;
+          if (target && target.tagName === 'SCRIPT') showBootFallback();
+        }, true);
+
+        // Jaring keselamatan jika bundle dimuatkan tetapi tidak melekat.
+        window.setTimeout(showBootFallback, 10000);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

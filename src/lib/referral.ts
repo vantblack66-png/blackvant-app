@@ -19,6 +19,8 @@ function normalizeCode(raw: string): string {
  * Selamat dipanggil walaupun localStorage disekat.
  */
 export function captureReferralFromUrl(): void {
+  if (typeof window === 'undefined') return;
+
   try {
     const params = new URLSearchParams(window.location.search);
     const raw = params.get('ref');
@@ -29,10 +31,13 @@ export function captureReferralFromUrl(): void {
 
     localStorage.setItem(STORAGE_KEY, code);
 
-    // Buang ?ref dari URL supaya pautan kelihatan bersih
-    const url = new URL(window.location.href);
-    url.searchParams.delete('ref');
-    window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+    // Buang ?ref dari URL supaya pautan kelihatan bersih.
+    // replaceState boleh gagal dalam privacy mode/iframe — tidak kritikal.
+    if (typeof window.history?.replaceState === 'function') {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('ref');
+      window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+    }
   } catch {
     // localStorage/history tidak tersedia — abaikan
   }
