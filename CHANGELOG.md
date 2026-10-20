@@ -28,6 +28,16 @@ Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 - **Dokumentasi** — `AUTOTRADE.md` (kontrak API, model keselamatan, deployment,
   batasan fee collection).
 
+### Changed — Real Trading UI (8 kripto + pendedahan fee)
+- **Pilihan aset** — Real Trading hanya membenarkan 8 pasangan kripto Binance Spot:
+  **BTC, ETH, SOL, BNB, XRP, ADA, DOGE, LINK**. Logam, tenaga, forex, indeks dan
+  saham disembunyikan daripada pemilih aset Real Trading.
+- **Pendedahan performance fee** — UI menyatakan **10% performance fee** ditolak
+  daripada baki kredit **Alpha Vault**, bukan daripada akaun Binance pengguna.
+- **Backend production** — build production menggunakan lalai
+  `https://blackvant-autotrade.blackvant.workers.dev`; boleh ditindih dengan
+  `VITE_REAL_TRADING_API_URL`.
+
 ## [1.22.0] - 2026-10-20
 
 ### Added — Real Auto-Trade UI (Hybrid Model)

@@ -1,8 +1,10 @@
 # Real Auto-Trade Engine (Fasa 13)
 
-**Status:** Kod backend siap dan diuji sepenuhnya secara tempatan. Migrasi **belum**
-diapply ke Supabase production dan worker **belum** dideploy kerana sesi ini tiada
-`SUPABASE_ACCESS_TOKEN` atau kelayakan Cloudflare (`wrangler whoami` → not authenticated).
+**Status:** Migrasi telah diapply ke Supabase production (`vsywpsnhxiqomtpywvtr`)
+dan `worker-autotrade` telah dideploy pada 2026-10-20:
+
+- Worker: <https://blackvant-autotrade.blackvant.workers.dev>
+- Frontend production: <https://blackvant.space> (default backend URL dibakar semasa build)
 
 **Skop:** Binance Spot sahaja. Satu posisi terbuka per pengguna per simbol.
 Langganan $19/bulan + kos 5 kredit/signal + performance fee 10% atas P&L bersih.
@@ -437,14 +439,17 @@ npx wrangler secret put AUTOTRADE_INTERNAL_SECRET
 npx wrangler deploy
 ```
 
+Worker production: `https://blackvant-autotrade.blackvant.workers.dev`
+
 Jangan letak nilai secret dalam `wrangler.toml`.
 
 ### 7.3 Frontend & pembayaran
 
-- Set `VITE_REAL_TRADING_API_URL=https://blackvant-autotrade.<account>.workers.dev`
-  dalam Cloudflare Pages, kemudian redeploy.
-- Pastikan `worker-payments` yang mengandungi pakej `premium` dan panggilan
-  `activate_auto_trade_subscription` sudah dideploy.
+- Production frontend menggunakan lalai
+  `https://blackvant-autotrade.blackvant.workers.dev` (boleh ditindih dengan
+  `VITE_REAL_TRADING_API_URL` semasa build).
+- `worker-payments` yang mengandungi pakej `premium` dan panggilan
+  `activate_auto_trade_subscription` telah dideploy.
 - `VITE_REAL_TRADING_CHECKOUT_URL` boleh dibiarkan kosong; frontend akan minta
   invoice `premium` daripada Worker pembayaran.
 
