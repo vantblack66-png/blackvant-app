@@ -40,6 +40,7 @@ const COIN_CONFIG: Record<AssetSymbol, { text: string; color: string; fontScale?
   OPUSD: { text: 'OP', color: '#FF0420', fontScale: 0.36 },
   ATOMUSD: { text: 'ATOM', color: '#2E3148', fontScale: 0.22 },
   INJUSD: { text: 'INJ', color: '#00D2FF', fontScale: 0.3 },
+  PEPEUSD: { text: 'P', color: '#3EE07F' },
 };
 
 /** Lencana bulat berwarna untuk setiap aset (ganti ikon coin) */

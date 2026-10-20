@@ -21,7 +21,8 @@ export type AssetSymbol =
   | "LINKUSD"                                    // Chainlink
   | "AVAXUSD" | "DOTUSD" | "TRXUSD" | "LTCUSD"   // Crypto (Binance Spot)
   | "BCHUSD" | "NEARUSD" | "APTUSD" | "SUIUSD"
-  | "ARBUSD" | "OPUSD" | "ATOMUSD" | "INJUSD";
+  | "ARBUSD" | "OPUSD" | "ATOMUSD" | "INJUSD"
+  | "PEPEUSD";                                   // Pepe (Binance Spot)
 
 /** Timeframe untuk chart dan analisis */
 export type Timeframe = "1m" | "5m" | "15m" | "1h" | "4h" | "1d";
@@ -113,6 +114,7 @@ export const SYMBOL_TO_BINANCE: Partial<Record<AssetSymbol, string>> = {
   OPUSD: "opusdt",
   ATOMUSD: "atomusdt",
   INJUSD: "injusdt",
+  PEPEUSD: "pepeusdt",
   // XAGUSD: Binance tiada pasangan perak — dikendalikan oleh metalService (gold-api)
 };
 

@@ -736,7 +736,8 @@ const id = {
       ARBUSD: 'Arbitrum (ARB/USD)',
       OPUSD: 'Optimism (OP/USD)',
       ATOMUSD: 'Cosmos (ATOM/USD)',
-      INJUSD: 'Injective (INJ/USD)'
+      INJUSD: 'Injective (INJ/USD)',
+      PEPEUSD: 'Pepe (PEPE/USD)'
     },
 
     // Trading signals
@@ -1570,7 +1571,8 @@ const en = {
       ARBUSD: 'Arbitrum (ARB/USD)',
       OPUSD: 'Optimism (OP/USD)',
       ATOMUSD: 'Cosmos (ATOM/USD)',
-      INJUSD: 'Injective (INJ/USD)'
+      INJUSD: 'Injective (INJ/USD)',
+      PEPEUSD: 'Pepe (PEPE/USD)'
     },
     
     // Trading signals

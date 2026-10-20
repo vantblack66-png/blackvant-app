@@ -43,6 +43,7 @@ export const MARKETS: ReadonlyArray<{ key: BotAsset; label: string }> = [
   { key: 'OPUSD', label: 'OP' },
   { key: 'ATOMUSD', label: 'ATOM' },
   { key: 'INJUSD', label: 'INJ' },
+  { key: 'PEPEUSD', label: 'PEPE' },
   // Logam
   { key: 'XAUUSD', label: 'XAU' },
   { key: 'XAGUSD', label: 'XAG' },
@@ -87,6 +88,7 @@ export const REAL_TRADING_SYMBOLS: ReadonlySet<AssetSymbol> = new Set<AssetSymbo
   'OPUSD',
   'ATOMUSD',
   'INJUSD',
+  'PEPEUSD',
 ]);
 
 const ALL_REAL_TRADING_MARKETS: ReadonlyArray<{ key: AssetSymbol; label: string }> = [
@@ -110,6 +112,7 @@ const ALL_REAL_TRADING_MARKETS: ReadonlyArray<{ key: AssetSymbol; label: string 
   { key: 'OPUSD', label: 'OP' },
   { key: 'ATOMUSD', label: 'ATOM' },
   { key: 'INJUSD', label: 'INJ' },
+  { key: 'PEPEUSD', label: 'PEPE' },
 ];
 
 /** Senarai yang dipaparkan di tab Real Trading — ditapis secara eksplisit. */

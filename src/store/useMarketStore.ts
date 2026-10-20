@@ -67,6 +67,7 @@ const BASE_PRICES: Record<AssetSymbol, number> = {
   OPUSD: 2.2,
   ATOMUSD: 9,
   INJUSD: 25,
+  PEPEUSD: 0.00001,
 };
 
 /** Semua simbol aset (tersusun: logam, tenaga, kemudian crypto) */
@@ -78,6 +79,7 @@ export const ALL_ASSETS: AssetSymbol[] = [
   'BTCUSD', 'ETHUSD', 'SOLUSD', 'BNBUSD', 'XRPUSD', 'ADAUSD', 'DOGEUSD', 'LINKUSD',
   'AVAXUSD', 'DOTUSD', 'TRXUSD', 'LTCUSD', 'BCHUSD', 'NEARUSD',
   'APTUSD', 'SUIUSD', 'ARBUSD', 'OPUSD', 'ATOMUSD', 'INJUSD',
+  'PEPEUSD',
 ];
 
 /** Had maksimum candle disimpan bagi setiap aset */
@@ -143,6 +145,7 @@ const dummyMetrics: Record<AssetSymbol, Metrics> = {
   'OPUSD': { rsi: 49.8, macd: 0.03, macdSignal: 0.02, ma20: 2.25, ma50: 2.18, volume: 390000 },
   'ATOMUSD': { rsi: 55.7, macd: 0.1, macdSignal: 0.07, ma20: 9.15, ma50: 8.8, volume: 300000 },
   'INJUSD': { rsi: 61.2, macd: 0.6, macdSignal: 0.45, ma20: 25.4, ma50: 23.8, volume: 210000 },
+  'PEPEUSD': { rsi: 57.6, macd: 0.0000003, macdSignal: 0.0000002, ma20: 0.0000102, ma50: 0.0000096, volume: 12500000000 },
 };
 
 const dummyAISignals: Record<AssetSymbol, AISignal> = {
@@ -384,6 +387,11 @@ const dummyAISignals: Record<AssetSymbol, AISignal> = {
   'INJUSD': {
     symbol: 'INJUSD', direction: 'BUY', confidence: 0.68, score: 36, sentiment: 'bullish',
     summary: 'Momentum kukuh dengan MA tersusun naik',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'PEPEUSD': {
+    symbol: 'PEPEUSD', direction: 'NEUTRAL', confidence: 0.52, score: 9, sentiment: 'neutral',
+    summary: 'Konsolidasi dengan volume tinggi',
     updatedAt: Math.floor(Date.now() / 1000)
   }
 };

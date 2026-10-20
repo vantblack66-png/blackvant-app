@@ -608,6 +608,7 @@ export const zhOverrides: Record<string, unknown> = {
     OPUSD: 'Optimism (OP/USD)',
     ATOMUSD: 'Cosmos (ATOM/USD)',
     INJUSD: 'Injective (INJ/USD)',
+    PEPEUSD: 'Pepe (PEPE/USD)',
   },
   signals: {
     BUY: '买入',

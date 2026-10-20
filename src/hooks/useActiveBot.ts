@@ -46,7 +46,8 @@ export type BotAsset =
   | 'ARBUSD'
   | 'OPUSD'
   | 'ATOMUSD'
-  | 'INJUSD';
+  | 'INJUSD'
+  | 'PEPEUSD';
 
 export interface ActiveBot {
   user_id: string;
