@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import { onRequest as usersHandler } from '../../functions/api/admin/users.js';
 import { onRequest as addCreditsHandler } from '../../functions/api/admin/add-credits.js';
+import { onRequest as transactionsHandler } from '../../functions/api/admin/users/[id]/transactions.js';
 import { onRequest as middleware } from '../../functions/_middleware.js';
 
 const ENV = { SUPABASE_URL: 'https://sb.test', SUPABASE_ANON_KEY: 'anon-key' };
@@ -37,6 +38,16 @@ const CREDIT_ROW = {
   out_settlement_vault: 5,
 };
 
+const TX_ROWS = Array.from({ length: 55 }, (_, i) => ({
+  ledger_id: `bbbbbbbb-bbbb-bbbb-bbbb-${String(i + 1).padStart(12, '0')}`,
+  target_user_id: USER_ID,
+  wallet: i % 2 === 0 ? 'core_node' : 'vant_reserve',
+  amount: i === 0 ? 12.34 : 55 - i,
+  ledger_type: 'adjustment',
+  description: i === 0 ? null : `tx ${55 - i}`,
+  ledger_created_at: new Date(Date.UTC(2026, 0, 1, 0, 55 - i)).toISOString(),
+}));
+
 function resp(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -49,6 +60,7 @@ function installFetch(options = {}) {
     role = 'admin',
     searchRows = [],
     creditRow = null,
+    txRows = [],
     authFail = false,
     rpcResponse = null,
   } = options;
@@ -94,6 +106,11 @@ function installFetch(options = {}) {
       return resp(creditRow ? [creditRow] : []);
     }
 
+    if (url.pathname === '/rest/v1/rpc/admin_user_transactions') {
+      if (rpcResponse) return rpcResponse;
+      return resp(txRows);
+    }
+
     return resp({ message: 'not found' }, 404);
   };
 
@@ -117,8 +134,8 @@ function request(path, { method = 'GET', token, body, rawBody, origin } = {}) {
   return new Request(`https://app.test${path}`, { method, headers, body: payload });
 }
 
-async function call(handler, path, opts, env = ENV) {
-  const res = await handler({ request: request(path, opts), env });
+async function call(handler, path, opts, env = ENV, params) {
+  const res = await handler({ request: request(path, opts), env, params });
   const text = await res.text();
   let json = null;
   try {
@@ -352,10 +369,204 @@ test('POST /api/admin/add-credits', async (t) => {
   });
 });
 
+test('GET /api/admin/users/:id/transactions', async (t) => {
+  const PATH = `/api/admin/users/${USER_ID}/transactions`;
+  const PARAMS = { id: USER_ID };
+
+  await t.test('OPTIONS → 204 + CORS untuk origin sah', async () => {
+    installFetch();
+    const { res } = await call(
+      transactionsHandler,
+      PATH,
+      { method: 'OPTIONS', origin: 'https://blackvant.space' },
+      ENV,
+      PARAMS,
+    );
+    assert.equal(res.status, 204);
+    assert.equal(res.headers.get('access-control-allow-origin'), 'https://blackvant.space');
+  });
+
+  await t.test('tanpa token → 401', async () => {
+    const calls = installFetch();
+    const { res, json } = await call(transactionsHandler, PATH, {}, ENV, PARAMS);
+    assert.equal(res.status, 401);
+    assert.equal(json.error, 'unauthorized');
+    assert.equal(calls.length, 0);
+  });
+
+  await t.test('token tidak sah → 401', async () => {
+    installFetch({ authFail: true });
+    const { res, json } = await call(
+      transactionsHandler,
+      PATH,
+      { token: 'bad-token' },
+      ENV,
+      PARAMS,
+    );
+    assert.equal(res.status, 401);
+    assert.equal(json.error, 'unauthorized');
+  });
+
+  await t.test('bukan admin → 403 dan RPC tidak dipanggil', async () => {
+    const calls = installFetch({ role: 'user', txRows: TX_ROWS });
+    const { res, json } = await call(
+      transactionsHandler,
+      PATH,
+      { token: 'user-token' },
+      ENV,
+      PARAMS,
+    );
+    assert.equal(res.status, 403);
+    assert.equal(json.error, 'forbidden');
+    assert.equal(calls.some((c) => c.path.includes('/rpc/')), false);
+  });
+
+  await t.test('POST → 405', async () => {
+    installFetch();
+    const { res, json } = await call(
+      transactionsHandler,
+      PATH,
+      { method: 'POST', token: 'admin-token' },
+      ENV,
+      PARAMS,
+    );
+    assert.equal(res.status, 405);
+    assert.equal(json.error, 'method_not_allowed');
+    assert.equal(res.headers.get('allow'), 'GET, OPTIONS');
+  });
+
+  await t.test('id bukan UUID → 400 dan RPC tidak dipanggil', async () => {
+    const calls = installFetch();
+    const { res, json } = await call(
+      transactionsHandler,
+      '/api/admin/users/usr_123/transactions',
+      { token: 'admin-token' },
+      ENV,
+      { id: 'usr_123' },
+    );
+    assert.equal(res.status, 400);
+    assert.equal(json.error, 'invalid_user_id');
+    assert.equal(calls.some((c) => c.path.includes('/rpc/')), false);
+  });
+
+  await t.test('admin → 200, maksimum 50 transaksi terkini', async () => {
+    const calls = installFetch({ txRows: TX_ROWS });
+    const { res, json } = await call(
+      transactionsHandler,
+      PATH,
+      { token: 'admin-token' },
+      ENV,
+      PARAMS,
+    );
+
+    assert.equal(res.status, 200);
+    assert.equal(json.userId, USER_ID);
+    assert.equal(json.count, 50);
+    assert.equal(json.transactions.length, 50);
+    assert.equal(json.transactions[0].id, TX_ROWS[0].ledger_id);
+    assert.deepEqual(json.transactions[0], {
+      id: TX_ROWS[0].ledger_id,
+      userId: USER_ID,
+      wallet: 'core_node',
+      amount: 12.34,
+      type: 'adjustment',
+      reason: '',
+      status: 'completed',
+      createdAt: TX_ROWS[0].ledger_created_at,
+    });
+    assert.equal(json.transactions[1].reason, 'tx 54');
+    assert.equal(res.headers.get('cache-control'), 'no-store');
+
+    const rpc = calls.find((c) => c.path === '/rest/v1/rpc/admin_user_transactions');
+    assert.deepEqual(rpc.body, { p_user_id: USER_ID, p_limit: 50 });
+    assert.equal(rpc.headers.Authorization, 'Bearer admin-token');
+    assert.equal(rpc.headers.apikey, 'anon-key');
+
+    // Tiada service_role: hanya token pengguna yang dihantar.
+    assert.equal(
+      calls.every(
+        (c) => c.headers.Authorization === undefined || c.headers.Authorization === 'Bearer admin-token',
+      ),
+      true,
+    );
+  });
+
+  await t.test('params tiada → id diambil daripada URL', async () => {
+    const calls = installFetch({ txRows: TX_ROWS });
+    const { res, json } = await call(
+      transactionsHandler,
+      PATH,
+      { token: 'admin-token' },
+      ENV,
+      undefined,
+    );
+    assert.equal(res.status, 200);
+    assert.equal(json.userId, USER_ID);
+    assert.equal(calls.some((c) => c.path === '/rest/v1/rpc/admin_user_transactions'), true);
+  });
+
+  await t.test('pengguna tiada → 404', async () => {
+    installFetch({ rpcResponse: resp({ code: 'P0002', message: 'user_not_found' }, 404) });
+    const { res, json } = await call(
+      transactionsHandler,
+      PATH,
+      { token: 'admin-token' },
+      ENV,
+      PARAMS,
+    );
+    assert.equal(res.status, 404);
+    assert.equal(json.error, 'user_not_found');
+  });
+
+  await t.test('RPC forbidden (pertahanan DB) → 403', async () => {
+    installFetch({ rpcResponse: resp({ code: '42501', message: 'forbidden' }, 403) });
+    const { res, json } = await call(
+      transactionsHandler,
+      PATH,
+      { token: 'admin-token' },
+      ENV,
+      PARAMS,
+    );
+    assert.equal(res.status, 403);
+    assert.equal(json.error, 'forbidden');
+  });
+
+  await t.test('tiada transaksi → 200 dengan array kosong', async () => {
+    installFetch({ txRows: [] });
+    const { res, json } = await call(
+      transactionsHandler,
+      PATH,
+      { token: 'admin-token' },
+      ENV,
+      PARAMS,
+    );
+    assert.equal(res.status, 200);
+    assert.deepEqual(json.transactions, []);
+    assert.equal(json.count, 0);
+  });
+
+  await t.test('Origin tidak dibenarkan → tiada ACAO', async () => {
+    installFetch({ txRows: TX_ROWS });
+    const { res } = await call(
+      transactionsHandler,
+      PATH,
+      { token: 'admin-token', origin: 'https://evil.example' },
+      ENV,
+      PARAMS,
+    );
+    assert.equal(res.headers.get('access-control-allow-origin'), null);
+  });
+});
+
 test('middleware tidak menelan laluan API/admin', async (t) => {
   const next = async () => new Response('next', { status: 200 });
 
-  for (const path of ['/api/admin/users', '/api/admin/add-credits', '/admin']) {
+  for (const path of [
+    '/api/admin/users',
+    '/api/admin/add-credits',
+    `/api/admin/users/${USER_ID}/transactions`,
+    '/admin',
+  ]) {
     await t.test(`${path} → context.next()`, async () => {
       const res = await middleware({
         request: new Request(`https://app.test${path}`),

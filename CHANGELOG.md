@@ -3,6 +3,19 @@
 Semua perubahan penting projek ini didokumentasikan dalam fail ini.
 Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Added — Admin Transaction History API
+- **`GET /api/admin/users/:id/transactions`** — 50 transaksi `public.ledger`
+  terkini bagi seorang pengguna, disusun `created_at` menurun. Respons
+  `{ userId, count, transactions }`; array kosong jika tiada transaksi.
+- **RPC `admin_user_transactions(uuid, integer)`** — `SECURITY DEFINER` dengan
+  semakan `public.is_admin()` di DB, had keras 50 baris, dan grant `authenticated`
+  sahaja (`anon` ditolak). Indeks `ledger_user_created_idx` digunakan.
+- **Kontrak & ujian** — `API_CONTRACT.md` §5 dikemas kini; 26 ujian SQL Fasa 15
+  dan 14 ujian HTTP baharu (42 ujian API admin). Disahkan live: admin `200`,
+  bukan admin `403`, tanpa token `401`.
+
 ## [1.26.0] - 2026-10-20
 
 ### Added — About BlackVant (`/about`)

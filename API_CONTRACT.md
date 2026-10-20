@@ -1,13 +1,15 @@
 # API Contract — Admin Panel (Backend)
 
-**Status:** Siap & diuji. Migrasi `20261019120000_phase12_admin_foundation.sql` dan
-`20261019150000_admin_users_api.sql` telah diapply ke projek Supabase production pada
-20 Oktober 2026. Admin pertama telah di-bootstrap dan direkod dalam audit sebagai
-`role.bootstrap`.
+**Status:** Siap, diuji & live. Migrasi `20261019120000_phase12_admin_foundation.sql`,
+`20261019150000_admin_users_api.sql`, dan `20261020220000_admin_user_transactions.sql`
+telah diapply ke projek Supabase production pada 20 Oktober 2026. Admin pertama telah
+di-bootstrap dan direkod dalam audit sebagai `role.bootstrap`. Endpoint sejarah
+transaksi telah di-deploy ke Cloudflare Pages (`https://blackvant.space/api`) dan
+disahkan live.
 **Pemilik:** Backend · **Pengguna kontrak:** Ali (Frontend, UI Admin Panel)
 **Kemaskini:** 20 Oktober 2026
 
-Dokumen ini adalah sumber kebenaran untuk dua endpoint admin. Jika UI memerlukan
+Dokumen ini adalah sumber kebenaran untuk tiga endpoint admin. Jika UI memerlukan
 medan tambahan, kemas kini dokumen ini dahulu sebelum ubah kod.
 
 ---
@@ -18,8 +20,9 @@ medan tambahan, kemas kini dokumen ini dahulu sebelum ubah kod.
 |---|---|---|
 | `GET` | `/api/admin/users?email=<email>` | Cari satu pengguna mengikut e-mel; pulangkan profil + baki treasury |
 | `POST` | `/api/admin/add-credits` | Tambah kredit ke `vant_reserve` sahaja |
+| `GET` | `/api/admin/users/:id/transactions` | 50 transaksi `ledger` terkini bagi seorang pengguna |
 
-Kedua-duanya **wajib** `Authorization: Bearer <Supabase access token>` milik akaun
+Ketiga-tiganya **wajib** `Authorization: Bearer <Supabase access token>` milik akaun
 dengan `profiles.role = 'admin'`.
 
 **Base URL**
@@ -131,16 +134,16 @@ Jika akaun lama tiada baris `treasury`, semua baki dipulangkan sebagai `0`.
 
 ## 4. `POST /api/admin/add-credits`
 
-Menambah kredit **integer positif** ke dompet **`vant_reserve`** sahaja. Tiada parameter
-dompet: endpoint ini sengaja tidak membenarkan kredit masuk ke `core_node` atau
-`alpha_vault`.
+Menambah **USD** (maksimum 2 perpuluhan) ke dompet **`vant_reserve`** sahaja. Tiada
+parameter dompet: endpoint ini sengaja tidak membenarkan kredit masuk ke `core_node`
+atau `alpha_vault`.
 
 ### Body (`application/json`)
 
 | Medan | Jenis | Wajib | Peraturan |
 |---|---|---|---|
 | `userId` | UUID string | Ya | Mesti UUID sah |
-| `amount` | number | Ya | Integer, `1`–`1,000,000` |
+| `amount` | number | Ya | USD, `0.01`–`1,000,000`, maksimum 2 perpuluhan |
 | `reason` | string | Ya | 3–500 aksara selepas `trim` |
 | `wallet` | string | Tidak | Jika dihantar, mesti `"vant_reserve"`; nilai lain → `422 unsupported_wallet` |
 
@@ -209,7 +212,7 @@ baki `0` sebelum kredit ditambah.
 | `401` | `unauthorized` | Tiada / token tidak sah |
 | `403` | `forbidden` | Bukan admin |
 | `404` | `user_not_found` | `userId` tidak wujud |
-| `422` | `invalid_amount` | Bukan integer, `<= 0`, atau bukan nombor |
+| `422` | `invalid_amount` | Bukan nombor USD positif, `<= 0`, atau lebih 2 perpuluhan |
 | `422` | `amount_too_large` | Melebihi `1,000,000` |
 | `422` | `invalid_reason` | Kurang 3 atau lebih 500 aksara |
 | `422` | `unsupported_wallet` | `wallet` dihantar tetapi bukan `vant_reserve` |
@@ -222,7 +225,92 @@ baki `0` sebelum kredit ditambah.
 
 ---
 
-## 5. Format ralat standard
+## 5. `GET /api/admin/users/:id/transactions`
+
+Pulangkan **50 transaksi terkini** daripada `public.ledger` untuk pengguna `:id`,
+disusun mengikut `created_at` **menurun** (terbaharu dahulu). Jika pengguna wujud
+tetapi belum mempunyai sebarang transaksi, respons ialah `200` dengan
+`transactions: []` — bukan `404`.
+
+Endpoint ini **tidak** menyokong pagination. UI mesti paparkan 50 baris terkini
+sahaja; transaksi lebih lama tidak dipulangkan oleh kontrak ini.
+
+### Path parameter
+
+| Nama | Jenis | Wajib | Nota |
+|---|---|---|---|
+| `id` | UUID string | Ya | `profiles.id` pengguna sasaran |
+
+### Contoh
+
+```bash
+curl -sS \
+  -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+  "https://blackvant.space/api/admin/users/8f14e45f-ceea-467a-9f0b-7c1d2e3f4a5b/transactions"
+```
+
+### Respons `200 OK`
+
+```json
+{
+  "userId": "8f14e45f-ceea-467a-9f0b-7c1d2e3f4a5b",
+  "count": 2,
+  "transactions": [
+    {
+      "id": "0d6f2c1a-7b3e-4c8d-9e2f-1a3b5c7d9e0f",
+      "userId": "8f14e45f-ceea-467a-9f0b-7c1d2e3f4a5b",
+      "wallet": "vant_reserve",
+      "amount": 500,
+      "type": "adjustment",
+      "reason": "Private round allocation",
+      "status": "completed",
+      "createdAt": "2026-10-20T04:15:22.000Z"
+    },
+    {
+      "id": "6fa37465-0bf7-4190-8842-d07e389b244b",
+      "userId": "8f14e45f-ceea-467a-9f0b-7c1d2e3f4a5b",
+      "wallet": "core_node",
+      "amount": 50,
+      "type": "welcome_bonus",
+      "reason": "Welcome bonus",
+      "status": "completed",
+      "createdAt": "2026-10-19T11:58:56.806Z"
+    }
+  ]
+}
+```
+
+| Medan | Jenis | Nota |
+|---|---|---|
+| `userId` | UUID string | Pengguna yang diminta |
+| `count` | number | Bilangan baris dipulangkan (`0`–`50`), bukan jumlah keseluruhan ledger |
+| `transactions[].id` | UUID string | `ledger.id` |
+| `transactions[].userId` | UUID string | `ledger.user_id` (sentiasa sama dengan `userId`) |
+| `transactions[].wallet` | string | `vant_reserve` \| `core_node` \| `alpha_vault` \| `settlement_vault` |
+| `transactions[].amount` | number | Unit ikut dompet: USD (2 perpuluhan) untuk `vant_reserve`/`settlement_vault`; kredit integer untuk `core_node`/`alpha_vault` |
+| `transactions[].type` | string | Jenis ledger, cth `adjustment`, `welcome_bonus`, `affiliate_bonus`, `topup` |
+| `transactions[].reason` | string | `ledger.description`; string kosong jika `NULL` |
+| `transactions[].status` | `"completed"` | Ledger ialah catatan transaksi selesai; tiada status pending/failed |
+| `transactions[].createdAt` | ISO-8601 string | `ledger.created_at` |
+
+Susunan dijamin oleh DB: `order by created_at desc, id desc`, dengan had keras
+50 baris walaupun pemanggil meminta lebih.
+
+### Ralat
+
+| HTTP | `error` | Bila |
+|---|---|---|
+| `400` | `invalid_user_id` | `:id` tiada / bukan UUID |
+| `401` | `unauthorized` | Tiada / token tidak sah |
+| `403` | `forbidden` | Bukan admin |
+| `404` | `user_not_found` | Tiada akaun dengan UUID tersebut |
+| `405` | `method_not_allowed` | Bukan `GET` (`Allow: GET, OPTIONS`) |
+| `500` | `internal_error` | Ralat tidak dijangka |
+| `503` | `admin_check_failed` | Semakan role gagal (migration belum apply?) |
+
+---
+
+## 6. Format ralat standard
 
 Semua ralat menggunakan bentuk yang sama:
 
@@ -255,7 +343,7 @@ Semua respons `200`/ralat mempunyai:
 
 ---
 
-## 6. Nota keselamatan
+## 7. Nota keselamatan
 
 - **Tiada `service_role` key** dalam Pages Function. Endpoint menggunakan JWT pengguna
   dan RPC `SECURITY DEFINER`; hak admin disemak di dalam DB.
@@ -270,19 +358,25 @@ Semua respons `200`/ralat mempunyai:
   akaun admin. Ini keperluan operasi, bukan ciri kod semasa.
 - **Carian tepat** mengelakkan enumerasi e-mel secara pukal. Tiada endpoint "senarai
   semua pengguna".
+- **Sejarah transaksi** terhad kepada 50 baris terkini di peringkat DB (`least(p_limit,
+  50)`), bukan hanya di UI. Endpoint ini membaca `ledger` milik pengguna sasaran sahaja
+  dan tidak mendedahkan transaksi pengguna lain.
 
 ---
 
-## 7. Deployment
+## 8. Deployment
 
-### 7.1 Apply migrasi DB (wajib, ikut urutan)
+### 8.1 Apply migrasi DB (wajib, ikut urutan)
 
 ```sql
 -- 1) Asas peranan + audit (jika belum)
 --    supabase/migrations/20261019120000_phase12_admin_foundation.sql
 
--- 2) Endpoint RPC baharu
+-- 2) Endpoint RPC pengguna + kredit
 --    supabase/migrations/20261019150000_admin_users_api.sql
+
+-- 3) Endpoint RPC sejarah transaksi (Fasa 15)
+--    supabase/migrations/20261020220000_admin_user_transactions.sql
 ```
 
 Atau jana satu bundle dan tampal dalam SQL Editor:
@@ -292,8 +386,9 @@ node supabase/tools/bundle.mjs --all
 # → supabase/apply/20261019_full_bundle.sql
 ```
 
-Bundle mesti mengandungi **kedua-dua** migrasi admin mengikut urutan. Migrasi kedua
-sengaja gagal dengan `phase12_admin_foundation_missing` jika yang pertama belum apply.
+Bundle mesti mengandungi **ketiga-tiga** migrasi admin mengikut urutan. Migrasi
+kemudian sengaja gagal dengan `phase12_admin_foundation_missing` jika foundation
+belum apply.
 
 Bootstrap admin pertama (sekali sahaja, ganti e-mel):
 
@@ -303,7 +398,7 @@ update public.profiles set role = 'admin' where email = 'zara@blackvant.space';
 select set_config('app.role_change_allowed', 'off', false);
 ```
 
-### 7.2 Set env Pages Function
+### 8.2 Set env Pages Function
 
 Di Cloudflare Pages → Settings → Environment variables (Production **dan** Preview):
 
@@ -315,28 +410,32 @@ Di Cloudflare Pages → Settings → Environment variables (Production **dan** P
 Kedua-duanya adalah nilai **server-side** untuk Functions. `VITE_SUPABASE_*` yang
 dibakar semasa build tidak digunakan oleh endpoint ini.
 
-### 7.3 Sahkan
+### 8.3 Sahkan
 
 ```bash
 # Tanpa token → 401
 curl -i https://blackvant.space/api/admin/users?email=test@example.com
 
 # Dengan token admin → 200
-curl -sS -H "Authorization: Bearer $TOKEN" \
+curl -sS -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
   "https://blackvant.space/api/admin/users?email=zara%40blackvant.space"
+
+# Sejarah transaksi admin → 200 (ganti UUID dengan profiles.id sebenar)
+curl -sS -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+  "https://blackvant.space/api/admin/users/8f14e45f-ceea-467a-9f0b-7c1d2e3f4a5b/transactions"
 ```
 
 ---
 
-## 8. Integrasi Frontend (untuk Ali)
+## 9. Integrasi Frontend (untuk Ali)
 
-`src/services/adminService.ts` sekarang menghantar bentuk lama. Perubahan yang perlu:
+`src/services/adminService.ts` — keadaan semasa dan perubahan yang perlu:
 
 | Fungsi | Sekarang | Tukar kepada |
 |---|---|---|
 | `searchUserByEmail` | `GET /admin/users?email=` | Kekal — sama, jika `VITE_HERMES_API_URL` berakhir dengan `/api` |
 | `addCredits` | `POST /admin/users/:id/credits` body `{amount, wallet, reason}` | `POST /admin/add-credits` body `{userId, amount, reason}` |
-| `listUserTransactions` | `GET /admin/users/:id/transactions` | **Belum disediakan** — endpoint ini tiada dalam kontrak; jangan panggil sehingga §3 |
+| `listUserTransactions` | Belum ada dalam `adminService.ts` | Tambah `GET /admin/users/:id/transactions`; pulangkan `{ userId, count, transactions }` |
 
 > **Penting untuk UI:** `AdminPage` sekarang ada pemilih tiga dompet (VANT Reserve /
 > Core Node / Alpha Vault). Endpoint `POST /api/admin/add-credits` **hanya** menambah
@@ -348,12 +447,20 @@ curl -sS -H "Authorization: Bearer $TOKEN" \
 Pemetaan respons:
 
 ```ts
-// GET
+// GET user
 const { user } = await res.json();          // AdminUser
+
+// GET transactions
+const { userId, count, transactions } = await res.json();
+// transactions: AdminTransaction[] (maks 50, terbaharu dahulu)
 
 // POST
 const { user, transaction } = await res.json(); // AdminUser + AdminTransaction
 ```
+
+`listUserTransactions(userId)` boleh terus memetakan ke `AdminTransaction` sedia ada:
+`id`, `userId`, `wallet`, `amount`, `type`, `reason`, `status`, `createdAt` — semuanya
+sudah sepadan. Tiada perubahan jenis diperlukan untuk senarai transaksi.
 
 Nota jenis:
 
@@ -375,16 +482,17 @@ Pengendalian ralat yang disyorkan:
 
 ---
 
-## 9. Ujian
+## 10. Ujian
 
 ```bash
 npm run test:backend
 ```
 
-- `test:db` — 124 ujian SQL pada Postgres (PGlite), termasuk 39 ujian admin API dan
-  25 ujian credit AI/affiliate: peranan, carian, kredit, ledger, audit, validasi, grant.
-- `test:api` — 28 ujian HTTP admin: 401/403/404/405/422, CORS, validasi body, pemetaan
-  ralat, bentuk respons, dan middleware laluan `/api`.
+- `test:db` — 387 ujian SQL pada Postgres (PGlite), termasuk 65 ujian admin API
+  (39 Fasa 12 + 26 sejarah transaksi Fasa 15) dan 26 ujian credit AI/affiliate:
+  peranan, carian, kredit, ledger, audit, validasi, grant, susunan, had 50.
+- `test:api` — 42 ujian HTTP admin: 401/403/404/405/422, CORS, validasi body, pemetaan
+  ralat, bentuk respons, sejarah transaksi, dan middleware laluan `/api`.
 - `test:worker` — 15 ujian Worker Groq: 401, 402, 400, laluan lain, dan bukti Groq
   hanya dipanggil selepas RPC kredit berjaya.
 

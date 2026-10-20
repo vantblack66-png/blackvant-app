@@ -10,7 +10,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:db": "node supabase/tests/phase12_admin_foundation.test.mjs && node supabase/tests/phase12_asset_usdbrl.test.mjs && node supabase/tests/phase12_asset_equities.test.mjs && node supabase/tests/phase12_admin_users_api.test.mjs && node supabase/tests/phase12_ai_credit_affiliate.test.mjs && node supabase/tests/phase12_affiliate_tiered_rewards.test.mjs && node supabase/tests/phase12_founding_affiliate_backfill.test.mjs && node supabase/tests/phase12_affiliate_4tier.test.mjs && node supabase/tests/phase13_auto_trade_engine.test.mjs && node supabase/tests/phase14_vant_reserve_usd.test.mjs",
+    "test:db": "node supabase/tests/phase12_admin_foundation.test.mjs && node supabase/tests/phase12_asset_usdbrl.test.mjs && node supabase/tests/phase12_asset_equities.test.mjs && node supabase/tests/phase12_admin_users_api.test.mjs && node supabase/tests/phase12_ai_credit_affiliate.test.mjs && node supabase/tests/phase12_affiliate_tiered_rewards.test.mjs && node supabase/tests/phase12_founding_affiliate_backfill.test.mjs && node supabase/tests/phase12_affiliate_4tier.test.mjs && node supabase/tests/phase13_auto_trade_engine.test.mjs && node supabase/tests/phase14_vant_reserve_usd.test.mjs && node supabase/tests/phase15_admin_transactions_api.test.mjs",
     "test:api": "node --test tests/api/admin_endpoints.test.mjs",
     "test:worker": "node --test tests/worker-groq/worker.test.mjs",
     "test:payments": "node --test tests/worker-payments/worker.test.mjs",
