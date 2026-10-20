@@ -18,7 +18,7 @@ import {
 import { useLangStore } from '../../store/useLangStore';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useRealTrading } from '../../hooks/useRealTrading';
-import type { BotAsset } from '../../hooks/useActiveBot';
+import type { AssetSymbol } from '../../types/market';
 import {
   getSubscriptionCheckoutUrl,
   REAL_TRADE_FEE_CREDITS,
@@ -26,11 +26,11 @@ import {
   type RealTradingErrorCode,
 } from '../../services/realTradingService';
 import { formatCredits as formatCreditsUtil, formatCurrency } from '../../utils/format';
-import { MARKETS, RISK_CLASS, STRATEGIES } from './config';
+import { REAL_TRADING_MARKETS, RISK_CLASS, STRATEGIES } from './config';
 
 interface RealTradingPanelProps {
   alphaBalance: number;
-  priceFor: (market: BotAsset) => number;
+  priceFor: (market: AssetSymbol) => number;
   refreshTreasury: () => void;
 }
 
@@ -56,12 +56,12 @@ type SettlementView =
       fee: number;
     };
 
-const symbolToAsset = (symbol: string): BotAsset => {
+const symbolToAsset = (symbol: string): AssetSymbol => {
   const upper = symbol.toUpperCase();
   // XAUUSD diniagakan sebagai PAXG/USDT (proksi emas spot).
-  if (upper === 'PAXGUSDT') return 'XAUUSD' as BotAsset;
+  if (upper === 'PAXGUSDT') return 'XAUUSD';
   const base = upper.endsWith('USDT') ? `${upper.slice(0, -4)}USD` : upper;
-  return base as BotAsset;
+  return base as AssetSymbol;
 };
 
 /**
@@ -108,7 +108,7 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
   const [strategy, setStrategy] = useState<'safe_haven' | 'momentum_scalper' | 'degen_alpha'>(
     'safe_haven',
   );
-  const [asset, setAsset] = useState<BotAsset>('BTCUSD');
+  const [asset, setAsset] = useState<AssetSymbol>('BTCUSD');
   const [amount, setAmount] = useState('');
 
   const locale = language === 'id' ? 'id-ID' : 'en-US';
@@ -564,6 +564,13 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
             </p>
           </div>
 
+          <div className="flex items-start gap-2 rounded-lg border border-accent-primary/20 bg-accent-primary/[0.04] px-3 py-2.5">
+            <ShieldCheck size={13} className="mt-0.5 shrink-0 text-accent-primary" />
+            <p className="text-[10px] leading-relaxed text-text-secondary">
+              {t('realTrading.dashboard.performanceFeeNote')}
+            </p>
+          </div>
+
           {effectiveBalance < feePerTrade && (
             <p className="rounded-lg border border-white/10 bg-bg-base px-3 py-2 text-[11px] text-text-tertiary">
               {t('realTrading.connect.noBalance')}{' '}
@@ -753,6 +760,18 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
           </p>
           <p className="mt-1 text-sm text-text-primary">
             {hasPosition ? t('realTrading.dashboard.running') : t('realTrading.dashboard.idle')}
+          </p>
+        </div>
+      </div>
+
+      <div className="flex items-start gap-2 rounded-xl border border-accent-primary/25 bg-accent-primary/[0.05] px-4 py-3">
+        <ShieldCheck size={15} className="mt-0.5 shrink-0 text-accent-primary" />
+        <div>
+          <p className="text-[11px] font-semibold text-accent-primary">
+            {t('realTrading.dashboard.performanceFeeTitle')}
+          </p>
+          <p className="mt-0.5 text-[11px] leading-relaxed text-text-secondary">
+            {t('realTrading.dashboard.performanceFeeNote')}
           </p>
         </div>
       </div>
@@ -1048,7 +1067,7 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
                 {t('realTrading.dashboard.asset')}
               </span>
               <div className="mt-1.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                {MARKETS.map((market) => (
+                {REAL_TRADING_MARKETS.map((market) => (
                   <button
                     key={market.key}
                     type="button"

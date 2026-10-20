@@ -489,6 +489,8 @@ const id = {
         available: 'Tersedia: {{value}} kredit',
         waitingTitle: 'Menunggu signal seterusnya',
         waitingBody: 'Bot memantau pasaran. Posisi sebenar akan muncul di sini apabila signal Radar dilaksanakan.',
+        performanceFeeTitle: 'Performance fee — 10%',
+        performanceFeeNote: 'Performance fee 10% ditolak daripada baki kredit Alpha Vault Anda, bukan daripada akaun Binance.',
         note: 'Order nyata dieksekusi melalui layanan trading aman. Dana simulasi tetap terpisah.'
       },
       errors: {
@@ -1177,6 +1179,8 @@ const en = {
         available: 'Available: {{value}} credits',
         waitingTitle: 'Waiting for the next signal',
         waitingBody: 'The bot is scanning the market. Live positions appear here when a Radar signal is executed.',
+        performanceFeeTitle: 'Performance fee — 10%',
+        performanceFeeNote: 'The 10% performance fee is deducted from your Alpha Vault credit balance, not from your Binance account.',
         note: 'Real orders are executed through the secure trading service. Simulation funds stay separate.'
       },
       errors: {

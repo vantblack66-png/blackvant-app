@@ -445,6 +445,8 @@ export const zhOverrides: Record<string, unknown> = {
       available: '可用：{{value}} 积分',
       waitingTitle: '等待下一个信号',
       waitingBody: '机器人正在扫描市场。雷达信号执行后，实盘仓位将显示在这里。',
+      performanceFeeTitle: '绩效费 — 10%',
+      performanceFeeNote: '10% 绩效费将从您的 Alpha 金库积分余额中扣除，而不是从您的币安账户扣除。',
       note: '真实订单通过安全交易服务执行。模拟资金保持独立。',
     },
     errors: {

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Flame, Shield, Zap } from 'lucide-react';
 import type { BotAsset, BotStrategy } from '../../hooks/useActiveBot';
+import type { AssetSymbol } from '../../types/market';
 
 /** Strategi auto-trade yang dikongsi oleh Simulation dan Real Trading */
 export const STRATEGIES: ReadonlyArray<{
@@ -33,4 +34,19 @@ export const MARKETS: ReadonlyArray<{ key: BotAsset; label: string }> = [
   { key: 'SPYUSD', label: 'SPY' },
   { key: 'QQQUSD', label: 'QQQ' },
   { key: 'NVDAUSD', label: 'NVDA' },
+];
+
+/**
+ * Real Trading Binance Spot — 8 pasangan kripto sahaja.
+ * Logam, tenaga, forex, indeks dan saham tidak dibenarkan di sini.
+ */
+export const REAL_TRADING_MARKETS: ReadonlyArray<{ key: AssetSymbol; label: string }> = [
+  { key: 'BTCUSD', label: 'BTC' },
+  { key: 'ETHUSD', label: 'ETH' },
+  { key: 'SOLUSD', label: 'SOL' },
+  { key: 'BNBUSD', label: 'BNB' },
+  { key: 'XRPUSD', label: 'XRP' },
+  { key: 'ADAUSD', label: 'ADA' },
+  { key: 'DOGEUSD', label: 'DOGE' },
+  { key: 'LINKUSD', label: 'LINK' },
 ];

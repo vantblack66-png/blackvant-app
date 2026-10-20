@@ -445,6 +445,8 @@ export const esOverrides: Record<string, unknown> = {
       available: 'Disponible: {{value}} créditos',
       waitingTitle: 'Esperando la próxima señal',
       waitingBody: 'El bot está escaneando el mercado. Las posiciones reales aparecerán aquí cuando se ejecute una señal de Radar.',
+      performanceFeeTitle: 'Comisión de rendimiento — 10%',
+      performanceFeeNote: 'La comisión de rendimiento del 10% se deduce de tu saldo de créditos de la Bóveda Alpha, no de tu cuenta de Binance.',
       note: 'Las órdenes reales se ejecutan mediante el servicio de trading seguro. Los fondos de simulación permanecen separados.',
     },
     errors: {

@@ -10,7 +10,8 @@
 import type { User } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import { createSubscriptionInvoice } from './paymentService';
-import type { BotAsset, BotStrategy } from '../hooks/useActiveBot';
+import type { AssetSymbol } from '../types/market';
+import type { BotStrategy } from '../hooks/useActiveBot';
 
 export const REAL_TRADING_PRICE_USD = 19;
 export const REAL_TRADE_FEE_CREDITS = 5;
@@ -44,7 +45,7 @@ export interface ExchangeConnection {
 
 export interface RealTradePosition {
   strategy: BotStrategy;
-  asset: BotAsset;
+  asset: AssetSymbol;
   allocated: number;
   entryPrice: number;
   startedAt: string;

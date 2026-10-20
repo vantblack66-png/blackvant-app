@@ -10,6 +10,7 @@ import { formatCredits as formatCreditsUtil } from '../utils/format';
 import { AppHeader } from '../components/AppHeader';
 import { MARKETS, RISK_CLASS, STRATEGIES } from '../components/alpha-vault/config';
 import { RealTradingPanel } from '../components/alpha-vault/RealTradingPanel';
+import type { AssetSymbol } from '../types/market';
 
 type AlphaVaultTab = 'simulation' | 'real';
 
@@ -41,7 +42,7 @@ export const AlphaVaultPage: React.FC = () => {
 
   const candles = useMarketStore((s) => s.candles);
 
-  const priceFor = (market: BotAsset): number => {
+  const priceFor = (market: AssetSymbol): number => {
     const list = candles[market];
     if (!list || list.length === 0) return 0;
     return list[list.length - 1].close;

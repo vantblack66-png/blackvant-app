@@ -24,7 +24,8 @@ import {
   type RealTradingErrorCode,
   type RealTradingEntitlement,
 } from '../services/realTradingService';
-import type { BotAsset, BotStrategy } from './useActiveBot';
+import type { AssetSymbol } from '../types/market';
+import type { BotStrategy } from './useActiveBot';
 
 interface UseRealTradingResult {
   entitlement: RealTradingEntitlement;
@@ -41,7 +42,7 @@ interface UseRealTradingResult {
   previewPosition: RealTradePosition | null;
   startPreview: (
     strategy: BotStrategy,
-    asset: BotAsset,
+    asset: AssetSymbol,
     allocated: number,
     entryPrice: number,
   ) => RealTradingErrorCode | null;
@@ -155,7 +156,7 @@ export function useRealTrading(): UseRealTradingResult {
   const startPreview = useCallback(
     (
       strategy: BotStrategy,
-      asset: BotAsset,
+      asset: AssetSymbol,
       allocated: number,
       entryPrice: number,
     ): RealTradingErrorCode | null => {

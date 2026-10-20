@@ -33,3 +33,6 @@ coverage
 # Wrangler local secrets
 .dev.vars
 worker-autotrade/.dev.vars
+
+# Wrangler local state
+.wrangler/
