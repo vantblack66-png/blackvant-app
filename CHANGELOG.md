@@ -3,6 +3,21 @@
 Semua perubahan penting projek ini didokumentasikan dalam fail ini.
 Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.26.0] - 2026-10-20
+
+### Added — About BlackVant (`/about`)
+- **Halaman awam premium** — hero “About BlackVant” dengan tagline
+  “Signal, not noise. The future of AI FinTech.”, tema Vantablack + gold,
+  glassmorphism dan animasi fade-in Framer Motion.
+- **Mission** — teks di kiri, visual Neural Market Engine di kanan.
+- **Technology** — tiga kad: **Neural Market Engine**, **Real-time Data**, dan **Alpha Vault**.
+- **Trust & Security** — sorotan **Blacktower (Gibraltar)** dan kerangka **GFSC**,
+  dengan ikon perisai gold.
+- **Disclaimer** — penafian bahawa halaman ini bukan nasihat kewangan.
+- **i18n** — kandungan English dan Indonesia melalui `t()`; ZH/ES fallback ke EN.
+- **Navigasi** — pautan About ditambah pada landing nav/footer, `/about` didaftarkan
+  dalam router, middleware Pages dan `sitemap.xml`.
+
 ## [1.25.0] - 2026-10-20
 
 ### Added — Custom Amount Top-Up

@@ -546,6 +546,88 @@ const id = {
       }
     },
 
+    // About BlackVant
+    about: {
+      meta: {
+        title: 'Tentang BlackVant — Isyarat, Bukan Bunyi Bising',
+        description:
+          'BlackVant adalah fintech AI bertaraf institusi yang membina kecerdasan pasar waktu nyata, analitik prediktif, dan infrastruktur auto-trade hibrida.'
+      },
+      eyebrow: 'Tentang BlackVant',
+      title: 'Kecerdasan untuk pasar yang tidak pernah tidur.',
+      tagline: 'Isyarat, bukan bunyi bising. Masa depan AI FinTech.',
+      description:
+        'BlackVant menggabungkan mesin pasar neural, infrastruktur data langsung, dan eksekusi yang disiplin dalam satu terminal bertaraf institusi.',
+      cta: {
+        platform: 'Jelajahi platform',
+        mission: 'Misi kami'
+      },
+      hero: {
+        badge1: 'Berbasis AI',
+        badge2: 'Gibraltar',
+        badge3: 'Dibangun untuk pasar 24/7'
+      },
+      mission: {
+        eyebrow: 'Misi kami',
+        title: 'Ubah kebisingan pasar menjadi keputusan.',
+        body1:
+          'Pasar menghasilkan lebih banyak data dalam satu menit daripada yang bisa diproses sebagian besar tim dalam sehari. BlackVant hadir untuk menutup jarak itu.',
+        body2:
+          'Kami membangun alat yang membantu trader dan operator melihat dengan jernih, bertindak dengan sengaja, dan mengelola risiko secara disiplin.',
+        point1: 'Kecerdasan bertaraf institusi, dapat diakses.',
+        point2: 'Model transparan. Keputusan yang dapat diaudit.',
+        point3: 'Keamanan dan kepatuhan sejak awal.',
+        visualLabel: 'Neural Market Engine',
+        visualCaption: 'Inferensi langsung · Multi-aset · 24/7'
+      },
+      technology: {
+        eyebrow: 'Teknologi',
+        title: 'Satu stack. Tiga lapisan keunggulan.',
+        description:
+          'Dari data pasar mentah hingga eksekusi, setiap lapisan dirancang untuk mengurangi latensi dan kebisingan.',
+        items: {
+          neural: {
+            title: 'Neural Market Engine',
+            desc:
+              'Model multi-lapisan yang membaca price action, likuiditas, volatilitas, dan sentimen untuk memunculkan sinyal dengan keyakinan tinggi.'
+          },
+          data: {
+            title: 'Real-time Data',
+            desc:
+              'Feed langsung dari kripto, logam, energi, dan pasar global — dinormalisasi menjadi satu aliran data yang bersih dan berlatensi rendah.'
+          },
+          vault: {
+            title: 'Alpha Vault',
+            desc:
+              'Lapisan eksekusi hibrida untuk simulasi dan trading nyata, dengan kontrol risiko, pelacakan P&L, dan biaya yang transparan.'
+          }
+        }
+      },
+      trust: {
+        eyebrow: 'Kepercayaan & Keamanan',
+        title: 'Dibangun untuk kepercayaan institusional.',
+        description:
+          'Keamanan, kustodi, dan tata kelola diperlakukan sebagai fitur produk — bukan hal yang dipikirkan belakangan.',
+        blacktower: {
+          title: 'Blacktower (Gibraltar)',
+          desc:
+            'Struktur korporat BlackVant dibangun melalui Blacktower di Gibraltar, yurisdiksi Eropa Tier-1 yang dikenal untuk layanan keuangan.'
+        },
+        gfsc: {
+          title: 'Selaras GFSC',
+          desc:
+            'Kerangka kepatuhan kami dirancang mengikuti standar Gibraltar Financial Services Commission, dengan auditabilitas dan kontrol risiko yang terintegrasi.'
+        },
+        note:
+          'Status regulasi dan ketersediaan produk dapat berbeda di setiap yurisdiksi.'
+      },
+      disclaimer: {
+        title: 'Penafian penting',
+        body:
+          'BlackVant menyediakan perangkat lunak kecerdasan pasar dan infrastruktur teknologi. Tidak ada bagian dari halaman ini yang merupakan nasihat keuangan, investasi, hukum, atau pajak, maupun penawaran untuk membeli atau menjual aset apa pun. Trading mengandung risiko besar, termasuk kehilangan modal. Kinerja masa lalu dan hasil simulasi bukan jaminan hasil di masa depan.'
+      }
+    },
+
     // Radar AI
     radar: {
       title: 'BlackVant Radar',
@@ -1269,6 +1351,87 @@ const en = {
         network: 'No connection. Try again.',
         checkout_unavailable: 'Checkout is not available yet. Please try again later.',
         unknown: 'Unexpected error. Try again.'
+      }
+    },
+
+    // About BlackVant
+    about: {
+      meta: {
+        title: 'About BlackVant — Signal, Not Noise',
+        description:
+          'BlackVant is an institutional-grade AI fintech building real-time market intelligence, predictive analytics, and hybrid auto-trade infrastructure.'
+      },
+      eyebrow: 'About BlackVant',
+      title: 'Intelligence for markets that never sleep.',
+      tagline: 'Signal, not noise. The future of AI FinTech.',
+      description:
+        'BlackVant combines a neural market engine, live data infrastructure, and disciplined execution into one institutional-grade terminal.',
+      cta: {
+        platform: 'Explore the platform',
+        mission: 'Our mission'
+      },
+      hero: {
+        badge1: 'AI-native',
+        badge2: 'Gibraltar',
+        badge3: 'Built for 24/7 markets'
+      },
+      mission: {
+        eyebrow: 'Our mission',
+        title: 'Turn market noise into decisions.',
+        body1:
+          'Markets generate more data in a minute than most teams can process in a day. BlackVant exists to close that gap.',
+        body2:
+          'We build tools that help traders and operators see clearly, act deliberately, and manage risk with discipline.',
+        point1: 'Institutional-grade intelligence, accessible.',
+        point2: 'Transparent models. Auditable decisions.',
+        point3: 'Security and compliance by design.',
+        visualLabel: 'Neural Market Engine',
+        visualCaption: 'Live inference · Multi-asset · 24/7'
+      },
+      technology: {
+        eyebrow: 'Technology',
+        title: 'One stack. Three layers of edge.',
+        description:
+          'From raw market data to execution, every layer is designed to reduce latency and noise.',
+        items: {
+          neural: {
+            title: 'Neural Market Engine',
+            desc:
+              'A multi-layer model that reads price action, liquidity, volatility, and sentiment to surface high-conviction signals.'
+          },
+          data: {
+            title: 'Real-time Data',
+            desc:
+              'Live feeds across crypto, metals, energy, and global markets — normalised into one clean, low-latency stream.'
+          },
+          vault: {
+            title: 'Alpha Vault',
+            desc:
+              'A hybrid execution layer for simulation and real trading, with risk controls, P&L tracking, and transparent fees.'
+          }
+        }
+      },
+      trust: {
+        eyebrow: 'Trust & Security',
+        title: 'Built for institutional trust.',
+        description:
+          'Security, custody, and governance are treated as product features — not afterthoughts.',
+        blacktower: {
+          title: 'Blacktower (Gibraltar)',
+          desc:
+            "BlackVant's corporate structure is established through Blacktower in Gibraltar, a Tier-1 European jurisdiction known for financial services."
+        },
+        gfsc: {
+          title: 'GFSC-aligned',
+          desc:
+            'Our compliance framework is designed around Gibraltar Financial Services Commission standards, with auditability and risk controls built in.'
+        },
+        note: 'Regulatory status and product availability may vary by jurisdiction.'
+      },
+      disclaimer: {
+        title: 'Important disclaimer',
+        body:
+          'BlackVant provides market intelligence software and technology infrastructure. Nothing on this page constitutes financial, investment, legal, or tax advice, or an offer to buy or sell any asset. Trading involves substantial risk, including loss of capital. Past performance and simulated results are not guarantees of future results.'
       }
     },
 

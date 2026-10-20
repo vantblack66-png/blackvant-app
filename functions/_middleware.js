@@ -11,7 +11,7 @@
  * status 404 dan X-Robots-Tag: noindex.
  */
 
-const APP_ROUTES = new Set(['/', '/login', '/app', '/admin', '/treasury', '/alpha-vault', '/privacy', '/terms']);
+const APP_ROUTES = new Set(['/', '/about', '/login', '/app', '/admin', '/treasury', '/alpha-vault', '/privacy', '/terms']);
 
 /** Laluan dengan sambungan fail dianggap aset statik (biar Pages yang uruskan). */
 const FILE_EXTENSION = /\.(?:avif|css|gif|ico|jpe?g|js|json|map|mjs|png|svg|txt|webmanifest|webp|woff2?|xml)$/i;

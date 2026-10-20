@@ -3,13 +3,14 @@ import { ArrowUpRight, Mail } from 'lucide-react';
 const YEAR = new Date().getFullYear();
 
 const PRODUCT_LINKS = [
-  { label: 'Platform', href: '#platform' },
-  { label: 'Traction', href: '#traction' },
-  { label: 'Technology', href: '#technology' },
-  { label: 'Investors', href: '#investor' },
+  { label: 'Platform', href: '/#platform' },
+  { label: 'Traction', href: '/#traction' },
+  { label: 'Technology', href: '/#technology' },
+  { label: 'Investors', href: '/#investor' },
 ];
 
 const COMPANY_LINKS = [
+  { label: 'About us', href: '/about' },
   { label: 'Request a demo', href: 'mailto:support@blackvant.space?subject=BlackVant%20demo%20request' },
   { label: 'Investor relations', href: 'mailto:support@blackvant.space?subject=BlackVant%20investor%20enquiry' },
   { label: 'Open terminal', href: '/app' },
@@ -113,7 +114,7 @@ export function LandingFooter() {
               solicitation to buy securities.
             </p>
             <a
-              href="#platform"
+              href="#top"
               className="inline-flex shrink-0 items-center gap-1.5 text-[10px] uppercase tracking-[0.14em] text-white/40 transition-colors hover:text-accent-primary"
             >
               Back to top

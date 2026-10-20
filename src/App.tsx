@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { LandingPage } from './pages/LandingPage';
+import { AboutPage } from './pages/AboutPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { TreasuryPage } from './pages/TreasuryPage';
 import { AlphaVaultPage } from './pages/AlphaVaultPage';
@@ -72,6 +73,11 @@ function App() {
   // Awam — landing page
   if (path === '/') {
     return <LandingPage />;
+  }
+
+  // Awam — about
+  if (path === '/about') {
+    return <AboutPage />;
   }
 
   // Log masuk / daftar / tukar kata laluan selepas pautan recovery

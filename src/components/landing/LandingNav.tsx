@@ -2,13 +2,15 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { useAuthStore } from '../../store/useAuthStore';
+import { LanguageMenu } from '../LanguageMenu';
 
 const NAV_LINKS = [
-  { label: 'Platform', href: '#platform' },
-  { label: 'Traction', href: '#traction' },
-  { label: 'Technology', href: '#technology' },
-  { label: 'Affiliate', href: '#affiliate' },
-  { label: 'Investors', href: '#investor' },
+  { label: 'Platform', href: '/#platform' },
+  { label: 'Traction', href: '/#traction' },
+  { label: 'Technology', href: '/#technology' },
+  { label: 'Affiliate', href: '/#affiliate' },
+  { label: 'Investors', href: '/#investor' },
+  { label: 'About', href: '/about' },
 ];
 
 export function LandingNav() {
@@ -73,6 +75,7 @@ export function LandingNav() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <LanguageMenu />
           {!authenticated && (
             <a
               href="/login"
