@@ -29,7 +29,7 @@ Skop fail ini: database + RPC sahaja. **Tiada perubahan UI/frontend.**
 | `migrations/20261020200000_auto_trade_engine.sql` | Fasa 13 Real Auto-Trade: langganan $19, kunci Binance tersulit AES-256-GCM, caj 5 kredit, posisi spot, performance fee 10% ke `platform_settlement_vault` |
 | `tests/phase13_auto_trade_engine.test.mjs` | 81 ujian: langganan, kredit, refund, P&L, fee, RLS/GRANT kunci |
 | `migrations/20261020210000_vant_reserve_usd.sql` | Fasa 14 VANT Reserve USD: `numeric(20,2)`, `dodo_payments`, `dodo_topup()`, `credit_topup()` USD, RPC pindahan USD + minimum $5/$10 |
-| `tests/phase14_vant_reserve_usd.test.mjs` | 34 ujian: unit USD, minimum 250/500 kredit, $2 vs $2.50, idempotency NOWPayments/Dodo, admin USD, GRANT |
+| `tests/phase14_vant_reserve_usd.test.mjs` | 35 ujian: unit USD, minimum 250/500 kredit, 200 kredit ditolak, $2 vs $2.50, idempotency NOWPayments/Dodo, admin USD, GRANT |
 | `tests/phase12_ai_credit_affiliate.test.mjs` | 26 ujian: potong kredit AI, baki 0, ledger, referral +10 ke treasury, welcome 50 |
 | `tests/phase12_affiliate_tiered_rewards.test.mjs` | 93 ujian: baseline tiered, backfill akaun lama, +10/+90/$5, idempotency, Founding Affiliate |
 | `tests/phase12_founding_affiliate_backfill.test.mjs` | 16 ujian: backfill 10 rakan sedia ada, had 100, idempotency migrasi |
@@ -242,7 +242,7 @@ Webhook memilih `metadata.amount_usd` → `product_cart[].amount × quantity` �
 `total_amount - tax`. Cukai/fi direkod, bukan dikreditkan. `payment_id` unik
 menjadikan replay Dodo selamat.
 
-**Ujian:** `node supabase/tests/phase14_vant_reserve_usd.test.mjs` (34/34) dan
+**Ujian:** `node supabase/tests/phase14_vant_reserve_usd.test.mjs` (35/35) dan
 `npm run test:dodo` (15/15). Ujian live disahkan pada production: $2.50 total
 dengan $0.50 tax hanya mengkredit **$2.00**; replay menghasilkan `duplicate:true`.
 

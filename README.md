@@ -169,7 +169,7 @@ Secrets yang diperlukan (GitHub → Settings → Secrets and variables → Actio
       (bukan harga daripada klien) dan mengenakan **10% performance fee** atas
       P&L bersih positif ke `platform_settlement_vault`.
   - Ujian: `npm run test:autotrade` (26), `npm run test:db` (termasuk 81 ujian
-    Fasa 13 + 34 ujian Fasa 14), dan `npm run test:dodo` (15).
+    Fasa 13 + 35 ujian Fasa 14), dan `npm run test:dodo` (15).
 
 ## Affiliate & Referral
 

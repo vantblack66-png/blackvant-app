@@ -153,7 +153,7 @@ keserasian. Input USD mesti menghasilkan kredit bulat (gandaan $0.02).
 
 ```bash
 npm run test:dodo    # 15 ujian: signature, amount extraction, tiada rahsia dalam log
-node supabase/tests/phase14_vant_reserve_usd.test.mjs   # 34 ujian DB
+node supabase/tests/phase14_vant_reserve_usd.test.mjs   # 35 ujian DB
 ```
 
 Live verification (production, test user dibersihkan selepas ujian):

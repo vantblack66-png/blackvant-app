@@ -28,7 +28,7 @@ Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
   “Min: 250 Credits ($5)” dan “Min: 500 Credits ($10)” pada kad VANT Reserve.
 - **Toast minimum** — mesej ralat jelas dipaparkan secara automatik apabila jumlah di bawah minimum,
   sebelum butang Pindah ditekan.
-- **Ujian** — 34 ujian PGlite Fasa 14 (termasuk 200 kredit ditolak, $2 vs $2.50, idempotency
+- **Ujian** — 35 ujian PGlite Fasa 14 (termasuk 200 kredit ditolak, $2 vs $2.50, idempotency
   NOWPayments/Dodo) + 15 ujian Dodo (signature, amount extraction, tiada rahsia dalam log).
 - **Terjemahan** — EN, ID, ZH dan ES dikemas kini untuk semua teks baharu.
 

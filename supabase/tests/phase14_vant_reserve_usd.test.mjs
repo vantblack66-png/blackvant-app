@@ -166,6 +166,13 @@ await expectError(
 );
 
 await expectError(
+  'Core: 200 kredit ($4.00) ditolak',
+  `select public.transfer_reserve_to_core(4.00)`,
+  [],
+  'Minimum transfer to Core Node is 250 credits ($5.00)',
+);
+
+await expectError(
   'Alpha: $9.99 ditolak (minimum 500 kredit / $10)',
   `select public.transfer_reserve_to_vault(9.99)`,
   [],
