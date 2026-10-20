@@ -274,7 +274,7 @@ const AdminConsole: React.FC = () => {
         <div className="absolute right-0 top-72 h-[360px] w-[360px] rounded-full bg-accent-primary/[0.03] blur-[100px]" />
       </div>
 
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-bg-base/85 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 pt-[env(safe-area-inset-top)] border-b border-white/10 bg-bg-base/85 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <a

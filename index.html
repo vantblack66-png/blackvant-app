@@ -2,19 +2,122 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
-    <!-- Favicon -->
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
-    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
-    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
-    <link rel="shortcut icon" href="/favicon.ico">
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <!-- App icon / PWA — full-bleed #07070A art, OS handles the mask/rounded corners -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=2">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=2">
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=2">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png?v=2">
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png?v=2">
+    <link rel="icon" type="image/png" sizes="512x512" href="/favicon-512x512.png?v=2">
+    <link rel="shortcut icon" href="/favicon.ico?v=2">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2">
     <link rel="manifest" href="/site.webmanifest">
     <meta name="theme-color" content="#07070A">
+    <meta name="color-scheme" content="dark">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="BlackVant">
+    <meta name="application-name" content="BlackVant">
     <meta name="msapplication-TileColor" content="#07070A">
+    <meta name="msapplication-TileImage" content="/icon-192.png?v=2">
+
+    <!-- Splash logo is on the critical path — fetch it immediately -->
+    <link rel="preload" as="image" href="/branding/logo-mark-384.webp" type="image/webp" fetchpriority="high">
+
+    <style>
+      /* Critical boot styles: no white flash before the bundle/CSS loads. */
+      :root { color-scheme: dark; }
+      html, body { margin: 0; min-height: 100%; background: #07070A; }
+      #bv-boot-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        background: #07070A;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      }
+      #bv-boot-splash .bv-boot-aura {
+        position: absolute;
+        width: min(72vw, 420px);
+        aspect-ratio: 1;
+        border-radius: 9999px;
+        background: radial-gradient(circle, rgba(255, 184, 0, 0.18) 0%, rgba(255, 184, 0, 0.055) 38%, rgba(255, 184, 0, 0) 70%);
+        filter: blur(24px);
+        animation: bv-aura 3.4s ease-in-out infinite;
+      }
+      #bv-boot-splash img {
+        position: relative;
+        width: 104px;
+        height: 104px;
+        object-fit: contain;
+        filter: drop-shadow(0 0 28px rgba(255, 184, 0, 0.38));
+        animation: bv-breathe 3.4s ease-in-out infinite;
+      }
+      #bv-boot-splash .bv-boot-status {
+        position: relative;
+        margin-top: 34px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+      }
+      #bv-boot-splash .bv-boot-status > span:first-child {
+        color: #FFB800;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.34em;
+        text-indent: 0.34em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+      #bv-boot-splash .bv-boot-scan {
+        display: block;
+        width: 64px;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(255, 184, 0, 0.95), transparent);
+        animation: bv-scan 2.2s ease-in-out infinite;
+      }
+      #bv-boot-splash .bv-boot-foot {
+        position: absolute;
+        bottom: max(28px, env(safe-area-inset-bottom));
+        color: rgba(245, 245, 247, 0.26);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+        font-size: 9px;
+        letter-spacing: 0.42em;
+        text-indent: 0.42em;
+        white-space: nowrap;
+      }
+      #bv-boot-splash .bv-boot-foot span { color: rgba(255, 184, 0, 0.55); }
+      @keyframes bv-breathe {
+        0%, 100% { opacity: 0.92; transform: scale(1); }
+        50% { opacity: 1; transform: scale(1.035); }
+      }
+      @keyframes bv-aura {
+        0%, 100% { opacity: 0.72; transform: scale(0.96); }
+        50% { opacity: 1; transform: scale(1.04); }
+      }
+      @keyframes bv-scan {
+        0%, 100% { transform: translateX(-24px); opacity: 0.35; }
+        50% { transform: translateX(24px); opacity: 1; }
+      }
+      @media (min-width: 640px) {
+        #bv-boot-splash img { width: 128px; height: 128px; }
+        #bv-boot-splash .bv-boot-status > span:first-child { font-size: 11px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #bv-boot-splash img,
+        #bv-boot-splash .bv-boot-aura,
+        #bv-boot-splash .bv-boot-scan { animation: none; }
+      }
+    </style>
 
     <!-- SEO / Social -->
     <title>BlackVant — Signal, Not Noise. The Future of AI Fintech.</title>
@@ -51,18 +154,30 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@500;600;700;800&display=swap" rel="stylesheet">
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Instant brand splash — replaced by React as soon as the app mounts. -->
+      <div id="bv-boot-splash" role="status" aria-live="polite" aria-label="Initializing BlackVant">
+        <div class="bv-boot-aura" aria-hidden="true"></div>
+        <img src="/branding/logo-mark-384.webp" alt="" width="112" height="112" fetchpriority="high" decoding="async">
+        <div class="bv-boot-status">
+          <span>INITIALIZING NEURAL ENGINE...</span>
+          <span class="bv-boot-scan" aria-hidden="true"></span>
+        </div>
+        <div class="bv-boot-foot">BLACKVANT <span>//</span> AI FINTECH</div>
+      </div>
+    </div>
     <script>
       /*
        * Bootstrap fallback — hanya bertindak jika bundle utama gagal dimuatkan
        * (contoh: chunk lama selepas deploy baharu) atau React tidak sempat
-       * melekat. Pengguna tidak dibiarkan dengan skrin hitam kosong.
+       * melekat. Splash jenama digantikan dengan mesej yang boleh difahami.
        */
       (function () {
         function showBootFallback() {
           var root = document.getElementById('root');
-          if (!root || root.childElementCount > 0) return;
-          if (document.getElementById('bv-boot-fallback')) return;
+          if (!root || document.getElementById('bv-boot-fallback')) return;
+          // React sudah melekat — jangan ganggu app yang berjalan.
+          if (root.childElementCount > 0 && !document.getElementById('bv-boot-splash')) return;
 
           root.innerHTML =
             '<div id="bv-boot-fallback" role="alert" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#07070A;color:#F5F5F7;font-family:Inter,system-ui,sans-serif;text-align:center">' +

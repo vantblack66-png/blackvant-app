@@ -20,7 +20,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ title, backTo = '/app', ba
   const { t } = useLangStore();
 
   return (
-    <header className="sticky top-0 z-30 h-16 border-b border-white/10 bg-bg-base/90 backdrop-blur">
+    <header className="sticky top-0 z-30 h-[calc(4rem_+_env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] border-b border-white/10 bg-bg-base/90 backdrop-blur">
       <div className="mx-auto flex h-full max-w-5xl items-center justify-between gap-3 px-5">
         <div className="flex items-center gap-3 min-w-0">
           <a

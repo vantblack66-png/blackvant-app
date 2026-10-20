@@ -34,7 +34,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
   };
 
   return (
-    <header className="h-16 flex items-center justify-between gap-3 px-4 md:px-6 border-b border-bg-border bg-bg-base">
+    <header className="h-[calc(4rem_+_env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] flex items-center justify-between gap-3 px-4 md:px-6 border-b border-bg-border bg-bg-base">
       {/* ══ Kiri: menu (mobile) + jenama + aset aktif ══ */}
       <div className="flex items-center gap-3 min-w-0">
         <button

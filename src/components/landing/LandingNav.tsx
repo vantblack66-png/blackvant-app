@@ -36,7 +36,7 @@ export function LandingNav() {
 
   return (
     <header
-      className={`sticky top-0 z-50 transition-colors duration-300 ${
+      className={`sticky top-0 z-50 pt-[env(safe-area-inset-top)] transition-colors duration-300 ${
         scrolled || open
           ? 'border-b border-white/[0.08] bg-[#07070A]/85 backdrop-blur-xl'
           : 'border-b border-transparent bg-transparent'

@@ -63,6 +63,7 @@ export default {
       animation: {
         'ticker': 'ticker 40s linear infinite',
         'pulse-soft': 'pulse-soft 2s ease-in-out infinite',
+        'logo-breathe': 'logo-breathe 3.4s ease-in-out infinite',
         'slide-in': 'slide-in 300ms ease-out',
         'shimmer': 'shimmer 1.5s ease-in-out infinite',
       },
@@ -74,6 +75,10 @@ export default {
         'pulse-soft': {
           '0%, 100%': { opacity: '1' },
           '50%': { opacity: '0.7' },
+        },
+        'logo-breathe': {
+          '0%, 100%': { opacity: '0.92', transform: 'scale(1)' },
+          '50%': { opacity: '1', transform: 'scale(1.035)' },
         },
         'slide-in': {
           '0%': { transform: 'translateX(-10px)', opacity: '0' },
