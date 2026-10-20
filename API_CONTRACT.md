@@ -435,7 +435,7 @@ curl -sS -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
 |---|---|---|
 | `searchUserByEmail` | `GET /admin/users?email=` | Kekal — sama, jika `VITE_HERMES_API_URL` berakhir dengan `/api` |
 | `addCredits` | `POST /admin/users/:id/credits` body `{amount, wallet, reason}` | `POST /admin/add-credits` body `{userId, amount, reason}` |
-| `listUserTransactions` | Belum ada dalam `adminService.ts` | Tambah `GET /admin/users/:id/transactions`; pulangkan `{ userId, count, transactions }` |
+| `listUserTransactions` | Tersedia dalam `adminService.ts` | `GET /admin/users/:id/transactions`; pulangkan `{ userId, count, transactions }` |
 
 > **Penting untuk UI:** `AdminPage` sekarang ada pemilih tiga dompet (VANT Reserve /
 > Core Node / Alpha Vault). Endpoint `POST /api/admin/add-credits` **hanya** menambah
@@ -488,9 +488,9 @@ Pengendalian ralat yang disyorkan:
 npm run test:backend
 ```
 
-- `test:db` — 387 ujian SQL pada Postgres (PGlite), termasuk 65 ujian admin API
-  (39 Fasa 12 + 26 sejarah transaksi Fasa 15) dan 26 ujian credit AI/affiliate:
-  peranan, carian, kredit, ledger, audit, validasi, grant, susunan, had 50.
+- `test:db` — 540 ujian SQL pada Postgres (PGlite), termasuk 26 ujian sejarah
+  transaksi Fasa 15 dan 26 ujian credit AI/affiliate: peranan, carian, kredit,
+  ledger, audit, validasi, grant, susunan, had 50.
 - `test:api` — 53 ujian HTTP admin: 401/403/404/405/422, CORS, validasi body, pemetaan
   ralat, bentuk respons, sejarah transaksi, middleware laluan `/api`, aset hilang,
   dan query parameter.

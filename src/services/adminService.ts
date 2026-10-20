@@ -56,6 +56,12 @@ export interface AddCreditsResult {
   transaction: AdminTransaction;
 }
 
+export interface AdminTransactionsResult {
+  userId: string;
+  count: number;
+  transactions: AdminTransaction[];
+}
+
 /** Ralat API dengan kod HTTP + kod ralat stabil daripada kontrak. */
 export class AdminApiError extends Error {
   readonly status: number;
@@ -152,6 +158,12 @@ async function hermesAddCredits(input: AddCreditsInput): Promise<AddCreditsResul
       reason: input.reason,
     }),
   });
+}
+
+async function hermesListUserTransactions(userId: string): Promise<AdminTransactionsResult> {
+  return request<AdminTransactionsResult>(
+    `/admin/users/${encodeURIComponent(userId)}/transactions`,
+  );
 }
 
 /* -------------------------------------------------------------------------- */
@@ -262,6 +274,11 @@ async function mockAddCredits(input: AddCreditsInput): Promise<AddCreditsResult>
   return { user: cloneUser(user), transaction: { ...transaction } };
 }
 
+async function mockListUserTransactions(userId: string): Promise<AdminTransactionsResult> {
+  await mockDelay();
+  return { userId, count: 0, transactions: [] };
+}
+
 /* -------------------------------------------------------------------------- */
 /* Public API                                                                  */
 /* -------------------------------------------------------------------------- */
@@ -272,4 +289,12 @@ export async function searchUserByEmail(email: string): Promise<AdminUser | null
 
 export async function addCredits(input: AddCreditsInput): Promise<AddCreditsResult> {
   return isHermesConfigured ? hermesAddCredits(input) : mockAddCredits(input);
+}
+
+export async function listUserTransactions(
+  userId: string,
+): Promise<AdminTransactionsResult> {
+  return isHermesConfigured
+    ? hermesListUserTransactions(userId)
+    : mockListUserTransactions(userId);
 }
