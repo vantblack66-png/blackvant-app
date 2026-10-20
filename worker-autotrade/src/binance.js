@@ -93,7 +93,13 @@ function mapExchangeError(status, payload) {
     );
   }
 
-  if (exchangeCode === -2015 || exchangeCode === -1022) {
+  if (
+    exchangeCode === -2008 ||
+    exchangeCode === -2009 ||
+    exchangeCode === -2014 ||
+    exchangeCode === -2015 ||
+    exchangeCode === -1022
+  ) {
     return new BinanceError(
       'exchange_auth_failed',
       422,
@@ -176,6 +182,14 @@ async function binanceFetch(url, init, fetchImpl) {
   }
 
   if (!response.ok) {
+    // Diagnostik selamat: status + content-type sahaja, bukan body/msg Binance.
+    console.warn(
+      JSON.stringify({
+        event: 'binance_http_error',
+        status: response.status,
+        content_type: response.headers.get('content-type') || '',
+      }),
+    );
     throw mapExchangeError(response.status, payload);
   }
 
@@ -226,6 +240,8 @@ export async function signedRequest({
       headers: {
         'X-MBX-APIKEY': apiKey,
         'Content-Type': 'application/x-www-form-urlencoded',
+        Accept: 'application/json',
+        'User-Agent': 'BlackVant-AutoTrade/1.0',
       },
     },
     fetchImpl,

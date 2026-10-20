@@ -3,7 +3,9 @@
  *
  * Routes:
  *   GET    /health
- *   POST   /keys                     (JWT) simpan Binance API key (AES-256-GCM)
+ *   POST   /keys                     (JWT + langganan aktif) simpan Binance API key (AES-256-GCM)
+ *   POST   /connect                  (alias /keys)
+ *   POST   /api/autotrade/connect    (alias /keys)
  *   GET    /keys                     (JWT) status kunci (tiada rahsia)
  *   DELETE /keys                     (JWT) revoke kunci
  *   GET    /status                   (JWT) akses, langganan, posisi
@@ -35,6 +37,7 @@ import {
 const SERVICE = 'blackvant-autotrade';
 const VERSION = '1.0.0';
 const MAX_RAW_BYTES = 32 * 1024;
+const KEY_SAVE_PATHS = new Set(['/keys', '/connect', '/api/autotrade/connect']);
 
 function errorResponse(err, origin, requestId) {
   const appErr = toAppError(err);
@@ -114,9 +117,21 @@ export function createApp({ fetchImpl = (...args) => fetch(...args) } = {}) {
           );
         }
 
-        if (url.pathname === '/keys' && request.method === 'POST') {
+        if (KEY_SAVE_PATHS.has(url.pathname) && request.method === 'POST') {
           requireUserEnv(env);
-          const { user } = await requireUser(request, env, fetchImpl);
+          const { user, token } = await requireUser(request, env, fetchImpl);
+
+          // Gate langganan di edge: jangan panggil Binance/encrypt jika akses
+          // tidak aktif. RPC save_binance_api_key juga menyemak semula di DB.
+          const status = await readUserStatus(env, token, fetchImpl);
+          if (!status.hasAccess) {
+            throw new AppError(
+              'auto_trade_access_required',
+              403,
+              'Langganan auto-trade $19/bulan diperlukan untuk menyambung API Key.',
+            );
+          }
+
           const { body } = await readJsonBody(request);
           const result = await saveUserKey(env, user.id, body, fetchImpl);
           return json(result, 200, origin, { 'X-Request-Id': requestId });

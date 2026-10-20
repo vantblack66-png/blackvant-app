@@ -3,7 +3,7 @@ main = "src/index.js"
 compatibility_date = "2026-10-01"
 
 [vars]
-BINANCE_API_BASE = "https://api.binance.com"
+BINANCE_API_BASE = "https://api-gcp.binance.com"
 AUTOTRADE_KEY_VERSION = "1"
 
 # Secrets (jangan letak nilai di sini):

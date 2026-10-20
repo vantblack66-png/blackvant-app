@@ -44,14 +44,15 @@ Frontend **tidak pernah** memegang secret. Ia hanya:
 | Fail | Tujuan |
 |---|---|
 | `supabase/migrations/20261020200000_auto_trade_engine.sql` | Kolum profil, langganan, kunci tersulit, signal/charge, posisi, platform vault, semua RPC |
-| `supabase/tests/phase13_auto_trade_engine.test.mjs` | 81 ujian PGlite: langganan, kredit, refund, P&L, fee, RLS/GRANT |
+| `supabase/migrations/20261020230000_autotrade_key_subscription_gate.sql` | Gate langganan pada RPC simpan API Key |
+| `supabase/tests/phase13_auto_trade_engine.test.mjs` | 82 ujian PGlite: langganan, kredit, refund, P&L, fee, RLS/GRANT, gate kunci |
 | `worker-autotrade/src/crypto.js` | AES-256-GCM, HMAC, fingerprint |
 | `worker-autotrade/src/binance.js` | Tandatangan Binance, semakan permission, MARKET order, kira fill/fee |
 | `worker-autotrade/src/supabase.js` | RPC service-role / user-JWT |
 | `worker-autotrade/src/auth.js` | HMAC request dalaman + replay window |
 | `worker-autotrade/src/engine.js` | Aliran signal, refund, stop pengguna, langganan |
 | `worker-autotrade/src/index.js` | HTTP routes + CORS + error handling |
-| `tests/worker-autotrade/worker.test.mjs` | 26 ujian: kripto, endpoint, tandatangan, tiada rahsia dalam log |
+| `tests/worker-autotrade/worker.test.mjs` | 28 ujian: kripto, endpoint, gate langganan, tandatangan, tiada rahsia dalam log |
 
 ---
 
@@ -111,7 +112,7 @@ Base URL (cadangan): `https://blackvant-autotrade.blackvant.workers.dev`
 { "ok": true, "service": "blackvant-autotrade", "version": "1.0.0" }
 ```
 
-### `POST /keys` — simpan kunci Binance
+### `POST /keys` (alias `POST /connect`, `POST /api/autotrade/connect`) — simpan kunci Binance
 
 `Authorization: Bearer <Supabase access token>`
 
@@ -119,12 +120,20 @@ Base URL (cadangan): `https://blackvant-autotrade.blackvant.workers.dev`
 { "apiKey": "ABCD...", "secret": "wxyz..." }
 ```
 
+**Prasyarat langganan:** pengguna mesti mempunyai `profiles.has_auto_trade_access = true`
+**dan** `profiles.subscription_expires_at > now()`. Tanpa langganan aktif, worker
+memulangkan `403 auto_trade_access_required` sebelum memanggil Binance atau menyulitkan
+kunci. RPC `save_binance_api_key` menyemak semula syarat yang sama di DB, jadi
+memanggil RPC terus dengan `service_role` juga tidak boleh memintas gate ini.
+
 Worker akan:
-1. semak format 16–128 aksara alfanumerik,
-2. panggil `GET /sapi/v1/account/apiRestrictions` Binance,
-3. **tolak** jika `enableWithdrawals` bukan `false`,
-4. sulitkan `{apiKey, secret}` dengan AES-256-GCM,
-5. simpan ciphertext + fingerprint + hint.
+1. semak langganan aktif (status RPC melalui JWT pengguna),
+2. semak format 16–128 aksara alfanumerik,
+3. panggil `GET /sapi/v1/account/apiRestrictions` Binance,
+4. **tolak** jika `enableWithdrawals` bukan `false`,
+5. sulitkan `{apiKey, secret}` dengan AES-256-GCM (IV rawak 12 bait, tag 128-bit,
+   AAD terikat kepada `user_id` + `key_version`),
+6. simpan ciphertext + IV + fingerprint + hint sahaja. Tiada plaintext disimpan.
 
 Respons (tiada rahsia, tiada ciphertext):
 
@@ -150,6 +159,7 @@ Ralat penting:
 | HTTP | `error` | Maksud |
 |---|---|---|
 | 401 | `unauthorized` | Tiada/tamat JWT |
+| 403 | `auto_trade_access_required` | Tiada langganan auto-trade aktif |
 | 422 | `invalid_api_key_format` | Format salah |
 | 422 | `api_key_invalid` | Binance menolak kunci |
 | 422 | `api_key_read_required` | Tiada Read |
@@ -450,6 +460,12 @@ npx wrangler deploy
 
 Worker production: `https://blackvant-autotrade.blackvant.workers.dev`
 
+`wrangler.toml` menetapkan `BINANCE_API_BASE=https://api-gcp.binance.com`.
+Jangan tukar kembali kepada `api.binance.com`: dari egress Cloudflare Workers ia
+memulangkan `403 text/html` (WAF Binance), lalu dipetakan sebagai `502 exchange_error`.
+`api-gcp.binance.com` disahkan memulangkan JSON Binance biasa dari Worker (kunci palsu
+→ `-2008`, dipetakan kepada `422 api_key_invalid`).
+
 Jangan letak nilai secret dalam `wrangler.toml`.
 
 ### 7.3 Frontend & pembayaran
@@ -481,8 +497,8 @@ semak `minNotional` pasangan).
 ## 8. Ujian
 
 ```bash
-npm run test:autotrade   # 26/26
-npm run test:db          # termasuk phase13: 81/81
+npm run test:autotrade   # 28/28
+npm run test:db          # termasuk phase13: 82/82
 npm run test:backend     # semua suite backend
 npm run build            # TypeScript + Vite
 ```
@@ -491,12 +507,13 @@ Keputusan sesi ini:
 
 | Suite | Keputusan |
 |---|---|
-| `phase13_auto_trade_engine.test.mjs` | **81/81 lulus** |
-| `tests/worker-autotrade/worker.test.mjs` | **26/26 lulus** |
-| `npm run test:db` (9 suite) | **407/407 lulus** |
-| `npm run test:payments` | **10/10 lulus** |
-| `npm run test:api` | **28/28 lulus** |
+| `phase13_auto_trade_engine.test.mjs` | **82/82 lulus** |
+| `tests/worker-autotrade/worker.test.mjs` | **29/29 lulus** |
+| `npm run test:db` (11 suite) | **469/469 lulus** |
+| `npm run test:payments` | **14/14 lulus** |
+| `npm run test:api` | **53/53 lulus** |
 | `npm run test:worker` | **15/15 lulus** |
+| `npm run test:dodo` | **21/21 lulus** |
 | `npm run build` | lulus |
 
 Ujian phase13 merangkumi: langganan idempotent + sambungan tempoh, akses luput,

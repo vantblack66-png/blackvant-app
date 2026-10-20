@@ -15,7 +15,7 @@ import {
   hmacSha256Hex,
   apiKeyFingerprint,
 } from '../../worker-autotrade/src/crypto.js';
-import { assertKeyPermissions, splitSymbol, toSpotSymbol } from '../../worker-autotrade/src/binance.js';
+import { assertKeyPermissions, getApiRestrictions, splitSymbol, toSpotSymbol } from '../../worker-autotrade/src/binance.js';
 import { validateSignal } from '../../worker-autotrade/src/engine.js';
 
 const USER_ID = '11111111-1111-1111-1111-111111111111';
@@ -44,8 +44,18 @@ function jsonRes(body, status = 200) {
   });
 }
 
-function makeFetch({ rpc = {}, authUser = { id: USER_ID }, order, restrictions, ticker } = {}) {
+function makeFetch({ rpc = {}, authUser = { id: USER_ID }, order, restrictions, ticker, hasAccess = true } = {}) {
   const calls = [];
+  const rpcImpl = {
+    // Lalai: pengguna mempunyai langganan aktif. Ujian gate boleh override.
+    get_auto_trade_status: () => [
+      {
+        out_has_access: hasAccess,
+        out_subscription_expires_at: hasAccess ? '2099-01-01T00:00:00Z' : '2020-01-01T00:00:00Z',
+      },
+    ],
+    ...rpc,
+  };
 
   const fetchImpl = async (url, init = {}) => {
     const u = new URL(String(url));
@@ -62,7 +72,7 @@ function makeFetch({ rpc = {}, authUser = { id: USER_ID }, order, restrictions, 
 
       if (u.pathname.startsWith('/rest/v1/rpc/')) {
         const name = u.pathname.split('/').pop();
-        const fn = rpc[name];
+        const fn = rpcImpl[name];
         if (!fn) return jsonRes({ message: `rpc_not_stubbed:${name}` }, 500);
         const out = fn(body);
         if (out && typeof out === 'object' && out.__status) {
@@ -255,6 +265,23 @@ test('permissions: withdraw=true ditolak, flag hilang ditolak', () => {
   assert.equal(ok.trade, true);
 });
 
+test('getApiRestrictions: -2008 invalid key → api_key_invalid 422', async () => {
+  const fetchImpl = async () =>
+    new Response(JSON.stringify({ code: -2008, msg: 'Invalid Api-Key ID.' }), {
+      status: 400,
+      headers: { 'Content-Type': 'application/json' },
+    });
+
+  await assert.rejects(
+    getApiRestrictions({ apiKey: API_KEY, secret: API_SECRET, env: ENV, fetchImpl }),
+    (err) => {
+      assert.equal(err.code, 'api_key_invalid');
+      assert.equal(err.status, 422);
+      return true;
+    },
+  );
+});
+
 test('splitSymbol memilih quote terpanjang', () => {
   assert.deepEqual(splitSymbol('BTCUSDT'), { base: 'BTC', quote: 'USDT' });
   assert.deepEqual(splitSymbol('ETHBTC'), { base: 'ETH', quote: 'BTC' });
@@ -283,6 +310,67 @@ test('POST /keys: 401 tanpa JWT', async () => {
     ENV,
   );
   assert.equal(res.status, 401);
+});
+
+test('POST /keys: langganan tidak aktif → 403 sebelum Binance dan simpan', async () => {
+  let saved = false;
+  const { fetchImpl, calls } = makeFetch({
+    hasAccess: false,
+    rpc: {
+      save_binance_api_key: () => {
+        saved = true;
+        return true;
+      },
+    },
+  });
+
+  const res = await makeApp(fetchImpl).fetch(
+    userRequest('/keys', {
+      method: 'POST',
+      body: JSON.stringify({ apiKey: API_KEY, secret: API_SECRET }),
+    }),
+    ENV,
+  );
+
+  assert.equal(res.status, 403);
+  assert.equal((await res.json()).error, 'auto_trade_access_required');
+  assert.equal(saved, false);
+  assert.equal(calls.filter((c) => c.url.includes('binance')).length, 0);
+  assert.ok(calls.some((c) => c.url.includes('/rpc/get_auto_trade_status')));
+});
+
+test('POST /connect dan /api/autotrade/connect: alias berfungsi', async () => {
+  for (const path of ['/connect', '/api/autotrade/connect']) {
+    let saved = false;
+    const { fetchImpl } = makeFetch({
+      rpc: {
+        save_binance_api_key: () => {
+          saved = true;
+          return true;
+        },
+      },
+    });
+
+    const unauth = await makeApp(fetchImpl).fetch(
+      new Request(`https://auto.test${path}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ apiKey: API_KEY, secret: API_SECRET }),
+      }),
+      ENV,
+    );
+    assert.equal(unauth.status, 401, `${path} tanpa JWT`);
+
+    const res = await makeApp(fetchImpl).fetch(
+      userRequest(path, {
+        method: 'POST',
+        body: JSON.stringify({ apiKey: API_KEY, secret: API_SECRET }),
+      }),
+      ENV,
+    );
+    assert.equal(res.status, 200, `${path} dengan JWT aktif`);
+    assert.equal(saved, true);
+  }
 });
 
 test('POST /keys: format tidak sah ditolak sebelum Binance', async () => {
@@ -339,7 +427,7 @@ test('POST /keys: simpan ciphertext, respons tanpa rahsia, log bersih', async ()
   console.error = (...args) => logs.push(args.join(' '));
 
   try {
-    const { fetchImpl } = makeFetch({
+    const { fetchImpl, calls } = makeFetch({
       rpc: {
         save_binance_api_key: (body) => {
           saveBody = body;
@@ -372,6 +460,11 @@ test('POST /keys: simpan ciphertext, respons tanpa rahsia, log bersih', async ()
     assert.ok(saveBody, 'RPC save mesti dipanggil');
     assert.ok(!JSON.stringify(saveBody).includes(API_SECRET));
     assert.ok(!JSON.stringify(saveBody).includes(API_KEY));
+
+    const statusIdx = calls.findIndex((c) => c.url.includes('/rpc/get_auto_trade_status'));
+    const binanceIdx = calls.findIndex((c) => c.url.includes('apiRestrictions'));
+    assert.ok(statusIdx >= 0, 'status langganan mesti disemak');
+    assert.ok(binanceIdx > statusIdx, 'gate langganan mesti sebelum panggilan Binance');
 
     const decoded = await decryptJson(
       {

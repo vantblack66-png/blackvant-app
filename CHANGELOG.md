@@ -16,6 +16,25 @@ Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
   dan 14 ujian HTTP baharu (53 ujian API admin). Disahkan live: admin `200`,
   bukan admin `403`, tanpa token `401`.
 
+### Added — Auto-Trade API Key Endpoint Hardening
+- **Gate langganan** — `POST /keys` (alias `POST /connect` dan
+  `POST /api/autotrade/connect`) kini menyemak `has_auto_trade_access` **dan**
+  `subscription_expires_at > now()` sebelum memanggil Binance atau menyulitkan
+  kunci. Tanpa langganan aktif: `403 auto_trade_access_required`.
+- **Pertahanan di DB** — migrasi `20261020230000_autotrade_key_subscription_gate.sql`
+  mengemas kini `save_binance_api_key` supaya menolak pengguna tanpa langganan
+  walaupun RPC dipanggil terus dengan `service_role`.
+- **Penyulitan disahkan** — AES-256-GCM, IV rawak 12 bait, tag 128-bit, AAD
+  terikat kepada `user_id` + `key_version`; hanya ciphertext/IV disimpan.
+  Jadual `binance_api_keys` tiada kolum plaintext dan tiada GRANT kepada
+  `anon`/`authenticated`.
+- **Binance egress** — `BINANCE_API_BASE` ditukar kepada
+  `https://api-gcp.binance.com`; `api.binance.com` memulangkan `403 text/html`
+  dari Cloudflare Workers. Kunci palsu kini dipetakan dengan betul kepada
+  `422 api_key_invalid` (kod Binance `-2008`).
+- **Ujian** — phase13 `82/82`, worker `29/29`; termasuk 403 sebelum Binance,
+  ciphertext round-trip, tiada rahsia dalam respons/log, dan gate DB.
+
 ### Fixed — Cloudflare Pages routing & stale chunk
 - **`_redirects` sahaja untuk SPA fallback** — Cloudflare Pages tidak menyokong
   status 404 dalam `_redirects`; menambah peraturan 404 menyebabkan seluruh fail

@@ -20,6 +20,9 @@ import { fileURLToPath } from 'node:url';
 const MIGRATION = fileURLToPath(
   new URL('../migrations/20261020200000_auto_trade_engine.sql', import.meta.url),
 );
+const GATE_MIGRATION = fileURLToPath(
+  new URL('../migrations/20261020230000_autotrade_key_subscription_gate.sql', import.meta.url),
+);
 
 const db = new PGlite();
 const results = [];
@@ -94,9 +97,10 @@ await db.exec(`
 
 try {
   await db.exec(fs.readFileSync(MIGRATION, 'utf8'));
-  check('migrasi Fasa 13 apply', true);
+  await db.exec(fs.readFileSync(GATE_MIGRATION, 'utf8'));
+  check('migrasi Fasa 13 + gate langganan apply', true);
 } catch (err) {
-  check('migrasi Fasa 13 apply', false, err.message.split('\n')[0]);
+  check('migrasi Fasa 13 + gate langganan apply', false, err.message.split('\n')[0]);
   console.error(err);
   process.exit(1);
 }
@@ -109,6 +113,7 @@ await db.exec(`grant all on all sequences in schema public to service_role`);
 // Migrasi mesti selamat dijalankan semula (drop/create fungsi, IF NOT EXISTS).
 try {
   await db.exec(fs.readFileSync(MIGRATION, 'utf8'));
+  await db.exec(fs.readFileSync(GATE_MIGRATION, 'utf8'));
   check('migrasi Fasa 13 idempotent (run kedua)', true);
 } catch (err) {
   check('migrasi Fasa 13 idempotent (run kedua)', false, err.message.split('\n')[0]);
@@ -426,6 +431,21 @@ await expectError(
 
 // ── 10. Kunci Binance & RLS ─────────────────────────────────────────────────
 const fp = 'a'.repeat(32);
+
+// Langganan U1 masih luput di sini: simpan kunci mesti ditolak di DB.
+await expectError(
+  'kunci: langganan luput tidak boleh simpan',
+  `select public.save_binance_api_key($1,$2,$3,1,'abcd',$4,'{"read":true,"trade":true,"withdraw":false}'::jsonb)`,
+  [U1, 'A'.repeat(48), 'B'.repeat(16), fp],
+  'auto_trade_access_required',
+);
+
+// Aktifkan semula sebelum ujian simpan kunci yang sah.
+await db.query(
+  `update public.profiles set has_auto_trade_access=true, subscription_expires_at=now()+interval '30 days' where id=$1`,
+  [U1],
+);
+
 await db.query(
   `select public.save_binance_api_key($1,$2,$3,1,'abcd',$4,'{"read":true,"trade":true,"withdraw":false}'::jsonb)`,
   [U1, 'A'.repeat(48), 'B'.repeat(16), fp],

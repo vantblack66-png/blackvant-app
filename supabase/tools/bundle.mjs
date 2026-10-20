@@ -27,6 +27,7 @@ const files = [
         'migrations/20261020200000_auto_trade_engine.sql',
         'migrations/20261020210000_vant_reserve_usd.sql',
         'migrations/20261020220000_admin_user_transactions.sql',
+        'migrations/20261020230000_autotrade_key_subscription_gate.sql',
       ]
     : []),
   'migrations/20261019130000_active_bots_asset_usdbrl.sql',
