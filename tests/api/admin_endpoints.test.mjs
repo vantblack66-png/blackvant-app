@@ -558,13 +558,27 @@ test('GET /api/admin/users/:id/transactions', async (t) => {
   });
 });
 
-test('middleware tidak menelan laluan API/admin', async (t) => {
+test('middleware: laluan API/aset/app tidak ditelan', async (t) => {
   const next = async () => new Response('next', { status: 200 });
+
+  await t.test('/dashboard?ref=ABC → 301 /app?ref=ABC', async () => {
+    const res = await middleware({
+      request: new Request('https://app.test/dashboard?ref=ABC'),
+      env: {},
+      next,
+    });
+    assert.equal(res.status, 301);
+    assert.equal(res.headers.get('location'), 'https://app.test/app?ref=ABC');
+  });
 
   for (const path of [
     '/api/admin/users',
     '/api/admin/add-credits',
     `/api/admin/users/${USER_ID}/transactions`,
+    '/api/does-not-exist',
+    '/index.html',
+    '/assets/index-abc123.js',
+    '/app?tab=history&x=1',
     '/admin',
   ]) {
     await t.test(`${path} → context.next()`, async () => {
@@ -577,4 +591,99 @@ test('middleware tidak menelan laluan API/admin', async (t) => {
       assert.equal(await res.text(), 'next');
     });
   }
+
+  await t.test('aset hilang (SPA rewrite HTML 200) → 404 no-store', async () => {
+    const res = await middleware({
+      request: new Request('https://app.test/assets/index-OLD.js'),
+      env: {},
+      next: async () =>
+        new Response('<!doctype html><html></html>', {
+          status: 200,
+          headers: {
+            'Content-Type': 'text/html; charset=utf-8',
+            'Cache-Control': 'public, max-age=31536000, immutable',
+          },
+        }),
+    });
+    assert.equal(res.status, 404);
+    assert.equal(res.headers.get('content-type'), 'text/plain; charset=utf-8');
+    assert.equal(res.headers.get('cache-control'), 'no-store');
+  });
+
+  await t.test('aset sebenar JS → lulus tanpa diubah', async () => {
+    const res = await middleware({
+      request: new Request('https://app.test/assets/index-abc123.js'),
+      env: {},
+      next: async () =>
+        new Response('console.log(1)', {
+          status: 200,
+          headers: { 'Content-Type': 'application/javascript' },
+        }),
+    });
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('content-type'), 'application/javascript');
+    assert.equal(await res.text(), 'console.log(1)');
+  });
+
+  await t.test('API tiada (SPA rewrite HTML 200) → 404 JSON', async () => {
+    const res = await middleware({
+      request: new Request('https://app.test/api/does-not-exist'),
+      env: {},
+      next: async () =>
+        new Response('<!doctype html><html></html>', {
+          status: 200,
+          headers: { 'Content-Type': 'text/html; charset=utf-8' },
+        }),
+    });
+    assert.equal(res.status, 404);
+    assert.equal(res.headers.get('content-type'), 'application/json; charset=utf-8');
+    assert.equal(res.headers.get('cache-control'), 'no-store');
+    assert.equal((await res.json()).error, 'not_found');
+  });
+
+  await t.test('API tiada (405 tanpa Allow) → 404 JSON', async () => {
+    const res = await middleware({
+      request: new Request('https://app.test/api/does-not-exist', { method: 'POST' }),
+      env: {},
+      next: async () => new Response('Method Not Allowed', { status: 405 }),
+    });
+    assert.equal(res.status, 404);
+    assert.equal(res.headers.get('content-type'), 'application/json; charset=utf-8');
+    assert.equal((await res.json()).error, 'not_found');
+  });
+
+  await t.test('API sah → lulus tanpa diubah', async () => {
+    const res = await middleware({
+      request: new Request('https://app.test/api/admin/users'),
+      env: {},
+      next: async () =>
+        new Response(JSON.stringify({ ok: true }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json; charset=utf-8' },
+        }),
+    });
+    assert.equal(res.status, 200);
+    assert.equal((await res.json()).ok, true);
+  });
+
+  await t.test('laluan tidak dikenali → 404 shell dengan noindex', async () => {
+    const res = await middleware({
+      request: new Request('https://app.test/tiada-laluan?x=1'),
+      env: {
+        ASSETS: {
+          fetch: async (url) =>
+            new Response(`shell:${new URL(url).pathname}`, {
+              status: 200,
+              headers: { 'Content-Type': 'text/html' },
+            }),
+        },
+      },
+      next,
+    });
+    assert.equal(res.status, 404);
+    assert.equal(res.headers.get('content-type'), 'text/html; charset=utf-8');
+    assert.equal(res.headers.get('x-robots-tag'), 'noindex');
+    assert.equal(res.headers.get('cache-control'), 'no-store');
+    assert.equal(await res.text(), 'shell:/index.html');
+  });
 });

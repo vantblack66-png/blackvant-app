@@ -13,8 +13,27 @@ Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
   semakan `public.is_admin()` di DB, had keras 50 baris, dan grant `authenticated`
   sahaja (`anon` ditolak). Indeks `ledger_user_created_idx` digunakan.
 - **Kontrak & ujian** — `API_CONTRACT.md` §5 dikemas kini; 26 ujian SQL Fasa 15
-  dan 14 ujian HTTP baharu (42 ujian API admin). Disahkan live: admin `200`,
+  dan 14 ujian HTTP baharu (53 ujian API admin). Disahkan live: admin `200`,
   bukan admin `403`, tanpa token `401`.
+
+### Fixed — Cloudflare Pages routing & stale chunk
+- **`_redirects` sahaja untuk SPA fallback** — Cloudflare Pages tidak menyokong
+  status 404 dalam `_redirects`; menambah peraturan 404 menyebabkan seluruh fail
+  diabaikan dan semua laluan app menjadi 404. Fail kini kembali kepada satu
+  peraturan `/* /index.html 200`.
+- **Chunk lama tidak lagi menerima HTML 200** — middleware mengesan respons HTML
+  200 pada `/assets/*` yang tiada dan menukarnya kepada `404 text/plain` dengan
+  `Cache-Control: no-store`. Sebelum ini HTML tersebut di-cache `immutable`
+  selama setahun di bawah URL `.js`, punca ralat "stale chunk".
+- **API tidak dikenali** — `GET`/`POST` ke `/api/*` yang tiada kini `404 JSON`
+  (`no-store`), bukan shell SPA `200`.
+- **`/index.html`** — ditambah pada regex fail; Pages memulangkan `308` ke `/`
+  dan mengekalkan query string (sebelum ini middleware memulangkan `404`).
+- **Query parameter** — `/dashboard?ref=ABC` kini `301` ke `/app?ref=ABC`
+  (query tidak lagi hilang); laluan app dengan query kekal `200` melalui
+  SPA fallback.
+- **Ujian** — 11 ujian middleware baharu: aset hilang, aset sebenar, API tiada,
+  API sah, query parameter, dan laluan tidak dikenali.
 
 ## [1.26.0] - 2026-10-20
 

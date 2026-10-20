@@ -1,3 +1,9 @@
-# SPA fallback — semua laluan dihantar ke index.html
-# Berfungsi untuk Netlify & Cloudflare Pages (fail ini berada dalam folder output)
+# SPA fallback — semua laluan aplikasi dihantar ke index.html.
+# Berfungsi untuk Netlify & Cloudflare Pages (fail ini berada dalam folder output).
+#
+# Cloudflare Pages hanya menyokong 301/302/303/307/308 (redirect) dan 200
+# (rewrite/proxy). Status 404 TIDAK disokong di sini; jika dimasukkan, seluruh
+# fail _redirects diabaikan. Permintaan aset yang tiada ditangani oleh
+# functions/_middleware.js (lihat pemeriksaan content-type) supaya chunk lama
+# tidak menerima HTML 200.
 /*    /index.html   200
