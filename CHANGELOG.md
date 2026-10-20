@@ -19,6 +19,9 @@ Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 - **Modal Top-Up dua tab** — **Crypto (NOWPayments)** dan **Card / Apple Pay (Dodo)**.
   Tab Dodo menawarkan pakej **$2 (100 kredit)**, $5 (250), $10 (500), $25 (1,250) dan $50 (2,500),
   dengan $2 dipilih secara lalai.
+- **Custom amount** — kad pakej besar digantikan dengan **quick select chips** ($10, $25, $50, $100, $500)
+  dan input USD tersuai dengan simbol `$`. Minimum kekal **$2**; jumlah tersuai digunakan untuk
+  kedua-dua checkout Crypto dan Card.
 - **Disclaimer Dodo** — “Note: Additional taxes and gateway fees will be calculated at checkout.”
   dan nota bahawa VANT Reserve dikreditkan dengan jumlah asas, bukan jumlah termasuk cukai/fi.
 - **Checkout Dodo** — butang **Pay with Card** memanggil `POST /api/dodo/checkout` dan mengalihkan

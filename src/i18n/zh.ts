@@ -253,6 +253,11 @@ export const zhOverrides: Record<string, unknown> = {
       select: '选择',
       working: '正在创建账单…',
       providerLabel: '支付方式',
+      customAmount: '自定义金额（USD）',
+      quickSelect: '快捷选择',
+      minAmountError: '最低充值 $2.00。',
+      invalidAmountError: '请输入有效的 USD 金额（最多 2 位小数）。',
+      payWithCrypto: '加密货币支付',
       providers: {
         crypto: '加密货币 (NOWPayments)',
         dodo: '银行卡 / Apple Pay (Dodo)',

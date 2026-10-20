@@ -1,9 +1,13 @@
 /**
  * BlackVant Payments Worker
- * - POST /invoice  → cipta invoice NOWPayments (perlu Supabase JWT)
- * - POST /webhook  → terima IPN NOWPayments, kredit top-up + bonus affiliate
- *                    (HMAC-SHA512, idempotent)
+ * - POST /invoice               → cipta invoice NOWPayments (perlu Supabase JWT)
+ * - POST /api/nowpayments/invoice → alias yang sama
+ * - POST /webhook               → terima IPN NOWPayments, kredit top-up + bonus affiliate
+ *                                  (HMAC-SHA512, idempotent)
  * - GET  /health
+ *
+ * Body invoice: { amount: 10000 } (USD, min $2, tiada max bisnes) atau
+ * { package: 'p10' } untuk pakej lama.
  *
  * Secrets (Cloudflare):
  *   NOWPAYMENTS_API_KEY, NOWPAYMENTS_IPN_SECRET,
@@ -23,6 +27,29 @@ const PACKAGES = {
 };
 
 const SUBSCRIPTION_PREFIX = 'bvsub_';
+
+/**
+ * Dynamic USD amount: min $2, no business maximum. The only ceiling is the
+ * safe-integer limit for cents. Returns usd rounded to 2 decimals.
+ */
+function parseDynamicAmount(value) {
+  const amount = Number(value);
+  if (!Number.isFinite(amount) || amount < 2) {
+    return { ok: false, message: 'Minimum $2.00.' };
+  }
+
+  const normalized = Number(amount.toFixed(2));
+  if (normalized !== amount) {
+    return { ok: false, message: 'Maximum 2 decimal places.' };
+  }
+
+  const cents = Math.round(normalized * 100);
+  if (!Number.isSafeInteger(cents)) {
+    return { ok: false, message: 'Amount is too large to process safely.' };
+  }
+
+  return { ok: true, usd: normalized };
+}
 
 const ALLOWED_ORIGINS = [
   'https://blackvant.space',
@@ -84,7 +111,23 @@ async function handleInvoice(request, env) {
     return json({ error: 'invalid_body' }, 400, origin);
   }
 
-  const pkg = PACKAGES[body && body.package];
+  // Pakej lama masih disokong. Untuk top-up, `amount` dinamik mengatasi
+  // `package`; `premium` kekal sebagai langganan $19.
+  const requestedPackage = body && body.package;
+  let pkg = null;
+
+  if (requestedPackage === 'premium') {
+    pkg = PACKAGES.premium;
+  } else if (body && body.amount !== undefined) {
+    const parsed = parseDynamicAmount(body.amount);
+    if (!parsed.ok) {
+      return json({ error: 'invalid_amount', message: parsed.message }, 422, origin);
+    }
+    pkg = { usd: parsed.usd, credits: Math.round(parsed.usd * 50) };
+  } else {
+    pkg = PACKAGES[requestedPackage];
+  }
+
   if (!pkg) return json({ error: 'invalid_package' }, 400, origin);
 
   const isSubscription = pkg.plan === 'real_trading';
@@ -335,7 +378,10 @@ export default {
       return json({ ok: true, service: 'blackvant-payments' }, 200, origin);
     }
 
-    if (url.pathname === '/invoice' && request.method === 'POST') {
+    if (
+      (url.pathname === '/invoice' || url.pathname === '/api/nowpayments/invoice') &&
+      request.method === 'POST'
+    ) {
       return handleInvoice(request, env);
     }
 

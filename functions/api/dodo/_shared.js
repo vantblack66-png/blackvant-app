@@ -118,6 +118,45 @@ export function roundMoney(value) {
   return Math.round((Number(value) + Number.EPSILON) * 100) / 100;
 }
 
+/**
+ * Parse a dynamic USD amount for checkout/invoice creation.
+ *
+ * There is deliberately no business maximum: large custom top-ups (e.g.
+ * $10,000) are allowed. The only ceiling is the safe-integer limit for cents,
+ * which is a technical bound (~$90 trillion), not a product limit.
+ */
+export function parseUsdAmount(value, { min = 2 } = {}) {
+  const amount = Number(value);
+  if (!Number.isFinite(amount) || amount < min) {
+    return {
+      ok: false,
+      error: 'invalid_amount',
+      message: `Minimum $${Number(min).toFixed(2)}.`,
+    };
+  }
+
+  // Reject more than 2 decimal places without floating-point surprises.
+  const normalized = Number(amount.toFixed(2));
+  if (normalized !== amount) {
+    return {
+      ok: false,
+      error: 'invalid_amount',
+      message: 'Maximum 2 decimal places.',
+    };
+  }
+
+  const cents = Math.round(normalized * 100);
+  if (!Number.isSafeInteger(cents)) {
+    return {
+      ok: false,
+      error: 'invalid_amount',
+      message: 'Amount is too large to process safely.',
+    };
+  }
+
+  return { ok: true, usd: normalized, cents };
+}
+
 function isUuid(value) {
   return typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 }

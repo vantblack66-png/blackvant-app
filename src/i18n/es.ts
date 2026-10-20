@@ -253,6 +253,11 @@ export const esOverrides: Record<string, unknown> = {
       select: 'Seleccionar',
       working: 'Creando factura…',
       providerLabel: 'Método de pago',
+      customAmount: 'Importe personalizado (USD)',
+      quickSelect: 'Selección rápida',
+      minAmountError: 'La recarga mínima es $2.00.',
+      invalidAmountError: 'Introduce un importe USD válido con un máximo de 2 decimales.',
+      payWithCrypto: 'Pagar con cripto',
       providers: {
         crypto: 'Cripto (NOWPayments)',
         dodo: 'Tarjeta / Apple Pay (Dodo)',

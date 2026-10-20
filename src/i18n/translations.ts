@@ -288,6 +288,11 @@ const id = {
         select: 'Pilih',
         working: 'Membuat invoice…',
         providerLabel: 'Kaedah pembayaran',
+        customAmount: 'Jumlah tersuai (USD)',
+        quickSelect: 'Pilih pantas',
+        minAmountError: 'Top-up minimum ialah $2.00.',
+        invalidAmountError: 'Masukkan jumlah USD yang sah dengan maksimum 2 tempat perpuluhan.',
+        payWithCrypto: 'Bayar dengan Kripto',
         providers: {
           crypto: 'Kripto (NOWPayments)',
           dodo: 'Kad / Apple Pay (Dodo)'
@@ -1009,6 +1014,11 @@ const en = {
         select: 'Select',
         working: 'Creating invoice…',
         providerLabel: 'Payment method',
+        customAmount: 'Custom amount (USD)',
+        quickSelect: 'Quick select',
+        minAmountError: 'Minimum top-up is $2.00.',
+        invalidAmountError: 'Enter a valid USD amount with up to 2 decimal places.',
+        payWithCrypto: 'Pay with Crypto',
         providers: {
           crypto: 'Crypto (NOWPayments)',
           dodo: 'Card / Apple Pay (Dodo)'

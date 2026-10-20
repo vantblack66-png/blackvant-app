@@ -14,7 +14,7 @@ export interface InvoiceResult {
   error?: string;
 }
 
-async function requestInvoice(body: Record<string, string>): Promise<InvoiceResult> {
+async function requestInvoice(body: Record<string, unknown>): Promise<InvoiceResult> {
   if (!supabase) return { error: 'not_configured' };
 
   const { data } = await supabase.auth.getSession();
@@ -39,8 +39,20 @@ async function requestInvoice(body: Record<string, string>): Promise<InvoiceResu
   }
 }
 
-export async function createTopUpInvoice(pkg: CreditPackage): Promise<InvoiceResult> {
-  return requestInvoice({ package: pkg });
+export async function createTopUpInvoice(pkg: CreditPackage): Promise<InvoiceResult>;
+export async function createTopUpInvoice(amount: number): Promise<InvoiceResult>;
+export async function createTopUpInvoice(
+  pkgOrAmount: CreditPackage | number,
+): Promise<InvoiceResult> {
+  if (typeof pkgOrAmount === 'number') {
+    return requestInvoice({ amount: String(pkgOrAmount) });
+  }
+  return requestInvoice({ package: pkgOrAmount });
+}
+
+/** Top-up Crypto dengan jumlah tersuai (USD). */
+export async function createCustomTopUpInvoice(amount: number): Promise<InvoiceResult> {
+  return requestInvoice({ amount });
 }
 
 /** Invoice langganan Real Trading — $19/bulan (diproses oleh Worker). */

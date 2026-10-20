@@ -1,26 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Apple, Bitcoin, Check, CreditCard, Loader2, X } from 'lucide-react';
+import { Apple, Bitcoin, CreditCard, Loader2, X } from 'lucide-react';
 import { useLangStore } from '../store/useLangStore';
-import { createDodoCheckout, createTopUpInvoice } from '../services/paymentService';
-import type { CreditPackage } from '../services/paymentService';
+import {
+  createCustomTopUpInvoice,
+  createDodoCheckout,
+} from '../services/paymentService';
 
-const CRYPTO_PACKAGES: ReadonlyArray<{ id: CreditPackage; usd: number; credits: number }> = [
-  { id: 'p2', usd: 2, credits: 100 },
-  { id: 'p5', usd: 5, credits: 250 },
-  { id: 'p10', usd: 10, credits: 500 },
-  { id: 'p25', usd: 25, credits: 1250 },
-  { id: 'p50', usd: 50, credits: 2500 },
-];
-
-/** Kadar tukaran VANT Reserve: $1 = 50 kredit. */
+const QUICK_AMOUNTS = [10, 25, 50, 100, 500] as const;
+const MIN_USD = 2;
 const CREDITS_PER_USD = 50;
-
-const DODO_AMOUNTS = [2, 5, 10, 25, 50] as const;
-
-const DODO_PACKAGES: ReadonlyArray<{ amount: number; credits: number }> = DODO_AMOUNTS.map(
-  (amount) => ({ amount, credits: amount * CREDITS_PER_USD }),
-);
 
 type Provider = 'crypto' | 'dodo';
 
@@ -31,14 +20,15 @@ interface TopUpModalProps {
 
 /**
  * Modal Top-Up VANT Reserve.
- * - Crypto: NOWPayments (pakej kredit)
- * - Card / Apple Pay: Dodo Payments (USD, minimum $2)
+ * - Crypto: NOWPayments (custom USD amount)
+ * - Card / Apple Pay: Dodo Payments (custom USD amount, minimum $2)
  */
 export const TopUpModal: React.FC<TopUpModalProps> = ({ open, onClose }) => {
   const { t } = useLangStore();
   const [provider, setProvider] = useState<Provider>('crypto');
-  const [dodoAmount, setDodoAmount] = useState(2);
-  const [pending, setPending] = useState<string | null>(null);
+  const [amount, setAmount] = useState('10');
+  const [touched, setTouched] = useState(false);
+  const [pending, setPending] = useState<Provider | null>(null);
   const [error, setError] = useState<string | null>(null);
   const redirecting = useRef(false);
 
@@ -54,7 +44,8 @@ export const TopUpModal: React.FC<TopUpModalProps> = ({ open, onClose }) => {
   useEffect(() => {
     if (open) {
       setProvider('crypto');
-      setDodoAmount(2);
+      setAmount('10');
+      setTouched(false);
       setPending(null);
       setError(null);
       redirecting.current = false;
@@ -63,37 +54,55 @@ export const TopUpModal: React.FC<TopUpModalProps> = ({ open, onClose }) => {
 
   if (!open) return null;
 
-  const selectedDodo =
-    DODO_PACKAGES.find((pkg) => pkg.amount === dodoAmount) ?? DODO_PACKAGES[0];
+  const numericAmount = Number(amount);
+  const validDecimals = Math.abs(numericAmount * 100 - Math.round(numericAmount * 100)) < 1e-6;
+  const amountIsValid =
+    Number.isFinite(numericAmount) && numericAmount >= MIN_USD && validDecimals;
+  const amountError = touched && !amountIsValid
+    ? numericAmount < MIN_USD
+      ? t('treasury.topup.minAmountError')
+      : t('treasury.topup.invalidAmountError')
+    : null;
+  const displayAmount = Number.isFinite(numericAmount) && numericAmount > 0
+    ? numericAmount.toFixed(2)
+    : '0.00';
+  const credits = amountIsValid ? Math.floor(numericAmount * CREDITS_PER_USD) : 0;
 
-  const handleCrypto = async (pkg: CreditPackage) => {
-    if (pending) return;
-    setPending(pkg);
+  const handleQuickSelect = (value: number) => {
+    setAmount(String(value));
+    setTouched(true);
+    setError(null);
+  };
+
+  const handlePay = async () => {
+    setTouched(true);
+    if (!amountIsValid || pending) return;
+
+    setPending(provider);
     setError(null);
 
-    const result = await createTopUpInvoice(pkg);
-    if (result.invoice_url) {
-      redirecting.current = true;
-      window.location.href = result.invoice_url;
+    if (provider === 'crypto') {
+      const result = await createCustomTopUpInvoice(numericAmount);
+      if (result.invoice_url) {
+        redirecting.current = true;
+        window.location.href = result.invoice_url;
+        return;
+      }
+      setPending(null);
+      setError(
+        result.error === 'invalid_amount'
+          ? t('treasury.topup.invalidAmountError')
+          : t('treasury.topup.error'),
+      );
       return;
     }
 
-    setPending(null);
-    setError(t('treasury.topup.error'));
-  };
-
-  const handleDodo = async () => {
-    if (pending) return;
-    setPending('dodo');
-    setError(null);
-
-    const result = await createDodoCheckout(dodoAmount);
+    const result = await createDodoCheckout(numericAmount);
     if (result.checkout_url) {
       redirecting.current = true;
       window.location.href = result.checkout_url;
       return;
     }
-
     setPending(null);
     setError(
       t(
@@ -114,7 +123,12 @@ export const TopUpModal: React.FC<TopUpModalProps> = ({ open, onClose }) => {
       <div className="fixed inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
 
       <div className="flex min-h-full items-center justify-center p-4">
-        <div className="relative w-full max-w-md rounded-2xl border border-white/10 bg-bg-panel p-5 sm:p-7">
+        <div className="relative w-full max-w-md overflow-hidden rounded-2xl border border-accent-primary/20 bg-bg-panel/95 p-5 shadow-[0_0_60px_-18px_rgba(255,184,0,0.45)] backdrop-blur-xl sm:p-7">
+          <div
+            className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-[radial-gradient(80%_100%_at_50%_0%,rgba(255,184,0,0.14),transparent_75%)]"
+            aria-hidden="true"
+          />
+
           <button
             type="button"
             onClick={onClose}
@@ -124,8 +138,8 @@ export const TopUpModal: React.FC<TopUpModalProps> = ({ open, onClose }) => {
             <X size={16} strokeWidth={1.5} />
           </button>
 
-          <div className="flex items-start gap-3 pr-8">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-primary/10 text-accent-primary">
+          <div className="relative flex items-start gap-3 pr-8">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-accent-primary/25 bg-accent-primary/10 text-accent-primary">
               <CreditCard size={18} strokeWidth={1.5} />
             </span>
             <div>
@@ -138,7 +152,7 @@ export const TopUpModal: React.FC<TopUpModalProps> = ({ open, onClose }) => {
           <div
             role="tablist"
             aria-label={t('treasury.topup.providerLabel')}
-            className="mt-5 grid grid-cols-2 gap-1 rounded-xl border border-white/10 bg-bg-base/70 p-1"
+            className="relative mt-5 grid grid-cols-2 gap-1 rounded-xl border border-white/10 bg-bg-base/70 p-1"
           >
             <button
               type="button"
@@ -179,127 +193,91 @@ export const TopUpModal: React.FC<TopUpModalProps> = ({ open, onClose }) => {
             </button>
           </div>
 
-          {provider === 'crypto' ? (
-            <>
-              <div className="mt-4 grid grid-cols-2 gap-2">
-                {CRYPTO_PACKAGES.map((pkg) => (
+          {/* Custom amount */}
+          <div className="relative mt-4 rounded-2xl border border-accent-primary/25 bg-[linear-gradient(145deg,rgba(255,184,0,0.09),rgba(24,26,32,0.55)_45%,rgba(7,7,10,0.4))] p-4">
+            <label htmlFor="vant-topup-amount" className="block">
+              <span className="text-[10px] font-medium uppercase tracking-wider text-text-secondary">
+                {t('treasury.topup.customAmount')}
+              </span>
+              <div className="mt-2 flex items-center gap-2 rounded-xl border border-white/10 bg-black/25 px-3 py-2.5 transition-colors focus-within:border-accent-primary/60">
+                <span className="font-mono text-2xl text-accent-primary">$</span>
+                <input
+                  id="vant-topup-amount"
+                  type="number"
+                  min={MIN_USD}
+                  step={0.01}
+                  inputMode="decimal"
+                  value={amount}
+                  onChange={(event) => {
+                    setAmount(event.target.value);
+                    setTouched(true);
+                    setError(null);
+                  }}
+                  placeholder="10.00"
+                  className="w-full min-w-0 bg-transparent font-mono text-2xl text-text-primary tabular-nums placeholder:text-text-tertiary focus:outline-none"
+                />
+                <span className="text-[10px] font-medium uppercase tracking-wider text-text-tertiary">
+                  USD
+                </span>
+              </div>
+            </label>
+
+            <div className="mt-3 flex flex-wrap items-center gap-1.5">
+              <span className="mr-0.5 text-[10px] uppercase tracking-wider text-text-tertiary">
+                {t('treasury.topup.quickSelect')}
+              </span>
+              {QUICK_AMOUNTS.map((value) => {
+                const selected = numericAmount === value;
+                return (
                   <button
-                    key={pkg.id}
+                    key={value}
                     type="button"
-                    onClick={() => void handleCrypto(pkg.id)}
+                    onClick={() => handleQuickSelect(value)}
                     disabled={pending !== null}
-                    className="rounded-xl border border-white/10 bg-bg-base p-3 text-left transition-colors hover:border-accent-primary/40 hover:bg-accent-primary/[0.04] disabled:cursor-not-allowed disabled:opacity-60"
+                    className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors disabled:opacity-60 ${
+                      selected
+                        ? 'border-accent-primary/50 bg-accent-primary/10 text-accent-primary'
+                        : 'border-white/10 bg-white/[0.02] text-text-secondary hover:border-accent-primary/30 hover:text-text-primary'
+                    }`}
                   >
-                    <p className="font-mono text-lg text-accent-primary tabular-nums">${pkg.usd}</p>
-                    <p className="mt-1 text-[11px] text-text-secondary">
-                      {t('treasury.wallets.vant_reserve.name')}
-                    </p>
-                    <span className="mt-2 flex items-center gap-1 text-[10px] font-medium text-text-secondary">
-                      {pending === pkg.id ? (
-                        <Loader2 size={11} className="animate-spin" />
-                      ) : (
-                        <Check size={11} className="text-accent-primary" />
-                      )}
-                      {pending === pkg.id
-                        ? t('treasury.topup.working')
-                        : t('treasury.topup.select')}
-                    </span>
+                    ${value}
                   </button>
-                ))}
-              </div>
+                );
+              })}
+            </div>
 
-              <p className="mt-3 text-[10px] font-medium text-accent-primary">
-                {t('treasury.topup.minDeposit')}
+            <p className="mt-2 text-[10px] text-text-tertiary">{t('treasury.topup.minDeposit')}</p>
+
+            {amountError && (
+              <p role="alert" className="mt-2 text-[11px] font-medium text-down">
+                {amountError}
               </p>
+            )}
+          </div>
 
+          {/* Ringkasan */}
+          <div className="mt-3 rounded-xl border border-white/10 bg-bg-base/60 px-3 py-2.5">
+            <div className="flex items-center justify-between gap-2 text-[11px]">
+              <span className="text-text-secondary">{t('treasury.topup.baseAmount')}</span>
+              <span className="font-mono text-text-primary">${displayAmount}</span>
+            </div>
+            <div className="mt-1 flex items-center justify-between gap-2 text-[11px]">
+              <span className="text-text-secondary">{t('treasury.topup.receiveCredits')}</span>
+              <span className="font-mono text-accent-primary">
+                {credits.toLocaleString()} {t('treasury.unit.credit')}
+              </span>
+            </div>
+            {provider === 'dodo' && (
               <p className="mt-2 text-[10px] leading-relaxed text-text-tertiary">
-                {t('treasury.topup.note')}
+                {t('treasury.topup.baseCreditNote', { amount: `$${displayAmount}` })}
               </p>
-            </>
-          ) : (
-            <>
-              <div className="mt-4 grid grid-cols-3 gap-2">
-                {DODO_PACKAGES.map((pkg) => {
-                  const selected = pkg.amount === dodoAmount;
-                  return (
-                    <button
-                      key={pkg.amount}
-                      type="button"
-                      onClick={() => {
-                        setDodoAmount(pkg.amount);
-                        setError(null);
-                      }}
-                      disabled={pending !== null}
-                      aria-pressed={selected}
-                      className={`rounded-xl border p-2.5 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
-                        selected
-                          ? 'border-accent-primary/50 bg-accent-primary/[0.08]'
-                          : 'border-white/10 bg-bg-base hover:border-accent-primary/30'
-                      }`}
-                    >
-                      <p
-                        className={`font-mono text-base tabular-nums ${
-                          selected ? 'text-accent-primary' : 'text-text-primary'
-                        }`}
-                      >
-                        ${pkg.amount}
-                      </p>
-                      <p className="mt-1 text-[10px] text-text-secondary">
-                        {t('treasury.wallets.vant_reserve.name')}
-                      </p>
-                    </button>
-                  );
-                })}
-              </div>
+            )}
+          </div>
 
-              <p className="mt-3 text-[10px] font-medium text-accent-primary">
-                {t('treasury.topup.minDeposit')}
-              </p>
-
-              <p className="mt-2 text-[10px] leading-relaxed text-text-tertiary">
-                {t('treasury.topup.taxNote')}
-              </p>
-
-              <div className="mt-3 rounded-lg border border-white/10 bg-bg-base px-3 py-2.5">
-                <div className="flex items-center justify-between gap-2 text-[11px]">
-                  <span className="text-text-secondary">{t('treasury.topup.baseAmount')}</span>
-                  <span className="font-mono text-text-primary">
-                    ${selectedDodo.amount.toFixed(2)}
-                  </span>
-                </div>
-                <div className="mt-1 flex items-center justify-between gap-2 text-[11px]">
-                  <span className="text-text-secondary">{t('treasury.topup.receiveCredits')}</span>
-                  <span className="font-mono text-accent-primary">
-                    {selectedDodo.credits.toLocaleString()} {t('treasury.unit.credit')}
-                  </span>
-                </div>
-                <p className="mt-2 text-[10px] leading-relaxed text-text-tertiary">
-                  {t('treasury.topup.baseCreditNote', {
-                    amount: `$${selectedDodo.amount.toFixed(2)}`,
-                  })}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => void handleDodo()}
-                disabled={pending !== null}
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-accent-primary py-2.5 text-sm font-semibold text-bg-base transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {pending === 'dodo' ? (
-                  <Loader2 size={15} className="animate-spin" />
-                ) : (
-                  <CreditCard size={15} strokeWidth={1.8} />
-                )}
-                {pending === 'dodo'
-                  ? t('treasury.topup.paying')
-                  : t('treasury.topup.payWithCard')}
-              </button>
-
-              <p className="mt-3 text-[10px] leading-relaxed text-text-tertiary">
-                {t('treasury.topup.dodoNote')}
-              </p>
-            </>
+          {provider === 'dodo' && (
+            <p className="mt-2 text-[10px] leading-relaxed text-text-tertiary">
+              {t('treasury.topup.taxNote')}
+            </p>
           )}
 
           {error && (
@@ -310,6 +288,30 @@ export const TopUpModal: React.FC<TopUpModalProps> = ({ open, onClose }) => {
               {error}
             </p>
           )}
+
+          <button
+            type="button"
+            onClick={() => void handlePay()}
+            disabled={!amountIsValid || pending !== null}
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-accent-primary py-2.5 text-sm font-semibold text-bg-base transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {pending ? (
+              <Loader2 size={15} className="animate-spin" />
+            ) : provider === 'crypto' ? (
+              <Bitcoin size={15} strokeWidth={1.8} />
+            ) : (
+              <CreditCard size={15} strokeWidth={1.8} />
+            )}
+            {pending
+              ? t('treasury.topup.paying')
+              : provider === 'crypto'
+                ? t('treasury.topup.payWithCrypto')
+                : t('treasury.topup.payWithCard')}
+          </button>
+
+          <p className="mt-3 text-[10px] leading-relaxed text-text-tertiary">
+            {provider === 'crypto' ? t('treasury.topup.note') : t('treasury.topup.dodoNote')}
+          </p>
         </div>
       </div>
     </div>,
