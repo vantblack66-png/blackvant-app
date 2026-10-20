@@ -506,7 +506,8 @@ export const esOverrides: Record<string, unknown> = {
       performanceFeeTitle: 'Comisión de rendimiento — 10%',
       performanceFeeNote: 'La comisión de rendimiento del 10% se deduce de tu saldo de créditos de la Bóveda Alpha, no de tu cuenta de Binance.',
       note: 'Las órdenes reales se ejecutan mediante el servicio de trading seguro. Los fondos de simulación permanecen separados.',
-      cryptoOnly: 'Binance Spot solo admite estos 8 pares cripto (BTC, ETH, SOL, BNB, XRP, ADA, DOGE, LINK). Los activos TradFi no están disponibles aquí.',
+      cryptoOnly: 'El trading real solo está disponible para criptomonedas.',
+      cryptoOnlyDetail: 'Binance Spot solo admite BTC, ETH, SOL, BNB, XRP, ADA, DOGE y LINK.',
     },
     errors: {
       insufficient_funds: 'No hay suficientes créditos en la Bóveda Alpha.',

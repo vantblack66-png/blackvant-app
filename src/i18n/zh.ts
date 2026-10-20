@@ -506,7 +506,8 @@ export const zhOverrides: Record<string, unknown> = {
       performanceFeeTitle: '绩效费 — 10%',
       performanceFeeNote: '10% 绩效费将从您的 Alpha 金库积分余额中扣除，而不是从您的币安账户扣除。',
       note: '真实订单通过安全交易服务执行。模拟资金保持独立。',
-      cryptoOnly: '币安现货仅支持这 8 个加密货币交易对（BTC、ETH、SOL、BNB、XRP、ADA、DOGE、LINK）。此处不提供 TradFi 资产。',
+      cryptoOnly: '实盘交易仅支持加密货币。',
+      cryptoOnlyDetail: '币安现货仅支持 BTC、ETH、SOL、BNB、XRP、ADA、DOGE 和 LINK。',
     },
     errors: {
       insufficient_funds: 'Alpha 金库积分不足。',

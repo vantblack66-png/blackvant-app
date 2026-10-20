@@ -6,6 +6,7 @@ import { useTreasury } from '../hooks/useTreasury';
 import { useActiveBot } from '../hooks/useActiveBot';
 import type { BotAsset, BotErrorCode, BotSettlement, BotStrategy } from '../hooks/useActiveBot';
 import { useBinanceData } from '../hooks/useBinanceData';
+import { useMetalData } from '../hooks/useMetalData';
 import { formatCredits as formatCreditsUtil } from '../utils/format';
 import { AppHeader } from '../components/AppHeader';
 import { MARKETS, RISK_CLASS, STRATEGIES } from '../components/alpha-vault/config';
@@ -23,6 +24,8 @@ export const AlphaVaultPage: React.FC = () => {
 
   // Pastikan data Binance hidup walaupun dibuka terus (bukan melalui dashboard)
   useBinanceData();
+  // XAU/XAG (logam spot) untuk senarai 20 aset simulasi
+  useMetalData();
 
   const { treasury, refresh: refreshTreasury } = useTreasury(true);
   const { bot, loading, start, stop, updatePnl } = useActiveBot(true);

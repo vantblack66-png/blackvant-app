@@ -20,17 +20,30 @@ export const RISK_CLASS: Record<'low' | 'medium' | 'high', string> = {
   high: 'text-down border-down/30 bg-down/10',
 };
 
-/** Pasaran yang tersedia untuk bot */
+/** Pasaran yang tersedia untuk bot simulasi — semua 20 aset platform. */
 export const MARKETS: ReadonlyArray<{ key: BotAsset; label: string }> = [
+  // Kripto
   { key: 'BTCUSD', label: 'BTC' },
   { key: 'ETHUSD', label: 'ETH' },
+  { key: 'SOLUSD', label: 'SOL' },
+  { key: 'BNBUSD', label: 'BNB' },
+  { key: 'XRPUSD', label: 'XRP' },
+  { key: 'ADAUSD', label: 'ADA' },
+  { key: 'DOGEUSD', label: 'DOGE' },
+  { key: 'LINKUSD', label: 'LINK' },
+  // Logam
+  { key: 'XAUUSD', label: 'XAU' },
+  { key: 'XAGUSD', label: 'XAG' },
   { key: 'XPTUSD', label: 'XPT' },
   { key: 'XPDUSD', label: 'XPD' },
   { key: 'COPPERUSD', label: 'CU' },
+  // Tenaga
   { key: 'WTIUSD', label: 'WTI' },
   { key: 'BRENTUSD', label: 'BRT' },
   { key: 'NATGASUSD', label: 'NG' },
+  // Forex
   { key: 'USDBRLUSD', label: 'BRL' },
+  // Indeks & saham
   { key: 'SPYUSD', label: 'SPY' },
   { key: 'QQQUSD', label: 'QQQ' },
   { key: 'NVDAUSD', label: 'NVDA' },

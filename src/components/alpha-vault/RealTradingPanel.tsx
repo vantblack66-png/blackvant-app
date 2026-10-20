@@ -1079,6 +1079,9 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
               <p className="mt-1 text-[10px] leading-relaxed text-text-tertiary">
                 {t('realTrading.dashboard.cryptoOnly')}
               </p>
+              <p className="mt-0.5 text-[10px] leading-relaxed text-text-tertiary">
+                {t('realTrading.dashboard.cryptoOnlyDetail')}
+              </p>
               <div className="mt-1.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {realMarkets.map((market) => (
                   <button

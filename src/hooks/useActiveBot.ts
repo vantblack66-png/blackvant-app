@@ -9,12 +9,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { fetchTickerPrice } from '../services/binanceService';
+import { fetchMetalSpot } from '../services/metalService';
+import { useMarketStore } from '../store/useMarketStore';
 import type { AssetSymbol } from '../types/market';
 
 export type BotStrategy = 'safe_haven' | 'momentum_scalper' | 'degen_alpha';
 export type BotAsset =
-  | 'BTCUSD'
-  | 'ETHUSD'
+  | 'XAUUSD'
+  | 'XAGUSD'
   | 'XPTUSD'
   | 'XPDUSD'
   | 'COPPERUSD'
@@ -24,7 +26,15 @@ export type BotAsset =
   | 'USDBRLUSD'
   | 'SPYUSD'
   | 'QQQUSD'
-  | 'NVDAUSD';
+  | 'NVDAUSD'
+  | 'BTCUSD'
+  | 'ETHUSD'
+  | 'SOLUSD'
+  | 'BNBUSD'
+  | 'XRPUSD'
+  | 'ADAUSD'
+  | 'DOGEUSD'
+  | 'LINKUSD';
 
 export interface ActiveBot {
   user_id: string;
@@ -76,6 +86,28 @@ export function mapBotError(error: { message?: string; details?: string }): BotE
 function toNumber(value: unknown): number {
   const n = typeof value === 'number' ? value : Number(value);
   return Number.isFinite(n) ? n : 0;
+}
+
+/**
+ * Harga entry/exit simulasi. Binance REST ialah sumber utama; jika aset itu
+ * tidak mempunyai pasangan spot/futures (contoh XAGUSD yang menggunakan
+ * gold-api), fallback kepada candle terakhir dalam store pasaran.
+ */
+async function resolveTickerPrice(asset: AssetSymbol): Promise<number> {
+  try {
+    const price = await fetchTickerPrice(asset);
+    if (price > 0) return price;
+  } catch {
+    // cuba fallback di bawah
+  }
+
+  // Logam spot (XAU/XAG) yang tiada pasangan Binance langsung.
+  const metal = await fetchMetalSpot(asset);
+  if (metal && metal.price > 0) return metal.price;
+
+  const candles = useMarketStore.getState().candles[asset];
+  const last = candles?.[candles.length - 1];
+  return last && last.close > 0 ? last.close : 0;
 }
 
 function normalizeBot(row: Partial<ActiveBot> | null): ActiveBot | null {
@@ -145,7 +177,7 @@ export function useActiveBot(enabled: boolean): UseActiveBotResult {
       if (!supabase) return 'unknown';
 
       try {
-        const entryPrice = await fetchTickerPrice(asset as AssetSymbol);
+        const entryPrice = await resolveTickerPrice(asset as AssetSymbol);
         if (!entryPrice) return 'invalid_price';
 
         const { data, error } = await supabase.rpc('bot_start', {
@@ -173,7 +205,7 @@ export function useActiveBot(enabled: boolean): UseActiveBotResult {
     if (!supabase || !bot) return { error: 'no_active_bot', settlement: null };
 
     try {
-      const exitPrice = await fetchTickerPrice(bot.asset as AssetSymbol);
+      const exitPrice = await resolveTickerPrice(bot.asset as AssetSymbol);
       if (!exitPrice) return { error: 'invalid_price', settlement: null };
 
       const { data, error } = await supabase.rpc('bot_stop', { p_exit_price: exitPrice });

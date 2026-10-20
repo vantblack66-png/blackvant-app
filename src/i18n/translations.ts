@@ -540,7 +540,8 @@ const id = {
         performanceFeeTitle: 'Performance fee — 10%',
         performanceFeeNote: 'Performance fee 10% ditolak daripada baki kredit Alpha Vault Anda, bukan daripada akaun Binance.',
         note: 'Order nyata dieksekusi melalui layanan trading aman. Dana simulasi tetap terpisah.',
-        cryptoOnly: 'Binance Spot hanya menyokong 8 pasangan kripto ini (BTC, ETH, SOL, BNB, XRP, ADA, DOGE, LINK). Aset TradFi tidak tersedia di sini.'
+        cryptoOnly: 'Dagangan sebenar hanya tersedia untuk mata wang kripto.',
+        cryptoOnlyDetail: 'Binance Spot menyokong BTC, ETH, SOL, BNB, XRP, ADA, DOGE dan LINK sahaja.',
       },
       errors: {
         insufficient_funds: 'Kredit tidak cukup di Alpha Vault.',
@@ -1361,7 +1362,8 @@ const en = {
         performanceFeeTitle: 'Performance fee — 10%',
         performanceFeeNote: 'The 10% performance fee is deducted from your Alpha Vault credit balance, not from your Binance account.',
         note: 'Real orders are executed through the secure trading service. Simulation funds stay separate.',
-        cryptoOnly: 'Binance Spot only supports these 8 crypto pairs (BTC, ETH, SOL, BNB, XRP, ADA, DOGE, LINK). TradFi assets are not available here.'
+        cryptoOnly: 'Real trading is only available for Cryptocurrencies.',
+        cryptoOnlyDetail: 'Binance Spot supports BTC, ETH, SOL, BNB, XRP, ADA, DOGE and LINK only.',
       },
       errors: {
         insufficient_funds: 'Not enough credits in Alpha Vault.',
