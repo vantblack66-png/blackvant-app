@@ -1,0 +1,527 @@
+# Real Auto-Trade Engine (Fasa 13)
+
+**Status:** Kod backend siap dan diuji sepenuhnya secara tempatan. Migrasi **belum**
+diapply ke Supabase production dan worker **belum** dideploy kerana sesi ini tiada
+`SUPABASE_ACCESS_TOKEN` atau kelayakan Cloudflare (`wrangler whoami` → not authenticated).
+
+**Skop:** Binance Spot sahaja. Satu posisi terbuka per pengguna per simbol.
+Langganan $19/bulan + kos 5 kredit/signal + performance fee 10% atas P&L bersih.
+
+---
+
+## 1. Seni bina
+
+```
+AI Radar / Alpha Vault (server-side)
+        │  POST /signal  (HMAC-SHA256 + timestamp)
+        ▼
+┌─────────────────────────────────────────────────────────────┐
+│ worker-autotrade (Cloudflare Worker)                        │
+│                                                             │
+│  1. Sahkan HMAC → 2. Caj 5 kredit (RPC, atomik)             │
+│  3. Baca kunci Binance (ciphertext) → nyahsulit AES-256-GCM │
+│  4. Hantar MARKET order ke Binance (API key pengguna)        │
+│  5. Rekod posisi / tutup posisi + P&L + fee 10% (RPC)        │
+└─────────────────────────────────────────────────────────────┘
+        │                                    │
+        ▼                                    ▼
+   Binance Spot API                  Supabase Postgres
+   (read + trade, NO withdraw)       profiles / treasury / positions
+                                     platform_settlement_vault
+```
+
+Frontend **tidak pernah** memegang secret. Ia hanya:
+- membaca `get_auto_trade_status()` dan `auto_trade_positions` (RLS),
+- menghantar API key ke `POST /keys` (JWT),
+- memanggil `POST /positions/:id/close` (JWT) untuk Stop.
+
+---
+
+## 2. Fail
+
+| Fail | Tujuan |
+|---|---|
+| `supabase/migrations/20261020200000_auto_trade_engine.sql` | Kolum profil, langganan, kunci tersulit, signal/charge, posisi, platform vault, semua RPC |
+| `supabase/tests/phase13_auto_trade_engine.test.mjs` | 81 ujian PGlite: langganan, kredit, refund, P&L, fee, RLS/GRANT |
+| `worker-autotrade/src/crypto.js` | AES-256-GCM, HMAC, fingerprint |
+| `worker-autotrade/src/binance.js` | Tandatangan Binance, semakan permission, MARKET order, kira fill/fee |
+| `worker-autotrade/src/supabase.js` | RPC service-role / user-JWT |
+| `worker-autotrade/src/auth.js` | HMAC request dalaman + replay window |
+| `worker-autotrade/src/engine.js` | Aliran signal, refund, stop pengguna, langganan |
+| `worker-autotrade/src/index.js` | HTTP routes + CORS + error handling |
+| `tests/worker-autotrade/worker.test.mjs` | 26 ujian: kripto, endpoint, tandatangan, tiada rahsia dalam log |
+
+---
+
+## 3. Pangkalan data
+
+### Kolum baharu `profiles`
+
+| Kolum | Jenis | Nota |
+|---|---|---|
+| `has_auto_trade_access` | `boolean not null default false` | Pernah membeli langganan |
+| `subscription_expires_at` | `timestamptz` | Sumber kebenaran akses: mesti `> now()` |
+
+### Jadual
+
+| Jadual | Nota |
+|---|---|
+| `auto_trade_subscriptions` | `payment_id UNIQUE`; bayaran berulang tidak panjangkan dua kali |
+| `binance_api_keys` | `ciphertext`, `iv`, `key_version`, `key_hint`, `api_key_fingerprint`; **tiada plaintext**; tiada GRANT klien |
+| `auto_trade_security_log` | `key_saved`, `key_revoked`, `key_used`, `key_rejected`; fingerprint sahaja |
+| `auto_trade_signals` | `signal_id UNIQUE`; status `received/charged/executed/failed/refunded` |
+| `auto_trade_charges` | Satu caj per signal; `refunded_at` menghalang refund berganda |
+| `auto_trade_positions` | Satu posisi terbuka per `(user_id, symbol)`; P&L + fee disimpan |
+| `platform_settlement_vault` | Satu baris `blackvant`; hasil performance fee |
+| `platform_ledger` | Satu `performance_fee` per posisi (UNIQUE index) |
+
+`platform_settlement_vault` **berasingan** daripada `treasury.settlement_vault`
+(dompet tunai pengguna untuk komisen affiliate).
+
+### RPC
+
+| RPC | Pemanggil | Fungsi |
+|---|---|---|
+| `activate_auto_trade_subscription(...)` | `service_role` | Aktif/sambung 30 hari, idempotent per `payment_id` |
+| `auto_trade_charge_signal(...)` | `service_role` | Semak akses + baki, potong tepat **5** kredit, tulis ledger |
+| `auto_trade_refund_signal(...)` | `service_role` | Pulangkan 5 kredit jika Binance menolak |
+| `auto_trade_open_position(...)` | `service_role` | Rekod posisi selepas fill |
+| `auto_trade_close_position(...)` | `service_role` sahaja | Kira P&L bersih daripada harga fill Binance, fee 10%, kredit platform vault |
+| `auto_trade_fail_signal(...)` | `service_role` | Tanda gagal dengan kod selamat |
+| `get_auto_trade_status()` | `authenticated` | Status langganan/kunci/baki/posisi |
+| `save_binance_api_key(...)` | `service_role` | Simpan ciphertext + audit |
+| `revoke_binance_api_key(...)` | `service_role` | Null-kan ciphertext, set `revoked_at` |
+| `get_binance_api_key(...)` | `service_role` | Baca ciphertext untuk worker |
+| `touch_binance_api_key(...)` | `service_role` | `last_used_at` + audit `key_used` |
+| `get_open_position` / `get_position` / `list_open_positions` | `service_role` | Baca posisi untuk engine |
+
+Semua RPC `SECURITY DEFINER` dengan `search_path = public, pg_temp`.
+
+---
+
+## 4. API Worker
+
+Base URL (cadangan): `https://blackvant-autotrade.blackvant.workers.dev`
+
+### `GET /health`
+
+```json
+{ "ok": true, "service": "blackvant-autotrade", "version": "1.0.0" }
+```
+
+### `POST /keys` — simpan kunci Binance
+
+`Authorization: Bearer <Supabase access token>`
+
+```json
+{ "apiKey": "ABCD...", "secret": "wxyz..." }
+```
+
+Worker akan:
+1. semak format 16–128 aksara alfanumerik,
+2. panggil `GET /sapi/v1/account/apiRestrictions` Binance,
+3. **tolak** jika `enableWithdrawals` bukan `false`,
+4. sulitkan `{apiKey, secret}` dengan AES-256-GCM,
+5. simpan ciphertext + fingerprint + hint.
+
+Respons (tiada rahsia, tiada ciphertext):
+
+```json
+{
+  "ok": true,
+  "key": {
+    "connected": true,
+    "hint": "Y5Z6",
+    "fingerprint": "9f2c...",
+    "permissions": {
+      "read": true, "trade": true, "withdraw": false,
+      "internalTransfer": false, "universalTransfer": false,
+      "futures": false, "margin": false, "ipRestricted": false
+    },
+    "keyVersion": 1
+  }
+}
+```
+
+Ralat penting:
+
+| HTTP | `error` | Maksud |
+|---|---|---|
+| 401 | `unauthorized` | Tiada/tamat JWT |
+| 422 | `invalid_api_key_format` | Format salah |
+| 422 | `api_key_invalid` | Binance menolak kunci |
+| 422 | `api_key_read_required` | Tiada Read |
+| 422 | `api_key_trade_required` | Tiada Spot Trading |
+| 422 | `api_key_withdraw_forbidden` | Withdraw aktif — **ditolak** |
+| 422 | `api_key_transfer_forbidden` | Internal/Universal Transfer aktif |
+| 502 | `exchange_unreachable` | Binance tidak dapat dihubungi |
+
+### `GET /keys`
+
+```json
+{
+  "ok": true,
+  "key": {
+    "connected": true,
+    "hint": "Y5Z6",
+    "fingerprint": "9f2c...",
+    "permissions": { "read": true, "trade": true, "withdraw": false }
+  }
+}
+```
+
+### `DELETE /keys`
+
+```json
+{ "ok": true, "revoked": true }
+```
+
+Ciphertext dan IV dikosongkan; `revoked_at` diisi. Rekod kekal untuk audit.
+
+### `GET /status`
+
+```json
+{
+  "ok": true,
+  "status": {
+    "hasAccess": true,
+    "subscriptionExpiresAt": "2026-11-19T12:00:00Z",
+    "keyConnected": true,
+    "keyHint": "Y5Z6",
+    "keyFingerprint": "9f2c...",
+    "keyPermissions": { "read": true, "trade": true, "withdraw": false },
+    "alphaVault": 95,
+    "creditsPerSignal": 5,
+    "openPositions": 1
+  }
+}
+```
+
+### `POST /positions/:id/close` — Stop pengguna
+
+`Authorization: Bearer <Supabase access token>`
+
+Body diabaikan (harga exit **tidak** diterima daripada klien). Worker:
+1. baca posisi (mesti milik pengguna),
+2. hantar `MARKET SELL` dengan kuantiti posisi,
+3. guna harga purata fill Binance,
+4. panggil `auto_trade_close_position(..., 'user_stop')`.
+
+```json
+{
+  "ok": true,
+  "positionId": "33333333-...",
+  "order": { "id": "777", "side": "SELL", "avgPrice": "110000", "feeUsd": "0.05" },
+  "settlement": {
+    "grossPnlUsd": 5000,
+    "netPnlUsd": 4999.95,
+    "performanceFeeUsd": 499.995,
+    "platformBalanceUsd": 499.995,
+    "alreadyClosed": false
+  }
+}
+```
+
+### `POST /signal` — AI trigger (dalaman)
+
+Header:
+- `X-BV-Timestamp: <unix seconds>`
+- `X-BV-Signature: HMAC-SHA256(secret, "<timestamp>.<raw body>")`
+
+Body:
+
+```json
+{
+  "signal_id": "radar-2026-10-20-BTCUSDT-01",
+  "user_id": "11111111-1111-1111-1111-111111111111",
+  "source": "radar",
+  "action": "BUY",
+  "symbol": "BTCUSDT",
+  "quote_amount_usd": 100,
+  "allocated_credits": 100,
+  "reason": "breakout",
+  "metadata": { "strategy": "momentum", "timeframe": "1h" }
+}
+```
+
+- `BUY` membuka posisi baharu (`quoteOrderQty`).
+- `SELL` menutup posisi spot sedia ada untuk simbol itu (`quantity`); spot tidak boleh short.
+- `close_reason` pilihan: `risk_stop` (lalai `ai_take_profit`).
+- `symbol` boleh jadi simbol platform (`BTCUSD`) atau Binance (`BTCUSDT`). Pemetaan
+  spot: `BTCUSD→BTCUSDT`, `ETHUSD→ETHUSDT`, `SOLUSD→SOLUSDT`, `BNBUSD→BNBUSDT`,
+  `XRPUSD→XRPUSDT`, `ADAUSD→ADAUSDT`, `DOGEUSD→DOGEUSDT`, `LINKUSD→LINKUSDT`,
+  `XAUUSD→PAXGUSDT`. **Simbol Binance kanonik** disimpan dalam DB, jadi `BTCUSD`
+  dan `BTCUSDT` tidak boleh membuka dua posisi pada pasangan yang sama. Aset
+  futures/TradFi (`XPTUSD`, `SPYUSD`, `USDBRLUSD`, dll.) ditolak dengan
+  `unsupported_market` kerana engine ini spot sahaja.
+- `signal_id` mesti unik. Jika sudah `executed`, worker pulangkan `409 duplicate_signal`
+  dan **tidak** menghantar order kedua.
+
+Aliran:
+1. Semak kunci wujud (sebelum caj).
+2. `auto_trade_charge_signal`: semak `has_auto_trade_access`, `subscription_expires_at > now()`,
+   baki `alpha_vault >= 5`; potong 5; tulis ledger `adjustment` −5.
+3. Hantar order dengan `newClientOrderId` deterministik daripada `signal_id`
+   (Binance menolak duplicate).
+4. Rekod posisi / tutup posisi.
+5. Jika Binance menolak dengan pasti, refund 5 kredit dan tanda signal `failed`.
+
+Response 200:
+
+```json
+{
+  "ok": true,
+  "signalId": "radar-2026-10-20-BTCUSDT-01",
+  "status": "executed",
+  "action": "BUY",
+  "creditsCharged": 5,
+  "alphaVaultAfter": 95,
+  "order": {
+    "id": "987654", "clientOrderId": "bv...", "symbol": "BTCUSDT",
+    "side": "BUY", "executedQty": "0.001", "avgPrice": "100000",
+    "feeUsd": "0.1", "feeIncomplete": false
+  },
+  "position": { "id": "33333333-...", "status": "open" },
+  "settlement": null
+}
+```
+
+Ralat:
+
+| HTTP | `error` | Bila |
+|---|---|---|
+| 401 | `invalid_signature` / `stale_timestamp` | HMAC salah / > 5 minit |
+| 402 | `insufficient_alpha_vault` | Baki < 5 |
+| 403 | `auto_trade_access_required` | Tiada langganan aktif |
+| 409 | `api_key_missing` | Kunci belum disambung |
+| 409 | `duplicate_signal` | Signal sudah diproses |
+| 409 | `position_already_open` | Sudah ada posisi simbol sama |
+| 409 | `no_open_position` | SELL tanpa posisi |
+| 422 | `exchange_rejected` / `exchange_insufficient_balance` | Binance menolak |
+| 502 | `exchange_unreachable` | Rangkaian Binance gagal |
+
+### `POST /subscription/activate` — pembayaran $19 (dalaman)
+
+HMAC yang sama seperti `/signal`.
+
+```json
+{ "user_id": "...", "payment_id": "PAY-123", "days": 30, "amount_usd": 19 }
+```
+
+Respons:
+
+```json
+{
+  "ok": true,
+  "userId": "...",
+  "paymentId": "PAY-123",
+  "expiresAt": "2026-11-19T12:00:00Z",
+  "activated": true,
+  "amountUsd": 19
+}
+```
+
+`payment_id` yang sama → `activated: false`, tarikh luput tidak berubah.
+Bayaran kedua yang sah menyambung dari tarikh luput sedia ada (bukan dari `now()`).
+
+---
+
+## 5. Kiraan kredit & performance fee
+
+Contoh:
+
+| Langkah | Nilai |
+|---|---|
+| Alpha Vault sebelum | 100 kredit |
+| Caj signal | −5 |
+| Alpha Vault selepas | 95 kredit |
+| Beli 0.001 BTC @ 100,000 | 100 USDT |
+| Fee entry (komisen BTC ditukar) | 0.10 USD |
+| Jual 0.001 BTC @ 110,000 | 110 USDT |
+| Fee exit | 0.11 USD |
+| P&L kasar | 10.00 USD |
+| P&L bersih | 10 − 0.10 − 0.11 = **9.79 USD** |
+| Performance fee 10% | **0.979 USD** → `platform_settlement_vault` |
+| Keuntungan bersih pengguna (selepas fee, perakaunan) | 9.79 − 0.979 = 8.811 USD |
+
+P&L bersih di sini ialah P&L **dagangan** (kasar − fee entry/exit Binance).
+Kos 5 kredit API ialah caj perkhidmatan berasingan dan **tidak** ditolak daripada
+asas performance fee. Di Binance, 9.79 USD kekal dalam akaun pengguna; 0.979 USD
+ialah amaun yang direkod sebagai hasil BlackVant dan perlu diselesaikan melalui
+invois/top-up/manual (lihat nota di bawah).
+
+Jika P&L bersih ≤ 0, fee = 0 dan vault tidak berubah.
+Double-close tidak mengira fee dua kali: `auto_trade_close_position` memulangkan
+`already_closed=true` dan UNIQUE index `platform_ledger_one_fee_per_position`
+menjadi pertahanan terakhir.
+
+Jika mana-mana komisen Binance tidak dapat ditukar kepada USD (aset komisen
+eksotik), `fee_incomplete=true` disimpan. Dalam keadaan itu performance fee
+ditetapkan **0** — sistem tidak menganggar dan tidak mencaj lebih. `feeIncomplete`
+dipulangkan dalam respons API untuk audit.
+
+**Penting:** kerana kunci API **tidak** mempunyai kebenaran Withdraw, platform tidak
+boleh memindahkan USDT secara automatik keluar dari akaun Binance pengguna. Fee 10%
+diihat sebagai hasil platform dalam `platform_settlement_vault` dan mesti dikutip
+melalui invois/top-up/manual settlement (atau ciri masa depan). Ini bukan bug —
+ia adalah akibat langsung keperluan "NO WITHDRAW".
+
+---
+
+## 6. Model keselamatan
+
+- **Enkripsi:** AES-256-GCM, kunci 32 bait daripada `AUTOTRADE_ENCRYPTION_KEY`
+  (base64). IV rawak 12 bait setiap simpanan. Tag 128-bit. AAD =
+  `binance-key:<user_id>:<key_version>` — ciphertext yang disalin ke pengguna lain
+  gagal dinyahsulit.
+- **DB:** `binance_api_keys` tiada GRANT kepada `anon`/`authenticated`; hanya RPC
+  `SECURITY DEFINER` yang di-grant kepada `service_role`. Tiada plaintext, tiada
+  ciphertext dalam respons API.
+- **Permission kunci:** Read + Spot Trading wajib; Withdraw, Internal Transfer,
+  Universal Transfer wajib **tiada**. Semakan dibuat di Binance sebelum simpan.
+- **Pemisahan peranan:** endpoint pengguna guna JWT + anon key; endpoint dalaman
+  guna HMAC; operasi kewangan guna service role di server sahaja. Klien tidak
+  boleh menghantar `user_id` untuk bertindak bagi pihak pengguna lain.
+- **Tutup posisi bukan RPC awam:** `auto_trade_close_position` di-revoke daripada
+  `authenticated`. Klien tidak boleh menghantar harga exit sendiri; worker
+  menyemak pemilikan posisi, menghantar MARKET SELL, kemudian memanggil RPC
+  dengan harga fill sebenar sebagai `service_role`.
+- **Idempotency:** `signal_id UNIQUE`, `auto_trade_charges.signal_id UNIQUE`,
+  `payment_id UNIQUE`, `newClientOrderId` deterministik, UNIQUE fee per posisi.
+- **Log:** tiada kunci/secret/ciphertext. Ujian menangkap `console.log/warn/error`
+  dan memastikan API key + secret tidak muncul. Ralat Binance direkod sebagai kod
+  nombor sahaja.
+- **Replay:** HMAC dalaman mesti dalam ±300 saat.
+- **Rate limiting:** belum dilaksanakan dalam worker. Aktifkan Cloudflare Rate
+  Limiting pada `/keys` dan `/signal` sebelum produksi.
+
+---
+
+## 7. Deploy
+
+### 7.1 Migrasi
+
+Backup dahulu. Kemudian pilih satu:
+
+**SQL Editor:** tampal `supabase/migrations/20261020200000_auto_trade_engine.sql`
+(peranan `postgres`), Run.
+
+**Bundle:**
+
+```bash
+node supabase/tools/bundle.mjs --all
+# tampal supabase/apply/20261019_full_bundle.sql dalam SQL Editor
+```
+
+Selepas apply, sahkan:
+
+```sql
+select has_auto_trade_access, subscription_expires_at from public.profiles limit 5;
+select * from public.platform_settlement_vault;
+select grantee, privilege_type from information_schema.role_table_grants
+ where table_schema='public' and table_name in ('binance_api_keys','platform_settlement_vault');
+-- grantee sepatutnya tiada anon/authenticated untuk kedua-dua jadual
+```
+
+### 7.2 Worker
+
+```bash
+cd worker-autotrade
+npx wrangler secret put SUPABASE_URL
+npx wrangler secret put SUPABASE_ANON_KEY
+npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+openssl rand -base64 32          # → AUTOTRADE_ENCRYPTION_KEY
+npx wrangler secret put AUTOTRADE_ENCRYPTION_KEY
+openssl rand -hex 32             # → AUTOTRADE_INTERNAL_SECRET
+npx wrangler secret put AUTOTRADE_INTERNAL_SECRET
+npx wrangler deploy
+```
+
+Jangan letak nilai secret dalam `wrangler.toml`.
+
+### 7.3 Frontend & pembayaran
+
+- Set `VITE_REAL_TRADING_API_URL=https://blackvant-autotrade.<account>.workers.dev`
+  dalam Cloudflare Pages, kemudian redeploy.
+- Pastikan `worker-payments` yang mengandungi pakej `premium` dan panggilan
+  `activate_auto_trade_subscription` sudah dideploy.
+- `VITE_REAL_TRADING_CHECKOUT_URL` boleh dibiarkan kosong; frontend akan minta
+  invoice `premium` daripada Worker pembayaran.
+
+### 7.4 Smoke test
+
+```bash
+curl -sS https://blackvant-autotrade.<account>.workers.dev/health
+
+# dengan JWT pengguna ujian
+curl -sS -H "Authorization: Bearer $TOKEN" \
+  https://blackvant-autotrade.<account>.workers.dev/status
+```
+
+Kemudian ujian kunci Binance sebenar dengan akaun kecil, dan satu signal ujian
+dengan `quote_amount_usd: 11` (minimum Binance untuk BTCUSDT biasanya 5–10 USDT;
+semak `minNotional` pasangan).
+
+---
+
+## 8. Ujian
+
+```bash
+npm run test:autotrade   # 26/26
+npm run test:db          # termasuk phase13: 81/81
+npm run test:backend     # semua suite backend
+npm run build            # TypeScript + Vite
+```
+
+Keputusan sesi ini:
+
+| Suite | Keputusan |
+|---|---|
+| `phase13_auto_trade_engine.test.mjs` | **81/81 lulus** |
+| `tests/worker-autotrade/worker.test.mjs` | **26/26 lulus** |
+| `npm run test:db` (9 suite) | **407/407 lulus** |
+| `npm run test:payments` | **10/10 lulus** |
+| `npm run test:api` | **28/28 lulus** |
+| `npm run test:worker` | **15/15 lulus** |
+| `npm run build` | lulus |
+
+Ujian phase13 merangkumi: langganan idempotent + sambungan tempoh, akses luput,
+baki < 5, potongan tepat 5, ledger, refund berganda, posisi terbuka berganda,
+P&L untung/rugi, fee 10%, double-close, NaN, RLS (pengguna lain tidak nampak),
+GRANT kunci (klien ditolak), revoke, dan audit tanpa ciphertext.
+
+---
+
+## 9. Batasan & kerja susulan
+
+1. **Fee 10% tidak boleh dikutip secara automatik** daripada Binance tanpa
+   kebenaran Withdraw. Ia direkod dalam `platform_settlement_vault`; kutipan
+   perlu melalui invois/top-up/manual.
+2. **Spot sahaja.** Tiada short/futures. `SELL` hanya menutup posisi `BUY`.
+3. **Satu posisi per simbol.** Signal BUY kedua untuk simbol sama ditolak dan
+   5 kredit direfund.
+4. **IP restriction Binance:** worker Cloudflare mempunyai IP egress dinamik.
+   Kunci mesti tanpa IP restriction, atau guna proksi egress statik. Jika tidak,
+   `getApiRestrictions`/order akan gagal dengan `-2015`.
+5. **Konkurensi:** PGlite ialah satu sambungan; ujian tidak membuktikan
+   `FOR UPDATE` di bawah dua request serentak. Jalankan satu ujian staging
+   Postgres dengan dua panggilan `auto_trade_charge_signal` serentak.
+6. **Pengeluar signal:** browser Radar tidak boleh memegang
+   `AUTOTRADE_INTERNAL_SECRET`. Signal mesti dihantar oleh perkhidmatan
+   server-side (AI backend / cron) yang memegang secret itu.
+7. **Rate limiting** dan alerting (Cloudflare Logpush) belum disediakan.
+8. **Admin UI** untuk `platform_settlement_vault` belum ada; buat masa ini
+   semak melalui SQL:
+   ```sql
+   select * from public.platform_settlement_vault;
+   select * from public.platform_ledger order by occurred_at desc limit 50;
+   ```
+9. **Pengeluaran profit:** butang "Stop & Withdraw Profits" menutup posisi dan
+   menjual ke USDT di akaun Binance pengguna. Ia tidak membuat `withdraw` ke
+   bank/dompet — itu di luar kebenaran kunci.
+10. **Crash antara caj dan order:** jika worker mati selepas potongan 5 kredit
+    tetapi sebelum Binance menerima order, signal kekal `charged`. Hantar semula
+    `signal_id` yang sama (idempotent, tiada caj kedua) atau panggil
+    `auto_trade_refund_signal`. Jika order sudah diterima Binance tetapi rekod DB
+    gagal, `event: order_not_recorded` dilog dan rekonsiliasi manual diperlukan;
+    `newClientOrderId` deterministik menghalang order pendua.

@@ -115,10 +115,8 @@ export const refundSignal = async (env, body, fetchImpl) =>
 export const openPosition = async (env, body, fetchImpl) =>
   firstRow(await serviceRpc(env, 'auto_trade_open_position', body, fetchImpl));
 
-export const closePosition = (env, body, fetchImpl, token = null) =>
-  token
-    ? userRpc(env, token, 'auto_trade_close_position', body, fetchImpl).then(firstRow)
-    : serviceRpc(env, 'auto_trade_close_position', body, fetchImpl).then(firstRow);
+export const closePosition = (env, body, fetchImpl) =>
+  serviceRpc(env, 'auto_trade_close_position', body, fetchImpl).then(firstRow);
 
 export const failSignal = (env, body, fetchImpl) =>
   serviceRpc(env, 'auto_trade_fail_signal', body, fetchImpl);

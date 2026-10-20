@@ -58,6 +58,8 @@ type SettlementView =
 
 const symbolToAsset = (symbol: string): BotAsset => {
   const upper = symbol.toUpperCase();
+  // XAUUSD diniagakan sebagai PAXG/USDT (proksi emas spot).
+  if (upper === 'PAXGUSDT') return 'XAUUSD' as BotAsset;
   const base = upper.endsWith('USDT') ? `${upper.slice(0, -4)}USD` : upper;
   return base as BotAsset;
 };

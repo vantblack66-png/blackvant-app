@@ -3,6 +3,31 @@
 Semua perubahan penting projek ini didokumentasikan dalam fail ini.
 Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.23.0] - 2026-10-20
+
+### Added — Real Auto-Trade Engine (Backend)
+- **Migrasi `20261020200000_auto_trade_engine.sql`** — `profiles.has_auto_trade_access`
+  + `subscription_expires_at`; jadual langganan, kunci Binance tersulit, signal/charge,
+  posisi spot, `platform_settlement_vault` (BlackVant) dan `platform_ledger`.
+- **API Worker `worker-autotrade`** — `POST/GET/DELETE /keys`, `GET /status`,
+  `POST /positions/:id/close`, `POST /signal` (HMAC), `POST /subscription/activate` (HMAC).
+- **Enkripsi AES-256-GCM** — API key + secret disulitkan di Worker dengan IV rawak
+  12 bait, tag 128-bit, dan AAD terikat kepada `user_id` + versi kunci. DB hanya
+  menyimpan ciphertext/iv; tiada plaintext.
+- **Semakan permission Binance** — Read + Spot Trading wajib; Withdraw, Internal
+  Transfer dan Universal Transfer ditolak sebelum kunci disimpan.
+- **Eksekusi trade** — MARKET order (`quoteOrderQty` untuk BUY, `quantity` untuk
+  SELL), `newClientOrderId` deterministik, rekod fill/fee sebenar daripada Binance.
+- **Kredit & fee** — potong tepat **5 kredit** Alpha Vault per signal (idempotent),
+  refund automatik jika Binance menolak, performance fee **10%** atas P&L bersih
+  positif ke `platform_settlement_vault`.
+- **Idempotency** — `signal_id`/`payment_id` UNIQUE, refund sekali sahaja, satu
+  performance fee per posisi, double-close tidak menggandakan fee.
+- **Ujian** — 81 ujian PGlite Fasa 13 + 26 ujian Worker; jumlah backend 407/407
+  (DB), 28/28 (API), 15/15 (Groq), 10/10 (payments), 26/26 (auto-trade).
+- **Dokumentasi** — `AUTOTRADE.md` (kontrak API, model keselamatan, deployment,
+  batasan fee collection).
+
 ## [1.22.0] - 2026-10-20
 
 ### Added — Real Auto-Trade UI (Hybrid Model)

@@ -1,0 +1,19 @@
+# Contoh untuk pembangunan tempatan: salin ke `.dev.vars` (JANGAN commit).
+#   cp worker-autotrade/.dev.vars.example worker-autotrade/.dev.vars
+#
+# Untuk produksi, guna `wrangler secret put` — jangan letak nilai sebenar di sini.
+
+SUPABASE_URL=https://xxxxx.supabase.co
+SUPABASE_ANON_KEY=eyJhbG...
+SUPABASE_SERVICE_ROLE_KEY=eyJhbG...
+
+# openssl rand -base64 32
+AUTOTRADE_ENCRYPTION_KEY=
+
+# openssl rand -hex 32 (minimum 32 aksara)
+AUTOTRADE_INTERNAL_SECRET=
+
+# Pilihan: versi kunci (lalai 1). Jika rotate, simpan kunci lama dalam
+# AUTOTRADE_ENCRYPTION_KEY_PREVIOUS sehingga semua rekod disulitkan semula.
+# AUTOTRADE_KEY_VERSION=1
+# AUTOTRADE_ENCRYPTION_KEY_PREVIOUS=

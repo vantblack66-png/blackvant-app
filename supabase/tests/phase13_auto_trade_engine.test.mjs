@@ -106,6 +106,15 @@ try {
 await db.exec(`grant all on all tables in schema public to service_role`);
 await db.exec(`grant all on all sequences in schema public to service_role`);
 
+// Migrasi mesti selamat dijalankan semula (drop/create fungsi, IF NOT EXISTS).
+try {
+  await db.exec(fs.readFileSync(MIGRATION, 'utf8'));
+  check('migrasi Fasa 13 idempotent (run kedua)', true);
+} catch (err) {
+  check('migrasi Fasa 13 idempotent (run kedua)', false, err.message.split('\n')[0]);
+  process.exit(1);
+}
+
 // ── Seed ──────────────────────────────────────────────────────────────────────
 const U1 = '11111111-1111-1111-1111-111111111111';
 const U2 = '22222222-2222-2222-2222-222222222222';
@@ -152,7 +161,7 @@ const refund = (signalId, reason = 'exchange_rejected') =>
 
 const open = (signalId, opts = {}) =>
   db.query(
-    `select * from public.auto_trade_open_position($1,$2,$3,$4,$5,$6,$7,$8)`,
+    `select * from public.auto_trade_open_position($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
     [
       opts.userId ?? U1,
       signalId,
@@ -162,18 +171,20 @@ const open = (signalId, opts = {}) =>
       opts.allocated ?? 100,
       opts.fee ?? 0.2,
       opts.orderId ?? 'ORDER-1',
+      opts.feeIncomplete ?? false,
     ],
   );
 
 const close = (positionId, opts = {}) =>
   db.query(
-    `select * from public.auto_trade_close_position($1,$2,$3,$4,$5)`,
+    `select * from public.auto_trade_close_position($1,$2,$3,$4,$5,$6)`,
     [
       opts.userId ?? U1,
       positionId,
       opts.exit ?? 110,
       opts.reason ?? 'user_stop',
       opts.fee ?? 0.3,
+      opts.feeIncomplete ?? false,
     ],
   );
 
@@ -244,6 +255,12 @@ check('kredit: bukan already_charged', c1.rows[0].out_already_charged === false)
 const c1b = await charge('SIGNAL-0001');
 check('kredit: signal sama idempotent', c1b.rows[0].out_already_charged === true);
 check('kredit: baki kekal 20', Number(c1b.rows[0].out_balance_after) === 20);
+await expectError(
+  'kredit: signal milik pengguna lain ditolak',
+  `select * from public.auto_trade_charge_signal($1,'SIGNAL-0001','radar','BUY','BTCUSDT','{}'::jsonb)`,
+  [U2],
+  'signal_owner_mismatch',
+);
 check(
   'kredit: hanya satu baris ledger -5',
   (await num(`select count(*) from public.ledger where amount = -5 and wallet = 'alpha_vault'`)) === 1,
@@ -288,15 +305,23 @@ const c8 = await charge('SIGNAL-0008');
 check('kredit: caj posisi kedua (20 → 15)', Number(c8.rows[0].out_balance_after) === 15);
 
 // ── 6. Tutup posisi & performance fee ────────────────────────────────────────
-await asUser(U2);
+// Klien TIDAK boleh memanggil RPC tutup secara terus (harga exit palsu).
+await asUser(U1);
 await expectError(
-  'tutup: pengguna lain ditolak',
+  'tutup: klien tidak boleh panggil RPC',
   `select * from public.auto_trade_close_position($1,$2,110,'user_stop',0.3)`,
   [U1, pos1],
-  'forbidden',
+  'permission denied',
 );
 
-await asUser(U1);
+await asService();
+await expectError(
+  'tutup: p_user_id salah → posisi tidak dijumpai',
+  `select * from public.auto_trade_close_position($1,$2,110,'user_stop',0.3)`,
+  [U2, pos1],
+  'position_not_found',
+);
+
 const close1 = await close(pos1);
 const cr = close1.rows[0];
 check('P&L: gross 20', Number(cr.out_gross_pnl_usd) === 20);
@@ -314,13 +339,13 @@ check(
   'tutup: hanya satu platform ledger',
   (await num(`select count(*) from public.platform_ledger where entry_type='performance_fee'`)) === 1,
 );
-await asUser(U1);
+const closedRow = await db.query(`select * from public.get_position($1)`, [pos1]);
+check('get_position: pulangkan net P&L', Number(closedRow.rows[0].out_net_pnl_usd) === 19.5);
+check('get_position: pulangkan fee', Number(closedRow.rows[0].out_performance_fee_usd) === 1.95);
 
 // ── 7. Rugi: tiada fee ───────────────────────────────────────────────────────
-await asService();
 const p2 = await open('SIGNAL-0008', { entry: 100, qty: 1, fee: 0, orderId: 'ORDER-8' });
 const pos2 = p2.rows[0].out_position_id;
-await asUser(U1);
 const close2 = await close(pos2, { exit: 90, fee: 0, reason: 'ai_take_profit' });
 check('rugi: gross -10', Number(close2.rows[0].out_gross_pnl_usd) === -10);
 check('rugi: net -10', Number(close2.rows[0].out_net_pnl_usd) === -10);
@@ -347,6 +372,28 @@ check('signal gagal: status failed', failed.rows[0].status === 'failed');
 check('signal gagal: error_code disanitasi', failed.rows[0].error_code === 'exchange:-2010');
 const r10 = await refund('SIGNAL-0010', 'exchange_insufficient_balance');
 check('signal gagal: refund 10 → 15', Number(r10.rows[0].out_balance_after) === 15);
+
+// Fee tidak lengkap: jangan anggar performance fee.
+const c9 = await charge('SIGNAL-0009');
+check('fee tidak lengkap: caj 15 → 10', Number(c9.rows[0].out_balance_after) === 10);
+const p3 = await open('SIGNAL-0009', {
+  entry: 100,
+  qty: 1,
+  fee: 0,
+  orderId: 'ORDER-9',
+  feeIncomplete: true,
+});
+const close3 = await close(p3.rows[0].out_position_id, {
+  exit: 110,
+  fee: 0.5,
+  reason: 'ai_take_profit',
+  feeIncomplete: true,
+});
+check('fee tidak lengkap: gross 10', Number(close3.rows[0].out_gross_pnl_usd) === 10);
+check('fee tidak lengkap: net 9.5', Number(close3.rows[0].out_net_pnl_usd) === 9.5);
+check('fee tidak lengkap: performance fee 0', Number(close3.rows[0].out_performance_fee_usd) === 0);
+check('fee tidak lengkap: flag true', close3.rows[0].out_fee_incomplete === true);
+check('fee tidak lengkap: vault kekal 1.95', Number(close3.rows[0].out_platform_balance_usd) === 1.95);
 
 // Luput langganan
 await db.query(`update public.profiles set subscription_expires_at = now() - interval '1 day' where id=$1`, [U1]);
@@ -401,12 +448,18 @@ await expectError(
   [U1, fp],
   'permission denied',
 );
+await expectError(
+  'kunci: klien tidak boleh panggil get',
+  `select * from public.get_binance_api_key($1)`,
+  [U1],
+  'permission denied',
+);
 const status2 = await db.query(`select * from public.get_auto_trade_status()`);
 check('status: key_connected true', status2.rows[0].out_key_connected === true);
 check('status: hint dipaparkan', status2.rows[0].out_key_hint === 'abcd');
 
 const ownPositions = await db.query(`select count(*)::int as n from public.auto_trade_positions`);
-check('RLS: U1 nampak 2 posisi sendiri', Number(ownPositions.rows[0].n) === 2);
+check('RLS: U1 nampak 3 posisi sendiri', Number(ownPositions.rows[0].n) === 3);
 
 await asUser(U2);
 const otherPositions = await db.query(`select count(*)::int as n from public.auto_trade_positions`);

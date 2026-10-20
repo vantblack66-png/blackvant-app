@@ -150,6 +150,17 @@ Secrets yang diperlukan (GitHub → Settings → Secrets and variables → Actio
   - Webhook NOWPayments memanggil `activate_auto_trade_subscription` (30 hari, idempotent).
   - UI membaca `get_auto_trade_status()` dan `auto_trade_positions` (RLS) untuk
     status langganan, kunci Binance, Real P&L, dan posisi terbuka.
+  - Backend penuh (migrasi + Worker + kontrak API + deployment) didokumenkan dalam
+    [`AUTOTRADE.md`](AUTOTRADE.md). Ringkasnya:
+    - `POST /keys` menyulitkan API key dengan **AES-256-GCM** sebelum simpan;
+      kunci Withdraw/Internal Transfer ditolak.
+    - `POST /signal` (HMAC) menyemak langganan + baki Alpha Vault, memotong
+      **5 kredit**, kemudian menghantar **MARKET order** ke Binance pengguna.
+    - `POST /positions/:id/close` menutup posisi menggunakan harga fill Binance
+      (bukan harga daripada klien) dan mengenakan **10% performance fee** atas
+      P&L bersih positif ke `platform_settlement_vault`.
+  - Ujian: `npm run test:autotrade` (26) dan `npm run test:db` (termasuk 81 ujian
+    Fasa 13).
 
 ## Affiliate & Referral
 
@@ -165,9 +176,11 @@ Secrets yang diperlukan (GitHub → Settings → Secrets and variables → Actio
 ## Cara Test
 
 ```bash
-npx tsc -b        # pemeriksaan TypeScript sebenar
-npm test          # 10 unit test indikator teknikal
-npm run build     # build produksi
+npx tsc -b              # pemeriksaan TypeScript sebenar
+npm test                # 21 unit test (indikator + UI)
+npm run build           # build produksi
+npm run test:backend    # semua ujian backend (DB + API + Worker + payments + auto-trade)
+npm run test:autotrade  # 26 ujian Worker Real Auto-Trade
 ```
 
 > ⚠️ Jangan guna `npx tsc --noEmit` untuk verifikasi — `tsconfig.json` memakai

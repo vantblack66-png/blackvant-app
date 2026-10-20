@@ -29,3 +29,7 @@ coverage
 *.njsproj
 *.sln
 *.sw?
+
+# Wrangler local secrets
+.dev.vars
+worker-autotrade/.dev.vars

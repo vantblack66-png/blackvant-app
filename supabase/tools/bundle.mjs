@@ -24,6 +24,7 @@ const files = [
         'migrations/20261020160000_founding_affiliate_badge.sql',
         'migrations/20261020170000_affiliate_4tier.sql',
         'migrations/20261020180000_affiliate_cash_tiers.sql',
+        'migrations/20261020200000_auto_trade_engine.sql',
       ]
     : []),
   'migrations/20261019130000_active_bots_asset_usdbrl.sql',

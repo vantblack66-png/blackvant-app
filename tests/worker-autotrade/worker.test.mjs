@@ -15,7 +15,7 @@ import {
   hmacSha256Hex,
   apiKeyFingerprint,
 } from '../../worker-autotrade/src/crypto.js';
-import { assertKeyPermissions, splitSymbol } from '../../worker-autotrade/src/binance.js';
+import { assertKeyPermissions, splitSymbol, toSpotSymbol } from '../../worker-autotrade/src/binance.js';
 import { validateSignal } from '../../worker-autotrade/src/engine.js';
 
 const USER_ID = '11111111-1111-1111-1111-111111111111';
@@ -165,7 +165,7 @@ const BUY_SIGNAL = {
   user_id: USER_ID,
   source: 'radar',
   action: 'BUY',
-  symbol: 'BTCUSDT',
+  symbol: 'BTCUSD',
   quote_amount_usd: 100,
   metadata: { reason: 'breakout', strategy: 'momentum' },
 };
@@ -259,6 +259,15 @@ test('splitSymbol memilih quote terpanjang', () => {
   assert.deepEqual(splitSymbol('BTCUSDT'), { base: 'BTC', quote: 'USDT' });
   assert.deepEqual(splitSymbol('ETHBTC'), { base: 'ETH', quote: 'BTC' });
   assert.deepEqual(splitSymbol('BTCFDUSD'), { base: 'BTC', quote: 'FDUSD' });
+});
+
+test('toSpotSymbol: platform → Binance spot, futures ditolak', () => {
+  assert.equal(toSpotSymbol('BTCUSD'), 'BTCUSDT');
+  assert.equal(toSpotSymbol('ETHUSD'), 'ETHUSDT');
+  assert.equal(toSpotSymbol('XAUUSD'), 'PAXGUSDT');
+  assert.equal(toSpotSymbol('BTCUSDT'), 'BTCUSDT');
+  assert.throws(() => toSpotSymbol('XPTUSD'), /unsupported_market/);
+  assert.throws(() => toSpotSymbol('SPYUSD'), /unsupported_market/);
 });
 
 // ── POST /keys ────────────────────────────────────────────────────────────────
@@ -542,6 +551,7 @@ test('POST /signal: BUY berjaya, caj 5, order MARKET quoteOrderQty', async () =>
   const params = new URL(orderCall.url).searchParams;
   assert.equal(params.get('type'), 'MARKET');
   assert.equal(params.get('side'), 'BUY');
+  assert.equal(params.get('symbol'), 'BTCUSDT');
   assert.equal(params.get('quoteOrderQty'), '100.00');
   assert.equal(params.get('quantity'), null);
   assert.ok(params.get('newClientOrderId').startsWith('bv'));
@@ -553,6 +563,7 @@ test('POST /signal: BUY berjaya, caj 5, order MARKET quoteOrderQty', async () =>
   assert.equal(signature, expected);
 
   const openCall = calls.find((c) => c.url.endsWith('/rpc/auto_trade_open_position'));
+  assert.equal(openCall.body.p_symbol, 'BTCUSDT');
   assert.equal(openCall.body.p_entry_price, '100000');
   assert.equal(openCall.body.p_quantity, '0.001');
   assert.equal(openCall.body.p_entry_fee_usd, '0.1');
@@ -720,6 +731,7 @@ test('POST /signal: SELL menutup posisi, fee 10% direkod', async () => {
   const orderCall = calls.find((c) => c.url.includes('/api/v3/order'));
   const params = new URL(orderCall.url).searchParams;
   assert.equal(params.get('side'), 'SELL');
+  assert.equal(params.get('symbol'), 'BTCUSDT');
   assert.equal(params.get('quantity'), '0.5');
   assert.equal(params.get('quoteOrderQty'), null);
 
@@ -816,6 +828,39 @@ test('POST /positions/:id/close: posisi pengguna lain → 404', async () => {
     ENV,
   );
   assert.equal(res.status, 404);
+});
+
+test('POST /positions/:id/close: posisi sudah ditutup → idempotent, tiada order', async () => {
+  const { fetchImpl, calls } = makeFetch({
+    rpc: {
+      get_position: () => [
+        {
+          out_id: POSITION_ID,
+          out_user_id: USER_ID,
+          out_status: 'closed',
+          out_symbol: 'BTCUSDT',
+          out_quantity: '0.5',
+          out_gross_pnl_usd: '20',
+          out_net_pnl_usd: '19.5',
+          out_performance_fee_usd: '1.95',
+          out_fee_incomplete: false,
+          out_closed_at: '2026-10-20T12:05:00Z',
+        },
+      ],
+    },
+  });
+
+  const res = await makeApp(fetchImpl).fetch(
+    userRequest(`/positions/${POSITION_ID}/close`, { method: 'POST', body: '{}' }),
+    ENV,
+  );
+
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.settlement.alreadyClosed, true);
+  assert.equal(body.settlement.performanceFeeUsd, 1.95);
+  assert.equal(body.order, null);
+  assert.equal(calls.filter((c) => c.url.includes('/api/v3/order')).length, 0);
 });
 
 // ── Langganan ─────────────────────────────────────────────────────────────────

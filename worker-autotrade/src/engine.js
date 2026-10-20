@@ -1,5 +1,12 @@
 import { AppError, toAppError, safeErrorCode } from './errors.js';
-import { BinanceError, getApiRestrictions, assertKeyPermissions, placeMarketOrder, summarizeOrder } from './binance.js';
+import {
+  BinanceError,
+  getApiRestrictions,
+  assertKeyPermissions,
+  placeMarketOrder,
+  summarizeOrder,
+  toSpotSymbol,
+} from './binance.js';
 import {
   DbError,
   activateSubscription,
@@ -50,6 +57,7 @@ function mapDbError(err) {
     auto_trade_access_required: [403, 'Langganan auto-trade $19/bulan diperlukan.'],
     insufficient_alpha_vault: [402, 'Baki Alpha Vault tidak mencukupi (5 kredit diperlukan).'],
     signal_already_refunded: [409, 'Signal ini sudah direfund. Guna signal_id baharu.'],
+    signal_owner_mismatch: [403, 'Signal ini milik pengguna lain.'],
     position_already_open: [409, 'Sudah ada posisi terbuka untuk simbol ini.'],
     position_not_found: [404, 'Posisi tidak dijumpai.'],
     signal_not_charged: [409, 'Signal ini belum dicaj.'],
@@ -119,6 +127,18 @@ export function validateSignal(body) {
   const closeReason =
     body?.close_reason === 'risk_stop' ? 'risk_stop' : 'ai_take_profit';
 
+  let allocatedCredits = 0;
+  if (body?.allocated_credits !== undefined) {
+    allocatedCredits = Number(body.allocated_credits);
+    if (!Number.isInteger(allocatedCredits) || allocatedCredits < 0 || allocatedCredits > 1000000) {
+      throw new AppError(
+        'invalid_allocated_credits',
+        422,
+        'allocated_credits mesti integer 0–1,000,000.',
+      );
+    }
+  }
+
   return {
     user_id: userId,
     signal_id: signalId,
@@ -127,6 +147,7 @@ export function validateSignal(body) {
     symbol,
     quoteAmount,
     closeReason,
+    allocatedCredits,
     metadata: safeMetadata(body?.metadata),
   };
 }
@@ -250,6 +271,9 @@ async function clientOrderIdFor(signalId) {
 
 export async function executeSignal(env, input, fetchImpl) {
   const signal = validateSignal(input);
+  // Simbol kanonik Binance: satu posisi terbuka per pasangan sebenar,
+  // walaupun AI menghantar BTCUSD atau BTCUSDT.
+  const exchangeSymbol = toSpotSymbol(signal.symbol);
 
   // Preflight: jangan caj jika kunci tiada. Charge DB tetap menyemak akses + baki.
   let keyRecord;
@@ -271,7 +295,7 @@ export async function executeSignal(env, input, fetchImpl) {
         p_signal_id: signal.signal_id,
         p_source: signal.source,
         p_action: signal.action,
-        p_symbol: signal.symbol,
+        p_symbol: exchangeSymbol,
         p_payload: signal.metadata,
       },
       fetchImpl,
@@ -294,7 +318,7 @@ export async function executeSignal(env, input, fetchImpl) {
   const alphaVaultAfter = Number(charge.out_balance_after ?? 0);
 
   let orderAttempted = false;
-  let orderRecorded = false;
+  let positionRecorded = false;
 
   try {
     const credentials = await loadCredentials(env, signal.user_id, fetchImpl);
@@ -309,7 +333,7 @@ export async function executeSignal(env, input, fetchImpl) {
       try {
         existing = await getOpenPosition(
           env,
-          { p_user_id: signal.user_id, p_symbol: signal.symbol },
+          { p_user_id: signal.user_id, p_symbol: exchangeSymbol },
           fetchImpl,
         );
       } catch (err) {
@@ -324,15 +348,13 @@ export async function executeSignal(env, input, fetchImpl) {
       order = await placeMarketOrder({
         apiKey: credentials.apiKey,
         secret: credentials.secret,
-        symbol: signal.symbol,
+        symbol: exchangeSymbol,
         side: 'BUY',
         quoteOrderQty: signal.quoteAmount,
         clientOrderId,
         env,
         fetchImpl,
       });
-      orderRecorded = true;
-
       const fill = await summarizeOrder(order, { env, fetchImpl });
 
       let opened;
@@ -342,12 +364,13 @@ export async function executeSignal(env, input, fetchImpl) {
           {
             p_user_id: signal.user_id,
             p_signal_id: signal.signal_id,
-            p_symbol: signal.symbol,
+            p_symbol: exchangeSymbol,
             p_entry_price: fill.avgPrice,
             p_quantity: fill.executedQty,
-            p_allocated_credits: 0,
+            p_allocated_credits: signal.allocatedCredits,
             p_entry_fee_usd: fill.feeUsd,
             p_exchange_order_id: fill.orderId,
+            p_fee_incomplete: fill.feeIncomplete,
           },
           fetchImpl,
         );
@@ -368,6 +391,7 @@ export async function executeSignal(env, input, fetchImpl) {
       }
 
       positionId = opened?.out_position_id ?? null;
+      positionRecorded = Boolean(positionId);
       if (!positionId) {
         throw new AppError(
           'position_record_failed',
@@ -388,7 +412,7 @@ export async function executeSignal(env, input, fetchImpl) {
         order: {
           id: fill.orderId,
           clientOrderId: fill.clientOrderId,
-          symbol: signal.symbol,
+          symbol: exchangeSymbol,
           side: 'BUY',
           executedQty: fill.executedQty,
           quoteQty: fill.quoteQty,
@@ -406,7 +430,7 @@ export async function executeSignal(env, input, fetchImpl) {
     try {
       existing = await getOpenPosition(
         env,
-        { p_user_id: signal.user_id, p_symbol: signal.symbol },
+        { p_user_id: signal.user_id, p_symbol: exchangeSymbol },
         fetchImpl,
       );
     } catch (err) {
@@ -421,15 +445,13 @@ export async function executeSignal(env, input, fetchImpl) {
     order = await placeMarketOrder({
       apiKey: credentials.apiKey,
       secret: credentials.secret,
-      symbol: signal.symbol,
+      symbol: exchangeSymbol,
       side: 'SELL',
       quantity: existing.out_quantity,
       clientOrderId,
       env,
       fetchImpl,
     });
-    orderRecorded = true;
-
     const fill = await summarizeOrder(order, { env, fetchImpl });
 
     try {
@@ -441,6 +463,7 @@ export async function executeSignal(env, input, fetchImpl) {
           p_exit_price: fill.avgPrice,
           p_close_reason: signal.closeReason,
           p_exit_fee_usd: fill.feeUsd,
+          p_exit_fee_incomplete: fill.feeIncomplete,
         },
         fetchImpl,
       );
@@ -460,6 +483,7 @@ export async function executeSignal(env, input, fetchImpl) {
       );
     }
 
+    positionRecorded = true;
     await touchKey(env, { p_user_id: signal.user_id }, fetchImpl).catch(() => {});
 
     return {
@@ -472,7 +496,7 @@ export async function executeSignal(env, input, fetchImpl) {
       order: {
         id: fill.orderId,
         clientOrderId: fill.clientOrderId,
-        symbol: signal.symbol,
+        symbol: exchangeSymbol,
         side: 'SELL',
         executedQty: fill.executedQty,
         quoteQty: fill.quoteQty,
@@ -487,6 +511,7 @@ export async function executeSignal(env, input, fetchImpl) {
             netPnlUsd: Number(settlement.out_net_pnl_usd ?? 0),
             performanceFeeUsd: Number(settlement.out_performance_fee_usd ?? 0),
             platformBalanceUsd: Number(settlement.out_platform_balance_usd ?? 0),
+            feeIncomplete: settlement.out_fee_incomplete === true,
           }
         : null,
     };
@@ -517,11 +542,11 @@ export async function executeSignal(env, input, fetchImpl) {
         { p_signal_id: signal.signal_id, p_error_code: safeErrorCode(appErr) },
         fetchImpl,
       ).catch(() => {});
-      if (!orderRecorded) {
+      if (!positionRecorded) {
         console.error(
           JSON.stringify({
             level: 'critical',
-            event: 'order_unconfirmed',
+            event: 'order_not_recorded',
             signal_id: signal.signal_id,
             code: safeErrorCode(appErr),
           }),
@@ -537,7 +562,7 @@ export async function executeSignal(env, input, fetchImpl) {
  * Tutup posisi atas permintaan pengguna (Stop). Harga exit TIDAK diambil
  * daripada klien — ia datang daripada fill MARKET Binance.
  */
-export async function closePositionForUser(env, userId, positionId, token, fetchImpl) {
+export async function closePositionForUser(env, userId, positionId, fetchImpl) {
   const pid = validateUuid(positionId, 'position_id');
 
   let position;
@@ -552,7 +577,20 @@ export async function closePositionForUser(env, userId, positionId, token, fetch
   }
 
   if (position.out_status === 'closed') {
-    throw new AppError('position_already_closed', 409, 'Posisi ini sudah ditutup.');
+    return {
+      ok: true,
+      positionId: pid,
+      order: null,
+      settlement: {
+        grossPnlUsd: Number(position.out_gross_pnl_usd ?? 0),
+        netPnlUsd: Number(position.out_net_pnl_usd ?? 0),
+        performanceFeeUsd: Number(position.out_performance_fee_usd ?? 0),
+        platformBalanceUsd: 0,
+        alreadyClosed: true,
+        feeIncomplete: position.out_fee_incomplete === true,
+        closedAt: position.out_closed_at ?? null,
+      },
+    };
   }
 
   const credentials = await loadCredentials(env, userId, fetchImpl);
@@ -561,7 +599,7 @@ export async function closePositionForUser(env, userId, positionId, token, fetch
   const order = await placeMarketOrder({
     apiKey: credentials.apiKey,
     secret: credentials.secret,
-    symbol: position.out_symbol,
+    symbol: toSpotSymbol(position.out_symbol),
     side: 'SELL',
     quantity: position.out_quantity,
     clientOrderId,
@@ -581,9 +619,9 @@ export async function closePositionForUser(env, userId, positionId, token, fetch
         p_exit_price: fill.avgPrice,
         p_close_reason: 'user_stop',
         p_exit_fee_usd: fill.feeUsd,
+        p_exit_fee_incomplete: fill.feeIncomplete,
       },
       fetchImpl,
-      token,
     );
   } catch {
     console.error(
@@ -623,6 +661,7 @@ export async function closePositionForUser(env, userId, positionId, token, fetch
           performanceFeeUsd: Number(settlement.out_performance_fee_usd ?? 0),
           platformBalanceUsd: Number(settlement.out_platform_balance_usd ?? 0),
           alreadyClosed: settlement.out_already_closed === true,
+          feeIncomplete: settlement.out_fee_incomplete === true,
         }
       : null,
   };

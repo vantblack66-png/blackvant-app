@@ -18,6 +18,41 @@ export function binanceBase(env) {
 const QUOTE_SUFFIXES = ['FDUSD', 'USDT', 'USDC', 'TUSD', 'BUSD', 'BTC', 'ETH', 'BNB', 'EUR', 'TRY', 'BRL'];
 const STABLE_QUOTES = new Set(['USDT', 'USDC', 'FDUSD', 'TUSD', 'BUSD', 'BRL', 'EUR', 'TRY']);
 
+/**
+ * Simbol platform (UI/Radar) → pasangan Binance SPOT.
+ * Aset TradFi/futures dalam senarai platform TIDAK boleh didagangkan di spot;
+ * ia ditolak dengan `unsupported_market` dan 5 kredit direfund.
+ */
+const PLATFORM_TO_SPOT = {
+  BTCUSD: 'BTCUSDT',
+  ETHUSD: 'ETHUSDT',
+  SOLUSD: 'SOLUSDT',
+  BNBUSD: 'BNBUSDT',
+  XRPUSD: 'XRPUSDT',
+  ADAUSD: 'ADAUSDT',
+  DOGEUSD: 'DOGEUSDT',
+  LINKUSD: 'LINKUSDT',
+  // XAUUSD dijejaki melalui PAXG/USDT (token emas) — proksi spot.
+  XAUUSD: 'PAXGUSDT',
+};
+
+const FUTURES_ONLY = new Set([
+  'XPTUSD', 'XPDUSD', 'COPPERUSD', 'WTIUSD', 'BRENTUSD', 'NATGASUSD',
+  'USDBRLUSD', 'SPYUSD', 'QQQUSD', 'NVDAUSD', 'XAGUSD',
+]);
+
+export function toSpotSymbol(symbol) {
+  const upper = String(symbol ?? '').trim().toUpperCase();
+  if (FUTURES_ONLY.has(upper)) {
+    throw new AppError(
+      'unsupported_market',
+      422,
+      'Pasaran ini hanya tersedia di Binance Futures; auto-trade spot tidak menyokongnya.',
+    );
+  }
+  return PLATFORM_TO_SPOT[upper] ?? upper;
+}
+
 export function splitSymbol(symbol) {
   const upper = String(symbol ?? '').toUpperCase();
   for (const suffix of QUOTE_SUFFIXES) {

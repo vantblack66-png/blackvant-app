@@ -244,6 +244,7 @@ create table if not exists public.auto_trade_positions (
   net_pnl_usd          numeric(20, 8),
   performance_fee_usd  numeric(20, 8) not null default 0,
   fee_rate             numeric(6, 4) not null default 0.1000,
+  fee_incomplete       boolean not null default false,
   exchange_order_id    text,
   exit_order_id        text,
   close_reason         text,
@@ -268,6 +269,9 @@ create table if not exists public.auto_trade_positions (
   constraint auto_trade_positions_closed_fields
     check (status = 'open' or (exit_price is not null and closed_at is not null))
 );
+
+alter table public.auto_trade_positions
+  add column if not exists fee_incomplete boolean not null default false;
 
 create unique index if not exists auto_trade_positions_one_open_per_symbol
   on public.auto_trade_positions (user_id, symbol)
@@ -525,11 +529,11 @@ begin
     raise exception 'invalid_signal_id' using errcode = '22023';
   end if;
 
-  if p_source not in ('radar', 'alpha_vault') then
+  if p_source is null or p_source not in ('radar', 'alpha_vault') then
     raise exception 'invalid_source' using errcode = '22023';
   end if;
 
-  if p_action not in ('BUY', 'SELL') then
+  if p_action is null or p_action not in ('BUY', 'SELL') then
     raise exception 'invalid_action' using errcode = '22023';
   end if;
 
@@ -544,6 +548,12 @@ begin
   for update;
 
   if found then
+    if v_charge.user_id <> p_user_id then
+      raise exception 'signal_owner_mismatch'
+        using errcode = '42501',
+              hint = 'signal_id ini milik pengguna lain.';
+    end if;
+
     if v_charge.refunded_at is not null then
       raise exception 'signal_already_refunded'
         using errcode = '22023',
@@ -554,9 +564,14 @@ begin
     from public.auto_trade_signals s
     where s.signal_id = v_signal;
 
+    -- Pulangkan baki SEMASA, bukan baki lama daripada caj asal.
+    select t.alpha_vault into v_after
+    from public.treasury t
+    where t.user_id = p_user_id;
+
     return query
       select v_signal, v_charge.credits, v_charge.balance_before,
-             v_charge.balance_after, true, coalesce(v_status, 'charged');
+             coalesce(v_after, v_charge.balance_after), true, coalesce(v_status, 'charged');
     return;
   end if;
 
@@ -755,6 +770,9 @@ revoke all on function public.auto_trade_invalid_positive(numeric)
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 9e. RPC: rekod posisi dibuka (selepas Binance MARKET fill)
 -- ─────────────────────────────────────────────────────────────────────────────
+-- Drop signature lama jika migrasi dijalankan semula selepas argumen berubah.
+drop function if exists public.auto_trade_open_position(uuid, text, text, numeric, numeric, integer, numeric, text);
+
 create or replace function public.auto_trade_open_position(
   p_user_id          uuid,
   p_signal_id        text,
@@ -763,7 +781,8 @@ create or replace function public.auto_trade_open_position(
   p_quantity         numeric,
   p_allocated_credits integer default 0,
   p_entry_fee_usd    numeric default 0,
-  p_exchange_order_id text default null
+  p_exchange_order_id text default null,
+  p_fee_incomplete   boolean default false
 )
 returns table (
   out_position_id uuid,
@@ -790,6 +809,10 @@ begin
     raise exception 'invalid_user_id' using errcode = '22023';
   end if;
 
+  if p_symbol is null or p_symbol !~ '^[A-Z0-9]{5,20}$' then
+    raise exception 'invalid_symbol' using errcode = '22023';
+  end if;
+
   if auto_trade_invalid_positive(p_entry_price) or auto_trade_invalid_positive(p_quantity) then
     raise exception 'invalid_price_or_quantity' using errcode = '22023';
   end if;
@@ -809,6 +832,12 @@ begin
 
   if not found then
     raise exception 'signal_not_charged' using errcode = '22023';
+  end if;
+
+  if v_charge.user_id <> p_user_id then
+    raise exception 'signal_owner_mismatch'
+      using errcode = '42501',
+            hint = 'signal_id ini milik pengguna lain.';
   end if;
 
   if v_charge.refunded_at is not null then
@@ -837,10 +866,10 @@ begin
 
   insert into public.auto_trade_positions (
     user_id, signal_id, symbol, side, status, allocated_credits,
-    entry_price, quantity, entry_fee_usd, exchange_order_id
+    entry_price, quantity, entry_fee_usd, exchange_order_id, fee_incomplete
   ) values (
     p_user_id, p_signal_id, p_symbol, 'BUY', 'open', coalesce(p_allocated_credits, 0),
-    p_entry_price, p_quantity, p_entry_fee_usd, p_exchange_order_id
+    p_entry_price, p_quantity, p_entry_fee_usd, p_exchange_order_id, coalesce(p_fee_incomplete, false)
   )
   returning id, opened_at into v_id, v_opened;
 
@@ -865,20 +894,23 @@ exception
     raise;
 end $$;
 
-revoke all on function public.auto_trade_open_position(uuid, text, text, numeric, numeric, integer, numeric, text)
+revoke all on function public.auto_trade_open_position(uuid, text, text, numeric, numeric, integer, numeric, text, boolean)
   from public, anon, authenticated;
-grant execute on function public.auto_trade_open_position(uuid, text, text, numeric, numeric, integer, numeric, text)
+grant execute on function public.auto_trade_open_position(uuid, text, text, numeric, numeric, integer, numeric, text, boolean)
   to service_role;
 
 -- ─────────────────────────────────────────────────────────────────────────────
--- 9e. RPC: tutup posisi + kira P&L + performance fee 10%
+-- 9f. RPC: tutup posisi + kira P&L + performance fee 10%
 -- ─────────────────────────────────────────────────────────────────────────────
+drop function if exists public.auto_trade_close_position(uuid, uuid, numeric, text, numeric);
+
 create or replace function public.auto_trade_close_position(
   p_user_id      uuid,
   p_position_id  uuid,
   p_exit_price   numeric,
   p_close_reason text,
-  p_exit_fee_usd numeric default 0
+  p_exit_fee_usd numeric default 0,
+  p_exit_fee_incomplete boolean default false
 )
 returns table (
   out_position_id        uuid,
@@ -888,7 +920,8 @@ returns table (
   out_performance_fee_usd numeric,
   out_platform_balance_usd numeric,
   out_already_closed     boolean,
-  out_closed_at          timestamptz
+  out_closed_at          timestamptz,
+  out_fee_incomplete     boolean
 )
 language plpgsql
 security definer
@@ -896,24 +929,22 @@ set search_path = public, pg_temp
 as $$
 declare
   v_role      text := public.request_role();
-  v_uid       uuid := auth.uid();
   v_pos       public.auto_trade_positions%rowtype;
   v_gross     numeric(20, 8);
   v_net       numeric(20, 8);
   v_fee       numeric(20, 8);
   v_balance   numeric(20, 8);
   v_closed_at timestamptz;
+  v_incomplete boolean;
 begin
-  -- Pengguna hanya boleh menutup posisi sendiri; worker (service_role) boleh semua.
-  if v_role = 'authenticated' then
-    if v_uid is null or v_uid <> p_user_id then
-      raise exception 'forbidden' using errcode = '42501';
-    end if;
-  elsif v_role is not null and v_role <> 'service_role' then
+  -- HANYA worker (service_role) boleh menutup posisi. Klien tidak boleh
+  -- menghantar harga exit sendiri; worker mendapat harga fill MARKET Binance
+  -- dan menyemak pemilikan posisi sebelum memanggil RPC ini.
+  if v_role is not null and v_role <> 'service_role' then
     raise exception 'forbidden' using errcode = '42501';
   end if;
 
-  if p_close_reason not in ('user_stop', 'ai_take_profit', 'ai_signal', 'risk_stop') then
+  if p_close_reason is null or p_close_reason not in ('user_stop', 'ai_take_profit', 'ai_signal', 'risk_stop') then
     raise exception 'invalid_close_reason' using errcode = '22023';
   end if;
 
@@ -943,9 +974,11 @@ begin
     return query
       select v_pos.id, v_pos.status, v_pos.gross_pnl_usd, v_pos.net_pnl_usd,
              v_pos.performance_fee_usd, coalesce(v_balance, 0),
-             true, v_pos.closed_at;
+             true, v_pos.closed_at, v_pos.fee_incomplete;
     return;
   end if;
+
+  v_incomplete := coalesce(v_pos.fee_incomplete, false) or coalesce(p_exit_fee_incomplete, false);
 
   -- P&L kasar dalam USD.
   if v_pos.side = 'BUY' then
@@ -957,8 +990,10 @@ begin
   v_gross := round(v_gross, 8);
   v_net   := round(v_gross - v_pos.entry_fee_usd - p_exit_fee_usd, 8);
 
-  -- 10% hanya atas keuntungan BERSIH positif.
-  if v_net > 0 then
+  -- 10% hanya atas keuntungan BERSIH positif DAN fee lengkap.
+  -- Jika ada komisen yang tidak dapat ditukar kepada USD, jangan anggar —
+  -- fee = 0 dan posisi ditanda fee_incomplete untuk audit.
+  if v_net > 0 and not v_incomplete then
     v_fee := round(v_net * v_pos.fee_rate, 8);
     v_fee := least(v_fee, v_net);
   else
@@ -974,6 +1009,7 @@ begin
          gross_pnl_usd = v_gross,
          net_pnl_usd = v_net,
          performance_fee_usd = v_fee,
+         fee_incomplete = v_incomplete,
          close_reason = p_close_reason,
          closed_at = v_closed_at,
          updated_at = now()
@@ -1004,16 +1040,16 @@ begin
 
   return query
     select v_pos.id, 'closed', v_gross, v_net, v_fee, coalesce(v_balance, 0),
-           false, v_closed_at;
+           false, v_closed_at, v_incomplete;
 end $$;
 
-revoke all on function public.auto_trade_close_position(uuid, uuid, numeric, text, numeric)
-  from public, anon;
-grant execute on function public.auto_trade_close_position(uuid, uuid, numeric, text, numeric)
-  to authenticated, service_role;
+revoke all on function public.auto_trade_close_position(uuid, uuid, numeric, text, numeric, boolean)
+  from public, anon, authenticated;
+grant execute on function public.auto_trade_close_position(uuid, uuid, numeric, text, numeric, boolean)
+  to service_role;
 
-comment on function public.auto_trade_close_position(uuid, uuid, numeric, text, numeric) is
-  'Tutup posisi: P&L bersih = (exit-entry)*qty - fees; fee 10% jika untung, masuk platform_settlement_vault. Idempotent.';
+comment on function public.auto_trade_close_position(uuid, uuid, numeric, text, numeric, boolean) is
+  'Worker sahaja: tutup posisi dengan harga fill Binance; P&L bersih = (exit-entry)*qty - fees; fee 10% jika untung ke platform_settlement_vault. Idempotent.';
 
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 9f. RPC: tandakan signal gagal (tanpa mendedahkan teks Binance)
@@ -1316,6 +1352,8 @@ end $$;
 revoke all on function public.get_open_position(uuid, text) from public, anon, authenticated;
 grant execute on function public.get_open_position(uuid, text) to service_role;
 
+drop function if exists public.get_position(uuid);
+
 create or replace function public.get_position(p_position_id uuid)
 returns table (
   out_id               uuid,
@@ -1329,7 +1367,11 @@ returns table (
   out_quantity         numeric,
   out_entry_fee_usd    numeric,
   out_opened_at        timestamptz,
-  out_closed_at        timestamptz
+  out_closed_at        timestamptz,
+  out_gross_pnl_usd    numeric,
+  out_net_pnl_usd      numeric,
+  out_performance_fee_usd numeric,
+  out_fee_incomplete   boolean
 )
 language plpgsql
 stable
@@ -1346,7 +1388,8 @@ begin
   return query
     select p.id, p.user_id, p.signal_id, p.symbol, p.side, p.status,
            p.allocated_credits, p.entry_price, p.quantity, p.entry_fee_usd,
-           p.opened_at, p.closed_at
+           p.opened_at, p.closed_at, p.gross_pnl_usd, p.net_pnl_usd,
+           p.performance_fee_usd, p.fee_incomplete
     from public.auto_trade_positions p
     where p.id = p_position_id;
 end $$;

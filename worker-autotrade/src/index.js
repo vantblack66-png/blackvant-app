@@ -161,12 +161,11 @@ export function createApp({ fetchImpl = (...args) => fetch(...args) } = {}) {
         );
         if (closeMatch && request.method === 'POST') {
           requireUserEnv(env);
-          const { user, token } = await requireUser(request, env, fetchImpl);
+          const { user } = await requireUser(request, env, fetchImpl);
           const result = await closePositionForUser(
             env,
             user.id,
             closeMatch[1],
-            token,
             fetchImpl,
           );
           return json(result, 200, origin, { 'X-Request-Id': requestId });

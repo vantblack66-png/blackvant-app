@@ -26,6 +26,8 @@ Skop fail ini: database + RPC sahaja. **Tiada perubahan UI/frontend.**
 | `migrations/20261020160000_founding_affiliate_badge.sql` | Founding Affiliate: `successful_referral_topups`, `is_founding_affiliate`, `system_stats`, trigger badge 100 pertama, RPC stats |
 | `migrations/20261020170000_affiliate_4tier.sql` | Affiliate 4-Tier asas: walk up 4 level, syarat kelayakan, kounter top-up |
 | `migrations/20261020180000_affiliate_cash_tiers.sql` | 4-tier credits + cash: L1 90/10%, L2 10/3%, L3 5/2%, L4 2/1%; cash ke `settlement_vault`, ledger `affiliate_cash_tier1..4` |
+| `migrations/20261020200000_auto_trade_engine.sql` | Fasa 13 Real Auto-Trade: langganan $19, kunci Binance tersulit AES-256-GCM, caj 5 kredit, posisi spot, performance fee 10% ke `platform_settlement_vault` |
+| `tests/phase13_auto_trade_engine.test.mjs` | 81 ujian: langganan, kredit, refund, P&L, fee, RLS/GRANT kunci |
 | `tests/phase12_ai_credit_affiliate.test.mjs` | 26 ujian: potong kredit AI, baki 0, ledger, referral +10 ke treasury, welcome 50 |
 | `tests/phase12_affiliate_tiered_rewards.test.mjs` | 93 ujian: baseline tiered, backfill akaun lama, +10/+90/$5, idempotency, Founding Affiliate |
 | `tests/phase12_founding_affiliate_backfill.test.mjs` | 16 ujian: backfill 10 rakan sedia ada, had 100, idempotency migrasi |
@@ -187,6 +189,36 @@ dan `affiliate_cash_commission`.
 redeploy worker `blackvant-payments` jika perubahan pemanggil RPC belum dideploy.
 
 ---
+
+## Fasa 13 — Real Auto-Trade Engine
+
+Fail: `migrations/20261020200000_auto_trade_engine.sql` · Kontrak penuh:
+[`../AUTOTRADE.md`](../AUTOTRADE.md)
+
+| Komponen | Ringkasan |
+|---|---|
+| `profiles.has_auto_trade_access` | `boolean default false` |
+| `profiles.subscription_expires_at` | Sumber kebenaran: mesti `> now()` |
+| `auto_trade_subscriptions` | `payment_id UNIQUE`; 30 hari; sambung dari expiry sedia ada |
+| `binance_api_keys` | `ciphertext` + `iv` sahaja; tiada plaintext; tiada GRANT klien |
+| `auto_trade_charges` | Satu caj 5 kredit per `signal_id`; refund idempotent |
+| `auto_trade_positions` | Satu posisi terbuka per `(user_id, symbol)`; P&L + fee |
+| `platform_settlement_vault` | Satu baris `blackvant`; hasil performance fee 10% |
+| `platform_ledger` | Satu `performance_fee` per posisi (UNIQUE index) |
+
+**Keselamatan:** semua RPC kewangan `SECURITY DEFINER` + `search_path` dipin.
+`binance_api_keys` dan `platform_*` tiada GRANT kepada `anon`/`authenticated`.
+Potongan/refund kredit menggunakan `ledger.type = 'adjustment'` (jenis sedia ada)
+supaya tidak bergantung pada CHECK constraint baharu. Performance fee hanya
+dikenakan pada P&L **bersih** > 0, dan `auto_trade_close_position` idempotent.
+
+**Penting:** kunci Binance tiada kebenaran Withdraw, jadi fee 10% direkod dalam
+`platform_settlement_vault` dan tidak boleh dipindahkan secara automatik keluar
+dari akaun Binance pengguna. Kutipan melalui invois/top-up/manual.
+
+**Deploy:** apply migrasi ini, kemudian deploy Worker `blackvant-autotrade`
+(lihat `AUTOTRADE.md` §7). Worker pembayaran `premium` memanggil RPC ini secara
+terus melalui webhook NOWPayments.
 
 ## Cara apply terpantas — satu fail bundle
 
