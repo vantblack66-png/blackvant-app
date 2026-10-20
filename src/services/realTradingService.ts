@@ -17,6 +17,24 @@ export const REAL_TRADING_PRICE_USD = 19;
 export const REAL_TRADE_FEE_CREDITS = 5;
 export const REAL_TRADING_PLAN_ID = 'real-trading';
 
+/**
+ * Backend auto-trade production. Boleh ditindih dengan
+ * `VITE_REAL_TRADING_API_URL` semasa build.
+ */
+const DEFAULT_PROD_REAL_TRADING_API_URL =
+  'https://blackvant-autotrade.blackvant.workers.dev';
+
+function realTradingApiUrl(): string {
+  const configured = (import.meta.env.VITE_REAL_TRADING_API_URL ?? '').trim();
+  if (configured) return configured.replace(/\/$/, '');
+  return import.meta.env.PROD ? DEFAULT_PROD_REAL_TRADING_API_URL : '';
+}
+
+/** True apabila backend trading tersedia (production atau env override). */
+export function hasRealTradingBackend(): boolean {
+  return realTradingApiUrl().length > 0;
+}
+
 export type RealTradingErrorCode =
   | 'invalid_credentials'
   | 'withdraw_forbidden'
@@ -252,7 +270,7 @@ async function authToken(): Promise<string | null> {
 export async function closePosition(
   positionId: string,
 ): Promise<{ settlement?: ClosePositionResult; error?: RealTradingErrorCode }> {
-  const apiUrl = import.meta.env.VITE_REAL_TRADING_API_URL;
+  const apiUrl = realTradingApiUrl();
   if (!apiUrl) return { error: 'backend_unavailable' };
 
   try {
@@ -295,7 +313,7 @@ export async function closePosition(
 
 /** Putuskan sambungan Binance melalui backend. */
 export async function disconnectExchange(): Promise<RealTradingErrorCode | null> {
-  const apiUrl = import.meta.env.VITE_REAL_TRADING_API_URL;
+  const apiUrl = realTradingApiUrl();
   if (!apiUrl) return 'backend_unavailable';
 
   try {
@@ -327,7 +345,7 @@ export async function connectExchange(
     return { error: 'invalid_credentials' };
   }
 
-  const apiUrl = import.meta.env.VITE_REAL_TRADING_API_URL;
+  const apiUrl = realTradingApiUrl();
   if (!apiUrl) {
     return {
       connection: {

@@ -21,6 +21,7 @@ import { useRealTrading } from '../../hooks/useRealTrading';
 import type { AssetSymbol } from '../../types/market';
 import {
   getSubscriptionCheckoutUrl,
+  hasRealTradingBackend,
   REAL_TRADE_FEE_CREDITS,
   type AutoTradePosition,
   type RealTradingErrorCode,
@@ -527,7 +528,7 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
             {t('realTrading.connect.security')}
           </p>
 
-          {!import.meta.env.VITE_REAL_TRADING_API_URL && (
+          {!hasRealTradingBackend() && (
             <p className="mt-2 rounded-lg border border-accent-primary/20 bg-accent-primary/[0.04] px-3 py-2 text-[10px] leading-relaxed text-text-tertiary">
               {t('realTrading.connect.sessionOnly')}
             </p>

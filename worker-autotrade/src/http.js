@@ -3,6 +3,7 @@ import { AppError } from './errors.js';
 const ALLOWED_ORIGINS = new Set([
   'https://blackvant.space',
   'https://www.blackvant.space',
+  'https://blackvant.pages.dev',
   'http://localhost:5173',
   'http://127.0.0.1:5173',
 ]);
