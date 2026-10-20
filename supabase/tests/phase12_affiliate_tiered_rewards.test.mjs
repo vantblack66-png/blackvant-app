@@ -14,11 +14,15 @@ const TIERED_MIGRATION = fileURLToPath(
 const USD_MIGRATION = fileURLToPath(
   new URL('../migrations/20261020150000_affiliate_commission_usd.sql', import.meta.url),
 );
+const FOUNDING_MIGRATION = fileURLToPath(
+  new URL('../migrations/20261020160000_founding_affiliate_badge.sql', import.meta.url),
+);
 
 const oldAffiliateMigration = fs.readFileSync(OLD_AFFILIATE_MIGRATION, 'utf8');
 const oldTreasuryMigration = fs.readFileSync(OLD_TREASURY_MIGRATION, 'utf8');
 const tieredMigration = fs.readFileSync(TIERED_MIGRATION, 'utf8');
 const usdMigration = fs.readFileSync(USD_MIGRATION, 'utf8');
+const foundingMigration = fs.readFileSync(FOUNDING_MIGRATION, 'utf8');
 
 const db = new PGlite();
 const results = [];
@@ -99,6 +103,23 @@ await db.exec(`
     created_at timestamptz not null default now()
   );
 
+  create table public.admin_audit_log (
+    id bigint generated always as identity primary key,
+    occurred_at timestamptz not null default now(),
+    actor_id uuid,
+    actor_email text,
+    action text not null,
+    target_type text,
+    target_id text,
+    amount numeric,
+    currency text,
+    before jsonb,
+    after jsonb,
+    reason text,
+    prev_hash text not null default repeat('0', 64),
+    row_hash text not null default ''
+  );
+
   create table auth.users (
     id uuid primary key,
     email text,
@@ -127,6 +148,7 @@ try {
   await db.exec(oldTreasuryMigration);
   await db.exec(tieredMigration);
   await db.exec(usdMigration);
+  await db.exec(foundingMigration);
   await db.exec(`
     create trigger on_auth_user_created
       after insert on auth.users
@@ -410,6 +432,13 @@ check(
     num(cashLedger.rows[0].amount) === 5,
 );
 
+const cashEvent = await db.query(
+  `select amount, kind from public.affiliate_reward_events
+    where beneficiary_id=$1 and kind='affiliate_cash_commission'`,
+  [REF],
+);
+check('high roller: event komisen 5.00 USD', cashEvent.rows.length === 1 && num(cashEvent.rows[0].amount) === 5);
+
 // IPN $50 yang sama dihantar dua kali.
 const highRollerDup = await db.query(`select public.apply_affiliate_rewards('PAY3','O3') as result`);
 const highDupResult = asJson(highRollerDup.rows[0].result);
@@ -429,6 +458,13 @@ const cashLedgerDup = await db.query(
   [REF],
 );
 check('high roller idempotent: ledger komisen kekal 1', num(cashLedgerDup.rows[0].n) === 1);
+
+const cashEventDup = await db.query(
+  `select count(*)::int as n from public.affiliate_reward_events
+    where beneficiary_id=$1 and kind='affiliate_cash_commission'`,
+  [REF],
+);
+check('high roller idempotent: event komisen kekal 1', num(cashEventDup.rows[0].n) === 1);
 
 // ── Pendaftaran tanpa referral → tiada bonus kepada sesiapa ──────────────────
 await db.query(
@@ -454,6 +490,154 @@ const refUnchanged = await db.query(
 );
 check('tanpa referral: baki referrer tidak berubah', num(refUnchanged.rows[0].core_node) === 200);
 check('tanpa referral: settlement tidak berubah', num(refUnchanged.rows[0].settlement_vault) === 5);
+
+// ── Founding Affiliate: kounter, badge, had 100, idempotency ─────────────────
+const refBadge = await db.query(
+  `select successful_referral_topups, is_founding_affiliate
+     from public.profiles where id=$1`,
+  [REF],
+);
+check('founding: kounter REF = 2 selepas 2 top-up', num(refBadge.rows[0].successful_referral_topups) === 2);
+check('founding: REF belum layak pada 2', refBadge.rows[0].is_founding_affiliate === false);
+
+const FOUND_A = '77777777-7777-7777-7777-777777777777';
+const FOUND_B = '88888888-8888-8888-8888-888888888888';
+const FOUND_C = '99999999-9999-9999-9999-999999999999';
+
+for (const [id, code] of [[FOUND_A, 'FOUNDA01'], [FOUND_B, 'FOUNDB01'], [FOUND_C, 'FOUNDC01']]) {
+  await db.query(
+    `insert into public.profiles (id, email, referral_code, successful_referral_topups, is_founding_affiliate)
+     values ($1, $2, $3, 9, false)`,
+    [id, `${code.toLowerCase()}@bv.test`, code],
+  );
+}
+
+// FOUND_A: 9 → 10, slot pertama (count 0 → 1)
+await db.query(
+  `insert into public.ledger (user_id, wallet, amount, type, description)
+   values ($1, 'core_node', 90, 'affiliate_topup_bonus', 'test bonus')`,
+  [FOUND_A],
+);
+const foundA = await db.query(
+  `select successful_referral_topups, is_founding_affiliate from public.profiles where id=$1`,
+  [FOUND_A],
+);
+check('founding: 10 top-up → badge diberi', foundA.rows[0].is_founding_affiliate === true);
+check('founding: kounter FOUND_A = 10', num(foundA.rows[0].successful_referral_topups) === 10);
+
+const statsAfterA = await db.query(
+  `select total_founding_affiliates_claimed from public.system_stats where id=true`,
+);
+check('founding: kounter global = 1', num(statsAfterA.rows[0].total_founding_affiliates_claimed) === 1);
+
+const auditA = await db.query(
+  `select action, target_type, target_id, after
+     from public.admin_audit_log
+    where action='founding_affiliate_awarded' and target_id=$1`,
+  [FOUND_A],
+);
+check('founding: audit log FOUND_A ditulis sekali', auditA.rows.length === 1);
+check(
+  'founding: audit log ada before/after yang betul',
+  auditA.rows[0].target_type === 'profile' &&
+    asJson(auditA.rows[0].after).successful_referral_topups === 10,
+);
+
+// FOUND_B: slot ke-100 (count 99 → 100)
+await db.query(`update public.system_stats set total_founding_affiliates_claimed=99 where id=true`);
+await db.query(
+  `insert into public.ledger (user_id, wallet, amount, type, description)
+   values ($1, 'core_node', 90, 'affiliate_topup_bonus', 'test bonus')`,
+  [FOUND_B],
+);
+const foundB = await db.query(
+  `select successful_referral_topups, is_founding_affiliate from public.profiles where id=$1`,
+  [FOUND_B],
+);
+check('founding: slot ke-100 diberi', foundB.rows[0].is_founding_affiliate === true);
+const statsAfterB = await db.query(
+  `select total_founding_affiliates_claimed from public.system_stats where id=true`,
+);
+check('founding: kounter global = 100', num(statsAfterB.rows[0].total_founding_affiliates_claimed) === 100);
+
+// FOUND_C: cap sudah penuh → 10 top-up tetapi tiada badge
+await db.query(
+  `insert into public.ledger (user_id, wallet, amount, type, description)
+   values ($1, 'core_node', 90, 'affiliate_topup_bonus', 'test bonus')`,
+  [FOUND_C],
+);
+const foundC = await db.query(
+  `select successful_referral_topups, is_founding_affiliate from public.profiles where id=$1`,
+  [FOUND_C],
+);
+check('founding: cap 100 tidak boleh dilangkau', foundC.rows[0].is_founding_affiliate === false);
+check('founding: kounter FOUND_C tetap naik ke 10', num(foundC.rows[0].successful_referral_topups) === 10);
+const statsAfterC = await db.query(
+  `select total_founding_affiliates_claimed from public.system_stats where id=true`,
+);
+check('founding: kounter global kekal 100', num(statsAfterC.rows[0].total_founding_affiliates_claimed) === 100);
+
+// Bonus tambahan untuk FOUND_A tidak memberi badge kedua
+await db.query(
+  `insert into public.ledger (user_id, wallet, amount, type, description)
+   values ($1, 'core_node', 90, 'affiliate_topup_bonus', 'test bonus')`,
+  [FOUND_A],
+);
+const foundAAfter = await db.query(
+  `select successful_referral_topups, is_founding_affiliate from public.profiles where id=$1`,
+  [FOUND_A],
+);
+check('founding: kounter FOUND_A naik ke 11', num(foundAAfter.rows[0].successful_referral_topups) === 11);
+check('founding: badge tidak diberi dua kali', foundAAfter.rows[0].is_founding_affiliate === true);
+const auditACount = await db.query(
+  `select count(*)::int as n from public.admin_audit_log
+    where action='founding_affiliate_awarded' and target_id=$1`,
+  [FOUND_A],
+);
+check('founding: audit log FOUND_A kekal 1', num(auditACount.rows[0].n) === 1);
+
+// Ledger jenis lain tidak menaikkan kounter
+const foundCBefore = await db.query(
+  `select successful_referral_topups from public.profiles where id=$1`,
+  [FOUND_C],
+);
+await db.query(
+  `insert into public.ledger (user_id, wallet, amount, type, description)
+   values ($1, 'core_node', 50, 'welcome_bonus', 'test')`,
+  [FOUND_C],
+);
+const foundCAfter = await db.query(
+  `select successful_referral_topups from public.profiles where id=$1`,
+  [FOUND_C],
+);
+check(
+  'founding: welcome_bonus tidak menaikkan kounter',
+  num(foundCAfter.rows[0].successful_referral_topups) === num(foundCBefore.rows[0].successful_referral_topups),
+);
+
+// RPC get_affiliate_stats memulangkan medan Founding Affiliate
+await db.query(`select set_config('request.jwt.claim.sub', $1, false)`, [REF]);
+const statsRef = await db.query(`select * from public.get_affiliate_stats()`);
+check('stats: RPC pulangkan satu baris', statsRef.rows.length === 1);
+check('stats: successful_referral_topups = 2', num(statsRef.rows[0].successful_referral_topups) === 2);
+check('stats: topups = 2', num(statsRef.rows[0].topups) === 2);
+check('stats: is_founding_affiliate false', statsRef.rows[0].is_founding_affiliate === false);
+check('stats: total_founding = 100', num(statsRef.rows[0].total_founding_affiliates_claimed) === 100);
+check('stats: cash_commission = 5', num(statsRef.rows[0].cash_commission) === 5);
+
+await db.query(`select set_config('request.jwt.claim.sub', $1, false)`, [FOUND_A]);
+const statsFoundA = await db.query(`select * from public.get_affiliate_stats()`);
+check('stats: FOUND_A is_founding true', statsFoundA.rows[0].is_founding_affiliate === true);
+check('stats: FOUND_A successful_referral_topups = 11', num(statsFoundA.rows[0].successful_referral_topups) === 11);
+
+// Grant RPC
+const statsGrants = await db.query(`
+  select r.rolname,
+         has_function_privilege(r.rolname, 'public.get_affiliate_stats()', 'execute') as can_exec
+  from (values ('anon'), ('authenticated')) as r(rolname)
+`);
+check('stats: anon tiada EXECUTE', statsGrants.rows.find((r) => r.rolname === 'anon').can_exec === false);
+check('stats: authenticated ada EXECUTE', statsGrants.rows.find((r) => r.rolname === 'authenticated').can_exec === true);
 
 // ── Validasi input ───────────────────────────────────────────────────────────
 await expectError(

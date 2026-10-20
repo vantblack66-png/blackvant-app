@@ -131,14 +131,25 @@ Secrets yang diperlukan (GitHub → Settings → Secrets and variables → Actio
 - `treasury_admin_credit` (service_role) untuk top-up/komisen.
 - Setiap pergerakan ditulis ke `ledger` (atomik). Halaman: `/treasury` (protected).
 
-## Alpha Vault (simulasi auto-trade)
+## Alpha Vault (simulasi + real trading)
 
 - Satu bot aktif per pengguna (`active_bots`), RLS baca-sendiri.
 - `bot_start` — potong modal dari Alpha Vault + ledger; `bot_update_pnl` — heartbeat 30s.
 - `bot_stop` — kira P&L, **performance fee 20%** atas keuntungan:
   pulangan = modal + P&L − fee.
 - Harga entry/exit: Binance REST; P&L live: WebSocket sedia ada.
-- Halaman `/alpha-vault` (protected). **Simulasi sahaja — tiada pesanan sebenar.**
+- Halaman `/alpha-vault` (protected). Tab **Simulation** tidak menghantar pesanan sebenar.
+- Tab **Real Trading (API)** ialah langganan **$19/bulan**:
+  - API Binance mesti hanya mempunyai **Spot Trading** — **jangan aktifkan Withdrawal**.
+  - Kos **5 kredit per trade**; baki Alpha Vault dipaparkan sebelum mula.
+  - `VITE_REAL_TRADING_API_URL` — backend trading selamat (kosong = mod preview).
+    Kontrak frontend: `POST /keys` (simpan kunci), `DELETE /keys` (putus),
+    `POST /positions/:id/close` (jual + tutup posisi).
+  - `VITE_REAL_TRADING_CHECKOUT_URL` — pautan checkout pilihan; jika kosong, Worker
+    pembayaran mengeluarkan invoice `premium`.
+  - Webhook NOWPayments memanggil `activate_auto_trade_subscription` (30 hari, idempotent).
+  - UI membaca `get_auto_trade_status()` dan `auto_trade_positions` (RLS) untuk
+    status langganan, kunci Binance, Real P&L, dan posisi terbuka.
 
 ## Affiliate & Referral
 

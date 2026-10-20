@@ -1,13 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Flame,
-  Loader2,
-  Lock,
-  Shield,
-  TrendingDown,
-  TrendingUp,
-  Zap,
-} from 'lucide-react';
+import { Activity, Loader2, Lock, Radio, TrendingDown, TrendingUp } from 'lucide-react';
 import { useLangStore } from '../store/useLangStore';
 import { useMarketStore } from '../store/useMarketStore';
 import { useTreasury } from '../hooks/useTreasury';
@@ -16,38 +8,10 @@ import type { BotAsset, BotErrorCode, BotSettlement, BotStrategy } from '../hook
 import { useBinanceData } from '../hooks/useBinanceData';
 import { formatCredits as formatCreditsUtil } from '../utils/format';
 import { AppHeader } from '../components/AppHeader';
+import { MARKETS, RISK_CLASS, STRATEGIES } from '../components/alpha-vault/config';
+import { RealTradingPanel } from '../components/alpha-vault/RealTradingPanel';
 
-const STRATEGIES: ReadonlyArray<{
-  key: BotStrategy;
-  risk: 'low' | 'medium' | 'high';
-  icon: React.ReactNode;
-}> = [
-  { key: 'safe_haven', risk: 'low', icon: <Shield size={16} strokeWidth={1.5} /> },
-  { key: 'momentum_scalper', risk: 'medium', icon: <Zap size={16} strokeWidth={1.5} /> },
-  { key: 'degen_alpha', risk: 'high', icon: <Flame size={16} strokeWidth={1.5} /> },
-];
-
-const RISK_CLASS: Record<'low' | 'medium' | 'high', string> = {
-  low: 'text-up border-up/30 bg-up/10',
-  medium: 'text-accent-primary border-accent-primary/30 bg-accent-primary/10',
-  high: 'text-down border-down/30 bg-down/10',
-};
-
-/** Pasaran yang tersedia untuk simulasi bot */
-const MARKETS: ReadonlyArray<{ key: BotAsset; label: string }> = [
-  { key: 'BTCUSD', label: 'BTC' },
-  { key: 'ETHUSD', label: 'ETH' },
-  { key: 'XPTUSD', label: 'XPT' },
-  { key: 'XPDUSD', label: 'XPD' },
-  { key: 'COPPERUSD', label: 'CU' },
-  { key: 'WTIUSD', label: 'WTI' },
-  { key: 'BRENTUSD', label: 'BRT' },
-  { key: 'NATGASUSD', label: 'NG' },
-  { key: 'USDBRLUSD', label: 'BRL' },
-  { key: 'SPYUSD', label: 'SPY' },
-  { key: 'QQQUSD', label: 'QQQ' },
-  { key: 'NVDAUSD', label: 'NVDA' },
-];
+type AlphaVaultTab = 'simulation' | 'real';
 
 /**
  * Alpha Vault — simulasi auto-trade (protected /alpha-vault).
@@ -62,6 +26,12 @@ export const AlphaVaultPage: React.FC = () => {
   const { treasury, refresh: refreshTreasury } = useTreasury(true);
   const { bot, loading, start, stop, updatePnl } = useActiveBot(true);
 
+  const [tab, setTab] = useState<AlphaVaultTab>(() => {
+    if (typeof window === 'undefined') return 'simulation';
+    return new URLSearchParams(window.location.search).get('tab') === 'real'
+      ? 'real'
+      : 'simulation';
+  });
   const [strategy, setStrategy] = useState<BotStrategy>('safe_haven');
   const [asset, setAsset] = useState<BotAsset>('BTCUSD');
   const [amount, setAmount] = useState('');
@@ -166,6 +136,15 @@ export const AlphaVaultPage: React.FC = () => {
     refreshTreasury();
   };
 
+  const selectTab = (next: AlphaVaultTab) => {
+    setTab(next);
+    setError(null);
+    const url = new URL(window.location.href);
+    if (next === 'real') url.searchParams.set('tab', 'real');
+    else url.searchParams.delete('tab');
+    window.history.replaceState({}, '', url);
+  };
+
   const rowClass = 'rounded-lg border border-white/10 bg-bg-base px-3 py-2.5';
 
   return (
@@ -181,21 +160,83 @@ export const AlphaVaultPage: React.FC = () => {
             </h1>
             <p className="mt-1 text-sm text-text-secondary">{t('alphaVault.subtitle')}</p>
           </div>
-          <span className="flex items-center gap-1.5 rounded-full border border-white/10 px-3 py-1 text-[10px] uppercase tracking-wider text-text-tertiary">
-            {bot ? (
-              <>
-                <span className="h-1.5 w-1.5 rounded-full bg-up animate-pulse-soft motion-reduce:animate-none" />
-                {t('alphaVault.running')}
-              </>
-            ) : (
-              <>
-                <span className="h-1.5 w-1.5 rounded-full bg-text-tertiary" />
-                {t('alphaVault.idle')}
-              </>
-            )}
-          </span>
+          {tab === 'simulation' && (
+            <span className="flex items-center gap-1.5 rounded-full border border-white/10 px-3 py-1 text-[10px] uppercase tracking-wider text-text-tertiary">
+              {bot ? (
+                <>
+                  <span className="h-1.5 w-1.5 rounded-full bg-up animate-pulse-soft motion-reduce:animate-none" />
+                  {t('alphaVault.running')}
+                </>
+              ) : (
+                <>
+                  <span className="h-1.5 w-1.5 rounded-full bg-text-tertiary" />
+                  {t('alphaVault.idle')}
+                </>
+              )}
+            </span>
+          )}
         </div>
 
+        {/* Tab Simulation / Real Trading */}
+        <div
+          role="tablist"
+          aria-label={t('alphaVault.title')}
+          className="mt-6 flex w-full gap-1 rounded-xl border border-white/10 bg-bg-panel/40 p-1 sm:w-auto sm:inline-flex"
+        >
+          <button
+            type="button"
+            role="tab"
+            id="alpha-vault-tab-simulation"
+            aria-controls="alpha-vault-panel-simulation"
+            aria-selected={tab === 'simulation'}
+            onClick={() => selectTab('simulation')}
+            className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-[11px] font-semibold transition-colors sm:flex-none sm:px-4 ${
+              tab === 'simulation'
+                ? 'bg-accent-primary/10 text-accent-primary'
+                : 'text-text-secondary hover:bg-white/5 hover:text-text-primary'
+            }`}
+          >
+            <Activity size={13} strokeWidth={1.8} />
+            {t('realTrading.tabs.simulation')}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="alpha-vault-tab-real"
+            aria-controls="alpha-vault-panel-real"
+            aria-selected={tab === 'real'}
+            onClick={() => selectTab('real')}
+            className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-[11px] font-semibold transition-colors sm:flex-none sm:px-4 ${
+              tab === 'real'
+                ? 'bg-accent-primary/10 text-accent-primary'
+                : 'text-text-secondary hover:bg-white/5 hover:text-text-primary'
+            }`}
+          >
+            <Radio size={13} strokeWidth={1.8} />
+            {t('realTrading.tabs.real')}
+          </button>
+        </div>
+
+        {tab === 'real' && (
+          <div
+            role="tabpanel"
+            id="alpha-vault-panel-real"
+            aria-labelledby="alpha-vault-tab-real"
+          >
+            <RealTradingPanel
+              alphaBalance={alphaBalance}
+              priceFor={priceFor}
+              refreshTreasury={refreshTreasury}
+            />
+          </div>
+        )}
+
+        {tab === 'simulation' && (
+          <div
+            role="tabpanel"
+            id="alpha-vault-panel-simulation"
+            aria-labelledby="alpha-vault-tab-simulation"
+          >
         {/* Ringkasan baki */}
         <div className="mt-6 grid gap-3 sm:grid-cols-3">
           <div className={rowClass}>
@@ -504,6 +545,8 @@ export const AlphaVaultPage: React.FC = () => {
               </p>
             </form>
           </>
+        )}
+          </div>
         )}
       </main>
     </div>

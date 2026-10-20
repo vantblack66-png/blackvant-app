@@ -1,0 +1,14 @@
+name = "blackvant-autotrade"
+main = "src/index.js"
+compatibility_date = "2026-10-01"
+
+[vars]
+BINANCE_API_BASE = "https://api.binance.com"
+AUTOTRADE_KEY_VERSION = "1"
+
+# Secrets (jangan letak nilai di sini):
+#   wrangler secret put SUPABASE_URL
+#   wrangler secret put SUPABASE_ANON_KEY
+#   wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+#   wrangler secret put AUTOTRADE_ENCRYPTION_KEY
+#   wrangler secret put AUTOTRADE_INTERNAL_SECRET

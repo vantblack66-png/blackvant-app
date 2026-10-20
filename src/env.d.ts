@@ -11,6 +11,10 @@ interface ImportMetaEnv {
   readonly VITE_CHAT_API_URL?: string;
   /** Base URL API admin Hermes (opsional — kosong = mock data) */
   readonly VITE_HERMES_API_URL?: string;
+  /** Base URL backend trading selamat (opsional — kosong = mod preview) */
+  readonly VITE_REAL_TRADING_API_URL?: string;
+  /** Pautan checkout langganan Real Trading $19/bulan (opsional) */
+  readonly VITE_REAL_TRADING_CHECKOUT_URL?: string;
 }
 
 interface ImportMeta {

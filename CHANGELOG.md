@@ -3,6 +3,20 @@
 Semua perubahan penting projek ini didokumentasikan dalam fail ini.
 Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.22.0] - 2026-10-20
+
+### Added — Real Auto-Trade UI (Hybrid Model)
+- **Tab Alpha Vault** — dua tab: **Simulation** (fungsi sedia ada) dan **Real Trading (API)**, dengan state tab disimpan dalam URL (`?tab=real`).
+- **Paywall Premium** — kad **Premium Feature · $19/month** dengan butang **Subscribe Now** yang membuka checkout (env `VITE_REAL_TRADING_CHECKOUT_URL` atau invoice Worker `package: 'premium'`).
+- **Sambungan Binance** — borang **Binance API Key** dan **Binance Secret Key** jenis password dengan ikon mata, amaran **“Do NOT enable Withdrawal permissions”**, dan butang **Connect Exchange**.
+- **Meja Real Trading** — paparan bergaya Simulation dengan **Real P&L**, harga live, baki Alpha Vault, kos **5 Kredit per trade**, dan butang **Stop & Withdraw Profits**.
+- **Keselamatan** — kunci API tidak pernah disimpan di localStorage; sambungan preview kekal dalam memori tab sehingga backend trading (`VITE_REAL_TRADING_API_URL`) dikonfigurasi.
+- **Langganan** — Worker pembayaran menyokong pakej `premium` ($19) dan memanggil RPC `activate_auto_trade_subscription` (30 hari, idempotent per `payment_id`) melalui webhook NOWPayments.
+- **Status rasmi** — UI membaca `get_auto_trade_status()`: akses langganan, tarikh luput, kunci Binance, baki Alpha Vault, kos 5 kredit, dan posisi terbuka.
+- **Posisi sebenar** — senarai posisi spot daripada `auto_trade_positions` (RLS) dengan Real P&L, kuantiti, dan butang **Stop & Withdraw Profits** melalui backend trading.
+- **Terjemahan** — EN, ID, ZH dan ES untuk semua teks tab, paywall, sambungan, dan real trading.
+- **Dokumentasi** — `VITE_REAL_TRADING_API_URL` dan `VITE_REAL_TRADING_CHECKOUT_URL` ditambah ke `.env.example`.
+
 ## [1.21.0] - 2026-10-20
 
 ### Changed — Affiliate 4-Tier Empire Map (UI)
@@ -45,24 +59,28 @@ Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 - Worker `blackvant-payments` memanggil RPC `apply_affiliate_rewards` selepas `credit_topup` berjaya; kegagalan bonus memulangkan 500 untuk retry IPN.
 
 ### Added — Founding Affiliate Badge
-- `profiles.successful_referral_topups` mengira rakan yang berjaya top-up (satu +90 setiap rakan).
+- `profiles.successful_referral_topups` mengira rakan yang berjaya top-up (satu top-up pertama setiap rakan).
 - `profiles.is_founding_affiliate` menandakan 100 pembawa pertama yang mencapai 10 rakan top-up.
 - `system_stats.total_founding_affiliates_claimed` menyimpan kounter global 0..100.
-- Trigger `ledger_affiliate_topup_bonus` mengira top-up dan memberi badge dengan lock `FOR UPDATE` pada `system_stats`; slot ke-100 tidak boleh dilangkau.
+- Badge diberi melalui `award_founding_affiliate()` dengan lock `FOR UPDATE` pada `system_stats`; slot ke-100 tidak boleh dilangkau.
 - Rekod pemberian badge ditulis ke `admin_audit_log` (`founding_affiliate_awarded`).
 - Migrasi mem-backfill kiraan dan badge sedia ada (susunan masa bonus ke-10, had baki slot).
-- RPC `get_affiliate_stats()` memulangkan `successful_referral_topups`, `is_founding_affiliate`, dan `total_founding_affiliates_claimed`.
+- RPC `get_affiliate_stats()` memulangkan `successful_referral_topups`, `is_founding_affiliate`, `total_founding_affiliates_claimed`, `active_directs`, dan `squad_active`.
 
-### Changed — Affiliate 4-Tier Berasaskan Top-Up
-- Webhook walk up 4 level `referred_by`: L1 +90, L2 +10, L3 +5, L4 +2 kredit.
-- Syarat L2: upline >=3 referral aktif top-up. L3: >=10 Tier 1 + >=5 Tier 2 aktif. L4: Founding Affiliate.
-- Jika syarat gagal, bonus tier itu hangus; walk tetap ke level seterusnya.
-- Ledger types: `affiliate_tier1`, `affiliate_tier2`, `affiliate_tier3`, `affiliate_tier4`.
-- Idempotency per `(payment_id, kind)`; IPN berulang tidak membayar dua kali.
+### Changed — Affiliate 4-Tier Kredit + Komisen Tunai
+- Webhook walk up 4 level `referred_by` dan bayar dua komponen:
+  - Tier 1 (Direct): +90 kredit DAN 10% nilai top-up
+  - Tier 2 (Squad): +10 kredit DAN 3% (upline >=3 referral aktif top-up)
+  - Tier 3 (Legion): +5 kredit DAN 2% (upline >=10 Tier 1 + >=5 Tier 2 aktif)
+  - Tier 4 (Empire): +2 kredit DAN 1% (upline Founding Affiliate)
+- Jika syarat gagal, kedua-dua ganjaran tier itu hangus; walk tetap ke level seterusnya.
+- Kredit ke `treasury.core_node`, ledger `affiliate_tier1..4`; `referral_earnings` dikemas kini.
+- Tunai ke `treasury.settlement_vault`, ledger `affiliate_cash_tier1..4`.
+- Idempotency per `(payment_id, kind)`; setiap update `settlement_vault` guna `FOR UPDATE`.
 - `profiles.has_topped_up` menandakan top-up pertama; `successful_referral_topups` naik sekali per rakan.
 - Bonus signup affiliate +10 dibuang; welcome 50 kredit pendaftar baru kekal.
-- Komisen tunai $5.00 USD untuk top-up >= $50 dikekalkan sebagai bonus High Roller kepada Level 1.
-- Walk mengunci pembayar dan upline L1→L4 dengan `FOR UPDATE`; badge Founding kekal dihadkan 100.
+- Flat $5 High Roller lama dibuang; Tier 1 10% sudah memberi $5 untuk top-up $50.
+- `get_affiliate_stats().cash_commission` menjumlahkan semua jenis komisen tunai.
 
 ## [1.18.0] - 2026-10-19
 

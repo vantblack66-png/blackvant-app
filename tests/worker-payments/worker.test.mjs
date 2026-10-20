@@ -80,6 +80,18 @@ function installFetch(options = {}) {
       return jsonResponse(rewardBody);
     }
 
+    if (url.pathname === '/rest/v1/rpc/activate_auto_trade_subscription') {
+      return jsonResponse([
+        {
+          out_user_id: body?.p_user_id ?? null,
+          out_payment_id: body?.p_payment_id ?? null,
+          out_expires_at: '2026-11-19T00:00:00.000Z',
+          out_activated: true,
+          out_amount_usd: 19,
+        },
+      ]);
+    }
+
     return jsonResponse({ error: 'unexpected' }, 500);
   };
 
@@ -180,6 +192,31 @@ test('worker-payments webhook + affiliate rewards', async (t) => {
       calls.map((c) => c.path),
       ['/rest/v1/rpc/credit_topup', '/rest/v1/rpc/apply_affiliate_rewards'],
     );
+  });
+
+  await t.test('langganan premium: aktifkan 30 hari tanpa kredit/affiliate', async () => {
+    const userId = '11111111-1111-1111-1111-111111111111';
+    const orderId = `bvsub_${userId.replace(/-/g, '')}_abc123`;
+    const calls = installFetch();
+
+    const result = await call(
+      webhookRequest(payload({ payment_id: 'PAY-SUB-1', order_id: orderId })),
+    );
+
+    assert.equal(result.res.status, 200);
+    assert.equal(result.json.ok, true);
+    assert.equal(result.json.subscription, true);
+    assert.equal(result.json.activated, true);
+
+    assert.deepEqual(
+      calls.map((c) => c.path),
+      ['/rest/v1/rpc/activate_auto_trade_subscription'],
+    );
+    assert.equal(calls[0].body.p_user_id, userId);
+    assert.equal(calls[0].body.p_payment_id, 'PAY-SUB-1');
+    assert.equal(calls[0].body.p_days, 30);
+    assert.equal(calls[0].body.p_amount_usd, 19);
+    assert.equal(calls[0].body.p_metadata.order_id, orderId);
   });
 
   await t.test('payment_id/order_id hilang: 400 tanpa RPC', async () => {

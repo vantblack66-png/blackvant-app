@@ -23,8 +23,13 @@ Skop fail ini: database + RPC sahaja. **Tiada perubahan UI/frontend.**
 | `migrations/20261020130000_affiliate_credit_to_treasury.sql` | 100 kredit affiliate masuk terus ke `treasury.core_node` + ledger `affiliate_bonus` |
 | `migrations/20261020140000_affiliate_tiered_rewards.sql` | Tiered reward: +10 sign-up, +90 top-up pertama, $5 untuk top-up $50+; `referral_bonus_claimed` + `affiliate_reward_events` (idempotent) |
 | `migrations/20261020150000_affiliate_commission_usd.sql` | Forward migration: komisen tunai Tier 3 dikemas kini kepada **USD 5.00** untuk environment yang sudah apply migrasi 140000 |
+| `migrations/20261020160000_founding_affiliate_badge.sql` | Founding Affiliate: `successful_referral_topups`, `is_founding_affiliate`, `system_stats`, trigger badge 100 pertama, RPC stats |
+| `migrations/20261020170000_affiliate_4tier.sql` | Affiliate 4-Tier asas: walk up 4 level, syarat kelayakan, kounter top-up |
+| `migrations/20261020180000_affiliate_cash_tiers.sql` | 4-tier credits + cash: L1 90/10%, L2 10/3%, L3 5/2%, L4 2/1%; cash ke `settlement_vault`, ledger `affiliate_cash_tier1..4` |
 | `tests/phase12_ai_credit_affiliate.test.mjs` | 26 ujian: potong kredit AI, baki 0, ledger, referral +10 ke treasury, welcome 50 |
-| `tests/phase12_affiliate_tiered_rewards.test.mjs` | 65 ujian: backfill akaun lama, +10/+90/$5, idempotency IPN berulang, profil sedia ada, preflight constraint, grant service_role |
+| `tests/phase12_affiliate_tiered_rewards.test.mjs` | 93 ujian: baseline tiered, backfill akaun lama, +10/+90/$5, idempotency, Founding Affiliate |
+| `tests/phase12_founding_affiliate_backfill.test.mjs` | 16 ujian: backfill 10 rakan sedia ada, had 100, idempotency migrasi |
+| `tests/phase12_affiliate_4tier.test.mjs` | 92 ujian: 4-tier kredit + tunai (90/10/5/2 dan 10/3/2/1%), syarat L2/L3/L4, idempotency, stats UI |
 | `migrations/20261019130000_active_bots_asset_usdbrl.sql` | Tambah aset Forex `USDBRLUSD` pada `active_bots` (CHECK atau ENUM) |
 | `tests/phase12_asset_usdbrl.test.mjs` | 13 ujian: constraint + enum, idempotent, senarai lama kekal |
 | `migrations/20261019140000_active_bots_asset_equities.sql` | Tambah `SPYUSD`, `QQQUSD`, `NVDAUSD` (+ pastikan `USDBRLUSD`) |
@@ -108,9 +113,78 @@ setiap baris `affiliate_bonus` dengan pengguna yang dirujuk.
 hanya berjalan apabila migrasi ini yang menambah kolum. Jika operator menambah
 kolum lebih awal, backfill akan terlepas dan akaun lama boleh menerima +90 lagi.
 
-**Komisen tunai:** $5 masuk `treasury.settlement_vault` dan **tidak** ditambah
-pada `referral_earnings` (kolum itu mengira kredit). Modal Affiliate memaparkan
-kredit; baki tunai dilihat di halaman Treasury.
+**Komisen tunai:** sistem tiered lama memberi $5 flat untuk top-up $50+; ini
+digantikan oleh komisen 4-tier (Tier 1 10% daripada nilai top-up) di bawah.
+`referral_earnings` hanya mengira kredit; komisen tunai dilihat di halaman
+Treasury (`settlement_vault`).
+
+### Founding Affiliate Badge
+
+Fail: `migrations/20261020160000_founding_affiliate_badge.sql`
+
+| Perkara | Nilai |
+|---|---|
+| Syarat | `successful_referral_topups >= 10` |
+| Had | 100 pembawa pertama |
+| Penanda | `profiles.is_founding_affiliate = true` |
+| Kounter global | `system_stats.total_founding_affiliates_claimed` (0..100) |
+| Rekod | `admin_audit_log.action = 'founding_affiliate_awarded'` |
+
+Setiap top-up pertama seorang rakan menaikkan
+`successful_referral_topups` pembawa melalui `apply_affiliate_rewards`
+(bukan setiap top-up). Apabila mencecah 10, `award_founding_affiliate()`
+mengunci baris `system_stats` (`FOR UPDATE`) dan hanya memberi badge jika
+kounter < 100. Ini menyusun perebutan slot antara webhook serentak; selepas
+slot ke-100 diisi, tiada lagi badge walaupun kounter terus naik.
+
+Migrasi juga mem-backfill:
+- `successful_referral_topups` daripada bilangan ledger `affiliate_topup_bonus`;
+- badge untuk pembawa sedia ada yang sudah >=10, disusun mengikut masa bonus
+  ke-10, terhad kepada baki slot. Marker `system_stats.founding_backfill_done`
+  menghalang backfill berulang.
+
+RPC `get_affiliate_stats()` kini memulangkan `successful_referral_topups`,
+`is_founding_affiliate`, dan `total_founding_affiliates_claimed` untuk UI.
+
+### Affiliate 4-Tier (semasa)
+
+Fail: `migrations/20261020170000_affiliate_4tier.sql` + `20261020180000_affiliate_cash_tiers.sql`
+
+Setiap top-up berjaya walk up 4 level melalui `profiles.referred_by`:
+
+| Level | Kredit AI | Komisen tunai | Syarat upline |
+|---|---|---|---|
+| 1 Direct | +90 kredit | 10% nilai top-up | Tiada syarat tambahan |
+| 2 Squad | +10 kredit | 3% nilai top-up | >= 3 referral aktif yang sudah top-up |
+| 3 Legion | +5 kredit | 2% nilai top-up | >= 10 Tier 1 aktif DAN >= 5 Tier 2 aktif |
+| 4 Empire | +2 kredit | 1% nilai top-up | `is_founding_affiliate = true` |
+
+- Kredit masuk `treasury.core_node`; ledger `affiliate_tier1` … `affiliate_tier4`;
+  `referral_earnings` turut dikemas kini.
+- Komisen tunai masuk `treasury.settlement_vault` (USD); ledger
+  `affiliate_cash_tier1` … `affiliate_cash_tier4`.
+- Jika syarat gagal, kedua-dua ganjaran tier itu hangus dan walk tetap ke level
+  seterusnya.
+- Idempotency: `affiliate_reward_events` UNIQUE `(payment_id, kind)`. IPN
+  berulang tidak membayar ganjaran yang sama dua kali.
+- Setiap update `settlement_vault` mengambil `FOR UPDATE` pada baris treasury.
+- `profiles.has_topped_up` menandakan top-up pertama. `successful_referral_topups`
+  hanya naik sekali bagi setiap rakan (bukan setiap top-up).
+- Walk mengunci pembayar dan setiap upline L1→L4 dengan `FOR UPDATE`.
+- Bonus signup affiliate +10 **dibuang**; semua ganjaran affiliate kini
+  berasaskan top-up. Welcome 50 kredit pendaftar baru kekal.
+- Flat $5 High Roller lama **dibuang**; Tier 1 10% sudah memberi $5 untuk
+  top-up $50. Jumlah komisen tunai maksimum 16% daripada nilai top-up.
+- `get_affiliate_stats().cash_commission` menjumlahkan `affiliate_cash_commission`
+  lama dan `affiliate_cash_tier1..4`.
+
+**Preflight:** migrasi berhenti dengan `ledger_type_constraint_mismatch` /
+`ledger_type_enum_mismatch` jika `ledger.type` tidak membenarkan
+`affiliate_cash_tier1`…`affiliate_cash_tier4`, `affiliate_tier1`…`affiliate_tier4`
+dan `affiliate_cash_commission`.
+
+**Deploy:** apply mengikut urutan `160000` → `170000` → `180000`, kemudian
+redeploy worker `blackvant-payments` jika perubahan pemanggil RPC belum dideploy.
 
 ---
 

@@ -1,0 +1,452 @@
+/**
+ * Ujian migrasi Fasa 13 — Real Auto-Trade Engine.
+ *
+ * Dijalankan pada Postgres 16 (PGlite) dengan stub auth.uid() dan peranan
+ * anon/authenticated/service_role. Menguji:
+ *   - langganan $19 (idempotent, sambung tempoh)
+ *   - potongan tepat 5 kredit Alpha Vault + ledger + refund
+ *   - idempotency signal & posisi
+ *   - P&L bersih, performance fee 10%, double-close
+ *   - RLS/GRANT kunci Binance (tiada akses klien)
+ *
+ * Nota: PGlite ialah satu sambungan; ujian ini tidak membuktikan FOR UPDATE
+ * di bawah konkurensi sebenar. Jalankan satu ujian staging Postgres untuk itu.
+ */
+
+import { PGlite } from '@electric-sql/pglite';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const MIGRATION = fileURLToPath(
+  new URL('../migrations/20261020200000_auto_trade_engine.sql', import.meta.url),
+);
+
+const db = new PGlite();
+const results = [];
+const check = (name, ok, extra = '') => {
+  results.push({ name, ok: !!ok });
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${extra ? ' — ' + extra : ''}`);
+};
+
+async function expectError(name, q, params, expected) {
+  try {
+    await db.query(q, params);
+    check(name, false, 'tiada ralat dilempar');
+  } catch (err) {
+    const msg = `${err.message}`;
+    const ok = expected ? msg.toLowerCase().includes(expected.toLowerCase()) : true;
+    check(name, ok, msg.split('\n')[0].slice(0, 140));
+  }
+}
+
+const num = async (q, params) => {
+  const res = await db.query(q, params);
+  const row = res.rows[0] ?? {};
+  return Number(Object.values(row)[0] ?? 0);
+};
+
+// ── Fixture ───────────────────────────────────────────────────────────────────
+await db.exec(`
+  create schema if not exists auth;
+  create schema if not exists extensions;
+
+  create or replace function auth.uid() returns uuid
+  language sql stable as $$
+    select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
+  $$;
+
+  do $$ begin
+    if not exists (select 1 from pg_roles where rolname = 'anon') then create role anon nologin; end if;
+    if not exists (select 1 from pg_roles where rolname = 'authenticated') then create role authenticated nologin; end if;
+    if not exists (select 1 from pg_roles where rolname = 'service_role') then create role service_role nologin bypassrls; end if;
+    alter role service_role bypassrls;
+  end $$;
+
+  grant usage on schema public to anon, authenticated, service_role;
+  grant usage on schema auth to anon, authenticated, service_role;
+
+  create table public.profiles (
+    id uuid primary key,
+    email text unique not null,
+    display_name text,
+    created_at timestamptz not null default now()
+  );
+
+  create table public.treasury (
+    user_id uuid primary key references public.profiles(id),
+    vant_reserve integer not null default 0,
+    core_node integer not null default 0,
+    alpha_vault integer not null default 0,
+    settlement_vault numeric not null default 0,
+    updated_at timestamptz not null default now()
+  );
+
+  create table public.ledger (
+    id uuid primary key default gen_random_uuid(),
+    user_id uuid not null references public.profiles(id),
+    wallet text not null,
+    amount numeric not null,
+    type text not null,
+    description text,
+    created_at timestamptz not null default now()
+  );
+`);
+
+try {
+  await db.exec(fs.readFileSync(MIGRATION, 'utf8'));
+  check('migrasi Fasa 13 apply', true);
+} catch (err) {
+  check('migrasi Fasa 13 apply', false, err.message.split('\n')[0]);
+  console.error(err);
+  process.exit(1);
+}
+
+// Dalam Supabase, service_role mempunyai GRANT penuh (bypass RLS).
+// Fixture perlu meniru itu untuk query diagnostik dalam ujian.
+await db.exec(`grant all on all tables in schema public to service_role`);
+await db.exec(`grant all on all sequences in schema public to service_role`);
+
+// ── Seed ──────────────────────────────────────────────────────────────────────
+const U1 = '11111111-1111-1111-1111-111111111111';
+const U2 = '22222222-2222-2222-2222-222222222222';
+
+await db.query(
+  `insert into public.profiles (id, email, display_name)
+   values ($1,'u1@bv.test','U1'), ($2,'u2@bv.test','U2')`,
+  [U1, U2],
+);
+await db.query(
+  `insert into public.treasury (user_id, alpha_vault) values ($1, 25), ($2, 3)`,
+  [U1, U2],
+);
+
+const asService = async () => {
+  await db.exec(`set role service_role`);
+  await db.query(`select set_config('request.jwt.claim.role','service_role',false)`);
+  await db.query(`select set_config('request.jwt.claim.sub','',false)`);
+};
+const asUser = async (uid) => {
+  await db.exec(`set role authenticated`);
+  await db.query(`select set_config('request.jwt.claim.role','authenticated',false)`);
+  await db.query(`select set_config('request.jwt.claim.sub',$1,false)`, [uid]);
+};
+const asAnon = async () => {
+  await db.exec(`set role anon`);
+  await db.query(`select set_config('request.jwt.claim.role','anon',false)`);
+  await db.query(`select set_config('request.jwt.claim.sub','',false)`);
+};
+const reset = async () => {
+  await db.exec(`reset role`);
+  await db.query(`select set_config('request.jwt.claim.role','',false)`);
+  await db.query(`select set_config('request.jwt.claim.sub','',false)`);
+};
+
+const charge = (signalId, uid = U1, source = 'radar', action = 'BUY', symbol = 'BTCUSDT') =>
+  db.query(
+    `select * from public.auto_trade_charge_signal($1,$2,$3,$4,$5,'{}'::jsonb)`,
+    [uid, signalId, source, action, symbol],
+  );
+
+const refund = (signalId, reason = 'exchange_rejected') =>
+  db.query(`select * from public.auto_trade_refund_signal($1,$2)`, [signalId, reason]);
+
+const open = (signalId, opts = {}) =>
+  db.query(
+    `select * from public.auto_trade_open_position($1,$2,$3,$4,$5,$6,$7,$8)`,
+    [
+      opts.userId ?? U1,
+      signalId,
+      opts.symbol ?? 'BTCUSDT',
+      opts.entry ?? 100,
+      opts.qty ?? 2,
+      opts.allocated ?? 100,
+      opts.fee ?? 0.2,
+      opts.orderId ?? 'ORDER-1',
+    ],
+  );
+
+const close = (positionId, opts = {}) =>
+  db.query(
+    `select * from public.auto_trade_close_position($1,$2,$3,$4,$5)`,
+    [
+      opts.userId ?? U1,
+      positionId,
+      opts.exit ?? 110,
+      opts.reason ?? 'user_stop',
+      opts.fee ?? 0.3,
+    ],
+  );
+
+// ── 1. Anon tidak boleh caj ───────────────────────────────────────────────────
+await asAnon();
+await expectError(
+  'anon: charge signal ditolak',
+  `select * from public.auto_trade_charge_signal($1,'SIGNAL-ANON-001','radar','BUY','BTCUSDT','{}'::jsonb)`,
+  [U1],
+  'permission denied',
+);
+await expectError(
+  'anon: kunci Binance tidak boleh dibaca',
+  `select * from public.binance_api_keys`,
+  [],
+  'permission denied',
+);
+
+// ── 2. Langganan ─────────────────────────────────────────────────────────────
+await asService();
+const sub1 = await db.query(
+  `select * from public.activate_auto_trade_subscription($1,'pay_001',30,19.00,'{}'::jsonb)`,
+  [U1],
+);
+check('langganan: aktif kali pertama', sub1.rows[0].out_activated === true);
+const exp1 = new Date(sub1.rows[0].out_expires_at).getTime();
+check('langganan: luput ~30 hari', Math.abs(exp1 - (Date.now() + 30 * 864e5)) < 60_000);
+
+const sub1b = await db.query(
+  `select * from public.activate_auto_trade_subscription($1,'pay_001',30,19.00,'{}'::jsonb)`,
+  [U1],
+);
+check('langganan: payment_id sama idempotent', sub1b.rows[0].out_activated === false);
+check(
+  'langganan: idempotent tidak panjangkan tempoh',
+  new Date(sub1b.rows[0].out_expires_at).getTime() === exp1,
+);
+
+const sub2 = await db.query(
+  `select * from public.activate_auto_trade_subscription($1,'pay_002',30,19.00,'{}'::jsonb)`,
+  [U1],
+);
+const exp2 = new Date(sub2.rows[0].out_expires_at).getTime();
+check('langganan: bayaran kedua menyambung dari expiry', exp2 > exp1 + 29 * 864e5);
+
+await asUser(U1);
+await expectError(
+  'langganan: pengguna biasa tidak boleh aktifkan sendiri',
+  `select * from public.activate_auto_trade_subscription($1,'pay_hack',30,19.00,'{}'::jsonb)`,
+  [U1],
+  'permission denied',
+);
+
+// ── 3. Status ────────────────────────────────────────────────────────────────
+const status1 = await db.query(`select * from public.get_auto_trade_status()`);
+check('status: akses aktif', status1.rows[0].out_has_access === true);
+check('status: kunci belum connected', status1.rows[0].out_key_connected === false);
+check('status: alpha_vault 25', Number(status1.rows[0].out_alpha_vault) === 25);
+check('status: kos 5 kredit', Number(status1.rows[0].out_credits_per_signal) === 5);
+
+// ── 4. Potongan kredit ───────────────────────────────────────────────────────
+await asService();
+const c1 = await charge('SIGNAL-0001');
+check('kredit: caj pertama 5', Number(c1.rows[0].out_credits) === 5);
+check('kredit: baki 25 → 20', Number(c1.rows[0].out_balance_after) === 20);
+check('kredit: bukan already_charged', c1.rows[0].out_already_charged === false);
+
+const c1b = await charge('SIGNAL-0001');
+check('kredit: signal sama idempotent', c1b.rows[0].out_already_charged === true);
+check('kredit: baki kekal 20', Number(c1b.rows[0].out_balance_after) === 20);
+check(
+  'kredit: hanya satu baris ledger -5',
+  (await num(`select count(*) from public.ledger where amount = -5 and wallet = 'alpha_vault'`)) === 1,
+);
+
+const c2 = await charge('SIGNAL-0002');
+check('kredit: caj kedua 20 → 15', Number(c2.rows[0].out_balance_after) === 15);
+
+const r2 = await refund('SIGNAL-0002');
+check('refund: berjaya', r2.rows[0].out_refunded === true);
+check('refund: baki 15 → 20', Number(r2.rows[0].out_balance_after) === 20);
+const r2b = await refund('SIGNAL-0002');
+check('refund: idempotent', r2b.rows[0].out_refunded === false);
+check('refund: baki kekal 20', Number(r2b.rows[0].out_balance_after) === 20);
+await expectError(
+  'refund: signal yang sudah direfund tidak boleh dicaj semula',
+  `select * from public.auto_trade_charge_signal($1,'SIGNAL-0002','radar','BUY','BTCUSDT','{}'::jsonb)`,
+  [U1],
+  'signal_already_refunded',
+);
+
+// ── 5. Buka posisi ───────────────────────────────────────────────────────────
+const p1 = await open('SIGNAL-0001');
+check('posisi: dibuka', p1.rows[0].out_status === 'open');
+const pos1 = p1.rows[0].out_position_id;
+const p1b = await open('SIGNAL-0001');
+check('posisi: open idempotent', p1b.rows[0].out_already_open === true);
+check('posisi: id sama', p1b.rows[0].out_position_id === pos1);
+
+const c7 = await charge('SIGNAL-0007');
+check('kredit: caj untuk cubaan posisi kedua (20 → 15)', Number(c7.rows[0].out_balance_after) === 15);
+await expectError(
+  'posisi: satu posisi terbuka per simbol',
+  `select * from public.auto_trade_open_position($1,'SIGNAL-0007','BTCUSDT',100,1,0,0,'ORDER-7')`,
+  [U1],
+  'position_already_open',
+);
+const r7 = await refund('SIGNAL-0007', 'position_already_open');
+check('posisi: caj dikembalikan selepas ditolak', r7.rows[0].out_refunded === true);
+
+const c8 = await charge('SIGNAL-0008');
+check('kredit: caj posisi kedua (20 → 15)', Number(c8.rows[0].out_balance_after) === 15);
+
+// ── 6. Tutup posisi & performance fee ────────────────────────────────────────
+await asUser(U2);
+await expectError(
+  'tutup: pengguna lain ditolak',
+  `select * from public.auto_trade_close_position($1,$2,110,'user_stop',0.3)`,
+  [U1, pos1],
+  'forbidden',
+);
+
+await asUser(U1);
+const close1 = await close(pos1);
+const cr = close1.rows[0];
+check('P&L: gross 20', Number(cr.out_gross_pnl_usd) === 20);
+check('P&L: net 19.5 (tolak fee entry+exit)', Number(cr.out_net_pnl_usd) === 19.5);
+check('fee: 10% daripada net = 1.95', Number(cr.out_performance_fee_usd) === 1.95);
+check('vault: baki 1.95', Number(cr.out_platform_balance_usd) === 1.95);
+check('tutup: status closed', cr.out_status === 'closed');
+
+const close1b = await close(pos1);
+check('tutup: idempotent', close1b.rows[0].out_already_closed === true);
+check('tutup: fee tidak berganda', Number(close1b.rows[0].out_platform_balance_usd) === 1.95);
+
+await asService();
+check(
+  'tutup: hanya satu platform ledger',
+  (await num(`select count(*) from public.platform_ledger where entry_type='performance_fee'`)) === 1,
+);
+await asUser(U1);
+
+// ── 7. Rugi: tiada fee ───────────────────────────────────────────────────────
+await asService();
+const p2 = await open('SIGNAL-0008', { entry: 100, qty: 1, fee: 0, orderId: 'ORDER-8' });
+const pos2 = p2.rows[0].out_position_id;
+await asUser(U1);
+const close2 = await close(pos2, { exit: 90, fee: 0, reason: 'ai_take_profit' });
+check('rugi: gross -10', Number(close2.rows[0].out_gross_pnl_usd) === -10);
+check('rugi: net -10', Number(close2.rows[0].out_net_pnl_usd) === -10);
+check('rugi: fee 0', Number(close2.rows[0].out_performance_fee_usd) === 0);
+check('rugi: vault kekal 1.95', Number(close2.rows[0].out_platform_balance_usd) === 1.95);
+
+// ── 8. Harga tidak sah (NaN) ─────────────────────────────────────────────────
+await expectError(
+  'harga: NaN ditolak',
+  `select * from public.auto_trade_close_position($1,$2,'NaN','user_stop',0)`,
+  [U1, pos2],
+  'invalid_exit_price',
+);
+
+// ── 9. Akses & baki ─────────────────────────────────────────────────────────
+await asService();
+const c10 = await charge('SIGNAL-0010');
+check('signal gagal: caj 15 → 10', Number(c10.rows[0].out_balance_after) === 10);
+await db.query(`select public.auto_trade_fail_signal('SIGNAL-0010','exchange:-2010')`);
+const failed = await db.query(
+  `select status, error_code from public.auto_trade_signals where signal_id='SIGNAL-0010'`,
+);
+check('signal gagal: status failed', failed.rows[0].status === 'failed');
+check('signal gagal: error_code disanitasi', failed.rows[0].error_code === 'exchange:-2010');
+const r10 = await refund('SIGNAL-0010', 'exchange_insufficient_balance');
+check('signal gagal: refund 10 → 15', Number(r10.rows[0].out_balance_after) === 15);
+
+// Luput langganan
+await db.query(`update public.profiles set subscription_expires_at = now() - interval '1 day' where id=$1`, [U1]);
+await expectError(
+  'akses: langganan luput ditolak',
+  `select * from public.auto_trade_charge_signal($1,'SIGNAL-0011','radar','BUY','BTCUSDT','{}'::jsonb)`,
+  [U1],
+  'auto_trade_access_required',
+);
+
+// Tiada langganan untuk U2
+await expectError(
+  'akses: tiada langganan ditolak',
+  `select * from public.auto_trade_charge_signal($1,'SIGNAL-0012','radar','BUY','BTCUSDT','{}'::jsonb)`,
+  [U2],
+  'auto_trade_access_required',
+);
+
+// Langganan aktif tetapi baki tidak cukup
+await db.query(
+  `update public.profiles set has_auto_trade_access=true, subscription_expires_at=now()+interval '30 days' where id=$1`,
+  [U2],
+);
+await expectError(
+  'baki: kurang daripada 5 kredit ditolak',
+  `select * from public.auto_trade_charge_signal($1,'SIGNAL-0013','radar','BUY','BTCUSDT','{}'::jsonb)`,
+  [U2],
+  'insufficient_alpha_vault',
+);
+
+// ── 10. Kunci Binance & RLS ─────────────────────────────────────────────────
+const fp = 'a'.repeat(32);
+await db.query(
+  `select public.save_binance_api_key($1,$2,$3,1,'abcd',$4,'{"read":true,"trade":true,"withdraw":false}'::jsonb)`,
+  [U1, 'A'.repeat(48), 'B'.repeat(16), fp],
+);
+const keyRow = await db.query(`select * from public.get_binance_api_key($1)`, [U1]);
+check('kunci: ciphertext disimpan', keyRow.rows[0].out_ciphertext === 'A'.repeat(48));
+check('kunci: fingerprint betul', keyRow.rows[0].out_fingerprint === fp);
+check('kunci: hint betul', keyRow.rows[0].out_key_hint === 'abcd');
+
+await asUser(U1);
+await expectError(
+  'kunci: klien tidak boleh baca jadual terus',
+  `select * from public.binance_api_keys`,
+  [],
+  'permission denied',
+);
+await expectError(
+  'kunci: klien tidak boleh panggil save',
+  `select public.save_binance_api_key($1,'x','y',1,'ab',$2,'{}'::jsonb)`,
+  [U1, fp],
+  'permission denied',
+);
+const status2 = await db.query(`select * from public.get_auto_trade_status()`);
+check('status: key_connected true', status2.rows[0].out_key_connected === true);
+check('status: hint dipaparkan', status2.rows[0].out_key_hint === 'abcd');
+
+const ownPositions = await db.query(`select count(*)::int as n from public.auto_trade_positions`);
+check('RLS: U1 nampak 2 posisi sendiri', Number(ownPositions.rows[0].n) === 2);
+
+await asUser(U2);
+const otherPositions = await db.query(`select count(*)::int as n from public.auto_trade_positions`);
+check('RLS: U2 nampak 0 posisi U1', Number(otherPositions.rows[0].n) === 0);
+
+// ── 11. Revoke ──────────────────────────────────────────────────────────────
+await asService();
+const revoked = await db.query(`select public.revoke_binance_api_key($1) as ok`, [U1]);
+check('kunci: revoke berjaya', revoked.rows[0].ok === true);
+const keyRow2 = await db.query(`select * from public.get_binance_api_key($1)`, [U1]);
+check('kunci: ciphertext dikosongkan', keyRow2.rows[0].out_ciphertext === null);
+check('kunci: revoked_at diisi', keyRow2.rows[0].out_revoked_at !== null);
+
+await asUser(U1);
+const status3 = await db.query(`select * from public.get_auto_trade_status()`);
+check('status: key_connected false selepas revoke', status3.rows[0].out_key_connected === false);
+
+// ── 12. Singleton & audit ───────────────────────────────────────────────────
+await reset();
+check(
+  'vault: hanya satu baris blackvant',
+  (await num(`select count(*) from public.platform_settlement_vault where id='blackvant'`)) === 1,
+);
+check(
+  'audit: key_saved + key_revoked direkod',
+  (await num(
+    `select count(*) from public.auto_trade_security_log where action in ('key_saved','key_revoked')`,
+  )) === 2,
+);
+check(
+  'audit: tiada ciphertext dalam security log',
+  (await num(
+    `select count(*) from public.auto_trade_security_log where metadata::text like '%AAAA%'`,
+  )) === 0,
+);
+
+// ── Ringkasan ───────────────────────────────────────────────────────────────
+const passed = results.filter((r) => r.ok).length;
+console.log(`\n${passed}/${results.length} ujian lulus`);
+if (passed !== results.length) {
+  console.error('UJIAN GAGAL');
+  process.exit(1);
+}

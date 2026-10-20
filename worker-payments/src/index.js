@@ -15,7 +15,12 @@ const PACKAGES = {
   p25: { usd: 25, credits: 1250 },
   p50: { usd: 50, credits: 2500 },
   p100: { usd: 100, credits: 5000 },
+  // Langganan Real Trading — tidak menambah kredit; webhook mengaktifkan
+  // `app_metadata.real_trading_until` selama 30 hari.
+  premium: { usd: 19, credits: 0, plan: 'real_trading', days: 30 },
 };
+
+const SUBSCRIPTION_PREFIX = 'bvsub_';
 
 const ALLOWED_ORIGINS = [
   'https://blackvant.space',
@@ -80,7 +85,10 @@ async function handleInvoice(request, env) {
   const pkg = PACKAGES[body && body.package];
   if (!pkg) return json({ error: 'invalid_package' }, 400, origin);
 
-  const orderId = `bv_${crypto.randomUUID()}`;
+  const isSubscription = pkg.plan === 'real_trading';
+  const orderId = isSubscription
+    ? `${SUBSCRIPTION_PREFIX}${user.id.replace(/-/g, '')}_${Date.now().toString(36)}`
+    : `bv_${crypto.randomUUID()}`;
 
   // Simpan niat bayaran (service role) — sumber kebenaran untuk kredit
   const intentRes = await fetch(`${env.SUPABASE_URL}/rest/v1/payment_intents`, {
@@ -104,10 +112,16 @@ async function handleInvoice(request, env) {
       price_amount: pkg.usd,
       price_currency: 'usd',
       order_id: orderId,
-      order_description: `BlackVant — ${pkg.credits} credits`,
+      order_description: isSubscription
+        ? 'BlackVant — Real Trading (monthly)'
+        : `BlackVant — ${pkg.credits} credits`,
       ipn_callback_url: `${env.PUBLIC_URL}/webhook`,
-      success_url: 'https://blackvant.space/treasury?topup=success',
-      cancel_url: 'https://blackvant.space/treasury?topup=cancel',
+      success_url: isSubscription
+        ? 'https://blackvant.space/alpha-vault?tab=real&premium=success'
+        : 'https://blackvant.space/treasury?topup=success',
+      cancel_url: isSubscription
+        ? 'https://blackvant.space/alpha-vault?tab=real&premium=cancel'
+        : 'https://blackvant.space/treasury?topup=cancel',
     }),
   });
 
@@ -173,6 +187,55 @@ async function applyAffiliateRewards(env, paymentId, orderId) {
   return { ok: true, data };
 }
 
+function subscriptionUserId(orderId) {
+  if (!orderId.startsWith(SUBSCRIPTION_PREFIX)) return null;
+
+  const hex = orderId.slice(SUBSCRIPTION_PREFIX.length).split('_')[0].toLowerCase();
+  if (!/^[0-9a-f]{32}$/.test(hex)) return null;
+
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+/**
+ * Aktifkan/lanjutkan langganan 30 hari melalui RPC Fasa 13.
+ * Idempotent per `payment_id` di pihak DB.
+ */
+async function extendRealTrading(env, userId, paymentId, orderId) {
+  let res;
+  try {
+    res = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/activate_auto_trade_subscription`, {
+      method: 'POST',
+      headers: supabaseHeaders(env, { 'Content-Type': 'application/json' }),
+      body: JSON.stringify({
+        p_user_id: userId,
+        p_payment_id: paymentId,
+        p_days: 30,
+        p_amount_usd: 19.0,
+        p_metadata: { order_id: orderId, provider: 'nowpayments' },
+      }),
+    });
+  } catch {
+    return { ok: false, status: 0 };
+  }
+
+  const text = await res.text();
+  if (!res.ok) return { ok: false, status: res.status };
+
+  let row = null;
+  try {
+    const parsed = text ? JSON.parse(text) : null;
+    row = Array.isArray(parsed) ? parsed[0] : parsed;
+  } catch {
+    row = null;
+  }
+
+  return {
+    ok: true,
+    until: row && row.out_expires_at ? row.out_expires_at : null,
+    activated: row ? row.out_activated === true : null,
+  };
+}
+
 async function handleWebhook(request, env) {
   const raw = await request.text();
   const signature = (request.headers.get('x-nowpayments-sig') || '').toLowerCase();
@@ -209,6 +272,19 @@ async function handleWebhook(request, env) {
 
   if (!paymentId || !orderId) {
     return json({ error: 'missing_payment_reference' }, 400);
+  }
+
+  // Langganan Real Trading: aktifkan metadata Auth, jangan tambah kredit.
+  const subscriberId = subscriptionUserId(orderId);
+  if (subscriberId) {
+    const subscription = await extendRealTrading(env, subscriberId, paymentId, orderId);
+    if (!subscription.ok) {
+      return json({ error: 'subscription_failed' }, 500);
+    }
+    return json(
+      { ok: true, subscription: true, until: subscription.until, activated: subscription.activated },
+      200,
+    );
   }
 
   let creditRes;
