@@ -260,12 +260,15 @@ Body:
 - `SELL` menutup posisi spot sedia ada untuk simbol itu (`quantity`); spot tidak boleh short.
 - `close_reason` pilihan: `risk_stop` (lalai `ai_take_profit`).
 - `symbol` boleh jadi simbol platform (`BTCUSD`) atau Binance (`BTCUSDT`). Pemetaan
-  spot: `BTCUSD→BTCUSDT`, `ETHUSD→ETHUSDT`, `SOLUSD→SOLUSDT`, `BNBUSD→BNBUSDT`,
-  `XRPUSD→XRPUSDT`, `ADAUSD→ADAUSDT`, `DOGEUSD→DOGEUSDT`, `LINKUSD→LINKUSDT`,
-  `XAUUSD→PAXGUSDT`. **Simbol Binance kanonik** disimpan dalam DB, jadi `BTCUSD`
-  dan `BTCUSDT` tidak boleh membuka dua posisi pada pasangan yang sama. Aset
-  futures/TradFi (`XPTUSD`, `SPYUSD`, `USDBRLUSD`, dll.) ditolak dengan
-  `unsupported_market` kerana engine ini spot sahaja.
+  spot (20 kripto): `BTCUSD→BTCUSDT`, `ETHUSD→ETHUSDT`, `SOLUSD→SOLUSDT`,
+  `BNBUSD→BNBUSDT`, `XRPUSD→XRPUSDT`, `ADAUSD→ADAUSDT`, `DOGEUSD→DOGEUSDT`,
+  `LINKUSD→LINKUSDT`, `AVAXUSD→AVAXUSDT`, `DOTUSD→DOTUSDT`, `TRXUSD→TRXUSDT`,
+  `LTCUSD→LTCUSDT`, `BCHUSD→BCHUSDT`, `NEARUSD→NEARUSDT`, `APTUSD→APTUSDT`,
+  `SUIUSD→SUIUSDT`, `ARBUSD→ARBUSDT`, `OPUSD→OPUSDT`, `ATOMUSD→ATOMUSDT`,
+  `INJUSD→INJUSDT`, dan `XAUUSD→PAXGUSDT`. **Simbol Binance kanonik** disimpan
+  dalam DB, jadi `BTCUSD` dan `BTCUSDT` tidak boleh membuka dua posisi pada
+  pasangan yang sama. Aset futures/TradFi (`XPTUSD`, `SPYUSD`, `USDBRLUSD`, dll.)
+  ditolak dengan `unsupported_market` kerana engine ini spot sahaja.
 - `signal_id` mesti unik. Jika sudah `executed`, worker pulangkan `409 duplicate_signal`
   dan **tidak** menghantar order kedua.
 
@@ -509,10 +512,10 @@ Keputusan sesi ini:
 |---|---|
 | `phase13_auto_trade_engine.test.mjs` | **82/82 lulus** |
 | `tests/worker-autotrade/worker.test.mjs` | **29/29 lulus** |
-| `npm run test:db` (11 suite) | **469/469 lulus** |
+| `npm run test:db` (12 suite) | **520/520 lulus** |
 | `npm run test:payments` | **14/14 lulus** |
 | `npm run test:api` | **53/53 lulus** |
-| `npm run test:worker` | **15/15 lulus** |
+| `npm run test:worker` | **17/17 lulus** (DeepSeek) |
 | `npm run test:dodo` | **21/21 lulus** |
 | `npm run build` | lulus |
 

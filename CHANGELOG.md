@@ -5,6 +5,22 @@ Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added — 12 Kripto Baharu (20 Kripto Keseluruhan)
+- **DB `active_bots.asset`** — migrasi `20261020240000_active_bots_asset_crypto20.sql`
+  menambah `AVAXUSD`, `DOTUSD`, `TRXUSD`, `LTCUSD`, `BCHUSD`, `NEARUSD`,
+  `APTUSD`, `SUIUSD`, `ARBUSD`, `OPUSD`, `ATOMUSD`, `INJUSD`, dan memulihkan
+  aset platform yang hilang (`XAUUSD`, `XAGUSD`, `SOLUSD`, `BNBUSD`, `XRPUSD`,
+  `ADAUSD`, `DOGEUSD`, `LINKUSD`). Constraint kini menerima 32 aset platform
+  (20 kripto + 12 logam/tenaga/forex/indeks).
+- **Alpha Vault Real Auto-Trade** — `worker-autotrade` memetakan 12 pasangan
+  kripto baharu ke Binance Spot (`AVAXUSDT`, `DOTUSDT`, `TRXUSDT`, `LTCUSDT`,
+  `BCHUSDT`, `NEARUSDT`, `APTUSDT`, `SUIUSDT`, `ARBUSDT`, `OPUSDT`, `ATOMUSDT`,
+  `INJUSDT`). Semua pasangan disahkan berstatus `TRADING` di Binance.
+- **Ujian** — 51 ujian DB baharu (semua 32 aset diterima, aset tidak sah ditolak,
+  idempotent); `npm run test:db` kini 520/520.
+- **Frontend** — commit `ac30d28` menambah 12 kripto ke `ALL_ASSETS`, `MARKETS`,
+  `REAL_TRADING_SYMBOLS`, ikon dan terjemahan; senarai real trading kini 20 kripto.
+
 ### Changed — Chat AI migrated to DeepSeek
 - **Worker `blackvant-groq`** kini proksi rasmi DeepSeek:
   `https://api.deepseek.com/chat/completions` dengan

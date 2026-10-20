@@ -295,6 +295,25 @@ test('toSpotSymbol: platform → Binance spot, futures ditolak', () => {
   assert.equal(toSpotSymbol('BTCUSDT'), 'BTCUSDT');
   assert.throws(() => toSpotSymbol('XPTUSD'), /unsupported_market/);
   assert.throws(() => toSpotSymbol('SPYUSD'), /unsupported_market/);
+
+  // 20 kripto platform mesti dipetakan ke pasangan spot Binance.
+  const crypto20 = {
+    AVAXUSD: 'AVAXUSDT',
+    DOTUSD: 'DOTUSDT',
+    TRXUSD: 'TRXUSDT',
+    LTCUSD: 'LTCUSDT',
+    BCHUSD: 'BCHUSDT',
+    NEARUSD: 'NEARUSDT',
+    APTUSD: 'APTUSDT',
+    SUIUSD: 'SUIUSDT',
+    ARBUSD: 'ARBUSDT',
+    OPUSD: 'OPUSDT',
+    ATOMUSD: 'ATOMUSDT',
+    INJUSD: 'INJUSDT',
+  };
+  for (const [platform, exchange] of Object.entries(crypto20)) {
+    assert.equal(toSpotSymbol(platform), exchange, platform);
+  }
 });
 
 // ── POST /keys ────────────────────────────────────────────────────────────────

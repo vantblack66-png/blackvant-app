@@ -32,6 +32,19 @@ const PLATFORM_TO_SPOT = {
   ADAUSD: 'ADAUSDT',
   DOGEUSD: 'DOGEUSDT',
   LINKUSD: 'LINKUSDT',
+  // Kripto tambahan — Binance Spot (20 kripto keseluruhan)
+  AVAXUSD: 'AVAXUSDT',
+  DOTUSD: 'DOTUSDT',
+  TRXUSD: 'TRXUSDT',
+  LTCUSD: 'LTCUSDT',
+  BCHUSD: 'BCHUSDT',
+  NEARUSD: 'NEARUSDT',
+  APTUSD: 'APTUSDT',
+  SUIUSD: 'SUIUSDT',
+  ARBUSD: 'ARBUSDT',
+  OPUSD: 'OPUSDT',
+  ATOMUSD: 'ATOMUSDT',
+  INJUSD: 'INJUSDT',
   // XAUUSD dijejaki melalui PAXG/USDT (token emas) — proksi spot.
   XAUUSD: 'PAXGUSDT',
 };
