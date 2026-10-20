@@ -31,7 +31,7 @@ const CREDIT_ROW = {
   profile_created_at: '2026-01-02T03:04:05.000Z',
   balance_before: 100,
   balance_after: 600,
-  out_vant_reserve: 600,
+  out_vant_reserve: 612.34,
   out_core_node: 50,
   out_alpha_vault: 25,
   out_settlement_vault: 5,
@@ -233,7 +233,7 @@ test('GET /api/admin/users', async (t) => {
 });
 
 test('POST /api/admin/add-credits', async (t) => {
-  const validBody = { userId: USER_ID, amount: 500, reason: 'Private round allocation' };
+  const validBody = { userId: USER_ID, amount: 12.34, reason: 'Private round allocation' };
 
   await t.test('GET → 405', async () => {
     installFetch();
@@ -278,7 +278,7 @@ test('POST /api/admin/add-credits', async (t) => {
   });
 
   for (const [name, patch, expected] of [
-    ['amount perpuluhan → 422', { amount: 1.5 }, 'invalid_amount'],
+    ['amount 3 perpuluhan → 422', { amount: 1.555 }, 'invalid_amount'],
     ['amount sifar → 422', { amount: 0 }, 'invalid_amount'],
     ['amount negatif → 422', { amount: -10 }, 'invalid_amount'],
     ['amount > 1,000,000 → 422', { amount: 1_000_001 }, 'amount_too_large'],
@@ -305,12 +305,13 @@ test('POST /api/admin/add-credits', async (t) => {
       body: { ...validBody, reason: '  Private round allocation  ' },
     });
     assert.equal(res.status, 200);
-    assert.equal(json.user.balances.vant_reserve, 600);
+    assert.equal(json.user.balances.vant_reserve, 612.34);
     assert.deepEqual(json.transaction, {
       id: CREDIT_ROW.ledger_id,
       userId: USER_ID,
       wallet: 'vant_reserve',
-      amount: 500,
+      amount: 12.34,
+      currency: 'USD',
       type: 'adjustment',
       reason: 'Private round allocation',
       status: 'completed',
@@ -319,7 +320,7 @@ test('POST /api/admin/add-credits', async (t) => {
     const rpc = calls.find((c) => c.path === '/rest/v1/rpc/admin_add_credits');
     assert.deepEqual(rpc.body, {
       p_user_id: USER_ID,
-      p_amount: 500,
+      p_amount: 12.34,
       p_reason: 'Private round allocation',
     });
   });

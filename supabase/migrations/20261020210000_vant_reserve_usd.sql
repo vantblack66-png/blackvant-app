@@ -410,4 +410,114 @@ revoke execute on function public.dodo_topup(text, uuid, numeric, numeric, numer
 grant execute on function public.dodo_topup(text, uuid, numeric, numeric, numeric, text, jsonb)
   to service_role;
 
+-- 8. Admin add credits: VANT Reserve dalam USD (2 perpuluhan).
+--    Kolum lain tidak terjejas. Had $1,000,000 setiap panggilan.
+create or replace function public.admin_add_credits(
+  p_user_id uuid,
+  p_amount numeric,
+  p_reason text
+)
+returns table (
+  ledger_id uuid,
+  ledger_created_at timestamptz,
+  target_user_id uuid,
+  profile_email text,
+  profile_display_name text,
+  profile_role text,
+  profile_created_at timestamptz,
+  balance_before numeric,
+  balance_after numeric,
+  out_vant_reserve numeric,
+  out_core_node numeric,
+  out_alpha_vault numeric,
+  out_settlement_vault numeric
+)
+language plpgsql
+security definer
+set search_path to 'public', 'pg_temp'
+as $function$
+declare
+  v_reason text := btrim(coalesce(p_reason, ''));
+  v_before numeric;
+  v_after numeric;
+  v_treasury public.treasury%rowtype;
+  v_ledger_id uuid;
+  v_ledger_created_at timestamptz;
+begin
+  if not public.is_admin() then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+
+  if p_user_id is null then
+    raise exception 'invalid_user_id' using errcode = '22023';
+  end if;
+
+  -- VANT Reserve ialah USD: positif, maksimum 2 perpuluhan.
+  if p_amount is null
+     or p_amount <= 0
+     or p_amount <> round(p_amount, 2) then
+    raise exception 'invalid_amount' using errcode = '22023';
+  end if;
+
+  if p_amount > 1000000 then
+    raise exception 'amount_too_large' using errcode = '22023';
+  end if;
+
+  if char_length(v_reason) < 3 or char_length(v_reason) > 500 then
+    raise exception 'invalid_reason' using errcode = '22023';
+  end if;
+
+  insert into public.treasury (user_id) values (p_user_id)
+  on conflict (user_id) do nothing;
+
+  select * into v_treasury from public.treasury
+  where user_id = p_user_id for update;
+
+  v_before := v_treasury.vant_reserve;
+  v_after := v_before + p_amount;
+
+  update public.treasury
+    set vant_reserve = v_after,
+        updated_at = now()
+    where user_id = p_user_id;
+
+  insert into public.ledger (user_id, wallet, amount, type, description)
+  values (p_user_id, 'vant_reserve', p_amount, 'adjustment', v_reason)
+  returning id, created_at into v_ledger_id, v_ledger_created_at;
+
+  perform public.admin_audit_write(
+    p_action => 'credits.add',
+    p_target_type => 'profile',
+    p_target_id => p_user_id::text,
+    p_amount => p_amount,
+    p_currency => 'USD',
+    p_before => jsonb_build_object('vant_reserve', v_before),
+    p_after => jsonb_build_object('vant_reserve', v_after, 'ledger_id', v_ledger_id),
+    p_reason => v_reason
+  );
+
+  return query
+  select
+    v_ledger_id,
+    v_ledger_created_at,
+    p.id,
+    p.email,
+    p.display_name,
+    p.role,
+    p.created_at,
+    v_before,
+    v_after,
+    t.vant_reserve::numeric,
+    t.core_node::numeric,
+    t.alpha_vault::numeric,
+    t.settlement_vault::numeric
+  from public.profiles p
+  join public.treasury t on t.user_id = p.id
+  where p.id = p_user_id;
+end;
+$function$;
+
+revoke execute on function public.admin_add_credits(uuid, numeric, text) from public, anon;
+grant execute on function public.admin_add_credits(uuid, numeric, text) to authenticated, service_role;
+
 commit;

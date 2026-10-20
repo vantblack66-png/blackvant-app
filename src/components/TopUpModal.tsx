@@ -192,7 +192,7 @@ export const TopUpModal: React.FC<TopUpModalProps> = ({ open, onClose }) => {
                   >
                     <p className="font-mono text-lg text-accent-primary tabular-nums">${pkg.usd}</p>
                     <p className="mt-1 text-[11px] text-text-secondary">
-                      {pkg.credits.toLocaleString()} {t('treasury.unit.credit')}
+                      {t('treasury.wallets.vant_reserve.name')}
                     </p>
                     <span className="mt-2 flex items-center gap-1 text-[10px] font-medium text-text-secondary">
                       {pending === pkg.id ? (
@@ -245,7 +245,7 @@ export const TopUpModal: React.FC<TopUpModalProps> = ({ open, onClose }) => {
                         ${pkg.amount}
                       </p>
                       <p className="mt-1 text-[10px] text-text-secondary">
-                        {pkg.credits.toLocaleString()} {t('treasury.unit.credit')}
+                        {t('treasury.wallets.vant_reserve.name')}
                       </p>
                     </button>
                   );

@@ -54,7 +54,7 @@ const WALLET_LABELS: Record<AdminWalletKey, string> = {
   settlement_vault: 'Settlement Vault',
 };
 
-const QUICK_AMOUNTS = [100, 500, 1_000, 5_000];
+const QUICK_AMOUNTS = [5, 10, 25, 50, 100];
 const DEMO_EMAILS = ['zara@blackvant.space', 'ali@blackvant.space', 'elena@northstar.capital'];
 
 const LABEL_CLASS =
@@ -225,7 +225,7 @@ const AdminConsole: React.FC = () => {
       });
 
       setSelected(result.user);
-      setSuccess(`${formatCredits(parsed, language)} credits added to VANT Reserve.`);
+      setSuccess(`${formatCurrency(parsed)} added to VANT Reserve.`);
       setAmount('');
       setReason('');
     } catch (error) {
@@ -261,7 +261,10 @@ const AdminConsole: React.FC = () => {
 
   const parsedAmount = Number(amount);
   const projectedBalance =
-    selected && Number.isInteger(parsedAmount) && parsedAmount > 0
+    selected &&
+    Number.isFinite(parsedAmount) &&
+    parsedAmount > 0 &&
+    Math.round(parsedAmount * 100) / 100 === parsedAmount
       ? selected.balances.vant_reserve + parsedAmount
       : null;
 
@@ -541,6 +544,7 @@ const AdminConsole: React.FC = () => {
                   {WALLETS.map((item) => {
                     const isPrimary = item.key === 'vant_reserve';
                     const isSettlement = item.key === 'settlement_vault';
+                    const isUsd = isPrimary || isSettlement;
                     return (
                       <div
                         key={item.key}
@@ -563,12 +567,12 @@ const AdminConsole: React.FC = () => {
                             (isPrimary ? 'text-accent-primary' : 'text-text-primary')
                           }
                         >
-                          {isSettlement
-                            ? formatCurrency(selected.balances.settlement_vault)
+                          {isUsd
+                            ? formatCurrency(selected.balances[item.key])
                             : formatCredits(selected.balances[item.key], language)}
                         </p>
                         <p className="mt-0.5 text-[10px] text-text-tertiary">
-                          {isSettlement ? 'USD available' : 'credits available'}
+                          {isUsd ? 'USD available' : 'credits available'}
                         </p>
                       </div>
                     );
@@ -593,9 +597,9 @@ const AdminConsole: React.FC = () => {
                     <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-accent-primary">
                       Adjustment
                     </p>
-                    <h2 className="mt-1 font-display text-lg text-text-primary">Add Credits</h2>
+                    <h2 className="mt-1 font-display text-lg text-text-primary">Add VANT Reserve</h2>
                     <p className="mt-1 text-xs text-text-secondary">
-                      Add credits to VANT Reserve only.
+                      Add USD to VANT Reserve only.
                     </p>
                   </div>
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-accent-primary/25 bg-accent-primary/10 text-accent-primary">
@@ -606,7 +610,7 @@ const AdminConsole: React.FC = () => {
                 <form onSubmit={handleAddCredits} className="mt-5 space-y-4">
                   <div>
                     <label htmlFor="admin-credit-amount" className={LABEL_CLASS}>
-                      Amount
+                      Amount (USD)
                     </label>
                     <div className="relative mt-1.5">
                       <Coins
@@ -619,15 +623,15 @@ const AdminConsole: React.FC = () => {
                         name="amount"
                         type="number"
                         inputMode="numeric"
-                        min={1}
-                        step={1}
+                        min={0.01}
+                        step={0.01}
                         value={amount}
                         onChange={(event) => setAmount(event.target.value)}
-                        placeholder="500"
+                        placeholder="10.00"
                         className="h-11 w-full rounded-xl border border-white/10 bg-black/40 pl-10 pr-16 font-mono text-sm text-text-primary placeholder:text-text-tertiary transition-colors focus:border-accent-primary/60 focus:outline-none focus:ring-2 focus:ring-accent-primary/10"
                       />
                       <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[9px] uppercase tracking-[0.14em] text-text-tertiary">
-                        credits
+                        USD
                       </span>
                     </div>
                     <div className="mt-2 flex flex-wrap gap-1.5">
@@ -697,7 +701,7 @@ const AdminConsole: React.FC = () => {
                         Projected {WALLET_LABELS.vant_reserve} balance
                       </span>
                       <span className="font-mono text-accent-primary">
-                        {formatCredits(projectedBalance, language)}
+                        {formatCurrency(projectedBalance)}
                       </span>
                     </div>
                   )}

@@ -233,3 +233,42 @@ test('worker-payments webhook + affiliate rewards', async (t) => {
     assert.equal(calls.length, 0);
   });
 });
+
+test('invoice $2 (p2) diterima dan menyimpan amount_usd, bukan credits', async () => {
+  const calls = [];
+  globalThis.fetch = async (input, init = {}) => {
+    const url = new URL(typeof input === 'string' ? input : input.url);
+    const body = typeof init.body === 'string' ? JSON.parse(init.body) : null;
+    calls.push({ path: url.pathname, host: url.hostname, body });
+
+    if (url.pathname === '/auth/v1/user') {
+      return jsonResponse({ id: '11111111-1111-1111-1111-111111111111', email: 'u@test' });
+    }
+    if (url.pathname === '/rest/v1/payment_intents') {
+      return new Response('', { status: 201 });
+    }
+    if (url.hostname === 'api.nowpayments.io') {
+      return jsonResponse({ invoice_url: 'https://nowpayments.io/pay/p2' });
+    }
+    return jsonResponse({ error: 'unexpected' }, 500);
+  };
+
+  const result = await call(
+    new Request('https://worker.test/invoice', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer token', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ package: 'p2' }),
+    }),
+  );
+
+  assert.equal(result.res.status, 200);
+  assert.equal(result.json.invoice_url, 'https://nowpayments.io/pay/p2');
+
+  const intent = calls.find((c) => c.path === '/rest/v1/payment_intents');
+  assert.equal(intent.body.amount_usd, 2);
+  assert.equal(intent.body.credits, 100);
+
+  const invoice = calls.find((c) => c.host === 'api.nowpayments.io');
+  assert.equal(invoice.body.price_amount, 2);
+  assert.match(invoice.body.order_description, /\$2\.00/);
+});

@@ -69,6 +69,7 @@ await db.exec(`
     id uuid primary key references auth.users(id) on delete cascade,
     email text unique not null,
     display_name text,
+    role text not null default 'user',
     created_at timestamptz not null default now()
   );
 
@@ -283,6 +284,41 @@ await expectError(
   `select public.treasury_admin_credit($1, 'core_node', 12.34, 'admin_credit', 'test')`,
   [U1],
   'invalid_amount',
+);
+
+// ── admin_add_credits (endpoint admin) juga USD ─────────────────────────────
+await db.exec(`
+  create or replace function public.is_admin(p_uid uuid default null)
+  returns boolean language sql stable as $$ select true $$;
+
+  create or replace function public.admin_audit_write(
+    p_action text, p_target_type text, p_target_id text, p_amount numeric,
+    p_currency text, p_before jsonb, p_after jsonb, p_reason text
+  ) returns void language plpgsql as $$ begin return; end $$;
+`);
+
+const adminApi = await db.query(
+  `select * from public.admin_add_credits($1, 12.34, 'private round')`,
+  [U1],
+);
+check('admin_add_credits: USD 12.34 diterima', adminApi.rows.length === 1, String(adminApi.rows.length));
+check(
+  'admin_add_credits: baki 31.34 + 12.34 = 43.68',
+  Math.abs((await num(`select vant_reserve from public.treasury where user_id=$1`, [U1])) - 43.68) < 0.005,
+);
+
+await expectError(
+  'admin_add_credits: 3 perpuluhan ditolak',
+  `select * from public.admin_add_credits($1, 12.345, 'private round')`,
+  [U1],
+  'invalid_amount',
+);
+
+await expectError(
+  'admin_add_credits: had $1,000,000 dikuatkuasakan',
+  `select * from public.admin_add_credits($1, 1000000.01, 'private round')`,
+  [U1],
+  'amount_too_large',
 );
 
 // ── Privileges ───────────────────────────────────────────────────────────────

@@ -2,11 +2,11 @@
  * POST /api/admin/add-credits
  *
  * Body JSON:
- *   { "userId": "<uuid>", "amount": 500, "reason": "Private round allocation" }
+ *   { "userId": "<uuid>", "amount": 12.34, "reason": "Private round allocation" }
  *
- * Menambah kredit integer ke vant_reserve SAHAJA. Tiada parameter wallet —
+ * Menambah USD (2 perpuluhan) ke VANT Reserve SAHAJA. Tiada parameter wallet —
  * medan `wallet` yang berbeza daripada 'vant_reserve' ditolak supaya UI tidak
- * tersilap sangka kredit masuk ke dompet lain.
+ * tersilap sangka dana masuk ke dompet lain.
  *
  * Akses: Bearer <Supabase access token> milik pengguna dengan profiles.role='admin'.
  * Setiap panggilan menulis ledger + admin_audit_log (atomik di DB).
@@ -67,7 +67,7 @@ export async function onRequest(context) {
       return json(
         {
           error: 'unsupported_wallet',
-          message: 'Endpoint ini hanya menambah kredit ke vant_reserve.',
+          message: 'Endpoint ini hanya menambah USD ke vant_reserve.',
         },
         422,
         origin,
@@ -75,9 +75,14 @@ export async function onRequest(context) {
     }
 
     const amount = body.amount;
-    if (typeof amount !== 'number' || !Number.isInteger(amount) || amount <= 0) {
+    if (
+      typeof amount !== 'number' ||
+      !Number.isFinite(amount) ||
+      amount <= 0 ||
+      Math.round(amount * 100) / 100 !== amount
+    ) {
       return json(
-        { error: 'invalid_amount', message: 'amount mesti integer positif.' },
+        { error: 'invalid_amount', message: 'amount mesti nombor USD positif (maks 2 perpuluhan).' },
         422,
         origin,
       );
@@ -86,7 +91,7 @@ export async function onRequest(context) {
       return json(
         {
           error: 'amount_too_large',
-          message: `Maksimum ${MAX_AMOUNT.toLocaleString('en-US')} kredit setiap panggilan.`,
+          message: `Maksimum $${MAX_AMOUNT.toLocaleString('en-US')}.00 setiap panggilan.`,
         },
         422,
         origin,
@@ -122,6 +127,7 @@ export async function onRequest(context) {
           userId: row.target_user_id,
           wallet: 'vant_reserve',
           amount: Number(amount),
+          currency: 'USD',
           type: 'adjustment',
           reason,
           status: 'completed',

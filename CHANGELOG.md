@@ -6,20 +6,30 @@ Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 ## [1.24.0] - 2026-10-20
 
 ### Changed — Treasury USD, Dodo Payments & Minimums
-- **VANT Reserve dalam USD** — kad VANT Reserve kini memaparkan baki dolar (`$2.00 USD`) dan nota
+- **VANT Reserve dalam USD** — kolum `treasury.vant_reserve` ditukar daripada integer kepada
+  `numeric(20,2)`. Kad VANT Reserve memaparkan baki dolar (`$2.00 USD`) dan nota
   “Deposit funds to use for AI or Auto-Trade.”; kredit hanya dipaparkan pada Core Node dan Alpha Vault.
+- **Dodo webhook yang tepat** — `payment.succeeded` mengkreditkan **jumlah asas sebelum cukai/fi**
+  (`metadata.amount_usd`, `product_cart`, atau `total_amount - tax`), bukan `total_amount`.
+  Cukai/fi direkod dalam `dodo_payments` dan `ledger`; `payment_id` unik menjadikan proses idempotent.
+- **NOWPayments dalam USD** — `credit_topup()` menambah `payment_intents.amount_usd` ke
+  VANT Reserve (contoh $2.00), bukan 100/500 kredit. Minimum top-up **$2.00**.
+- **RPC baharu** — `transfer_reserve_to_core(p_amount USD)`, `transfer_reserve_to_vault(p_amount USD)`,
+  `transfer_vault_to_reserve(p_amount kredit)`, dan `dodo_topup(...)` (service_role sahaja).
 - **Modal Top-Up dua tab** — **Crypto (NOWPayments)** dan **Card / Apple Pay (Dodo)**.
   Tab Dodo menawarkan pakej **$2 (100 kredit)**, $5 (250), $10 (500), $25 (1,250) dan $50 (2,500),
   dengan $2 dipilih secara lalai.
 - **Disclaimer Dodo** — “Note: Additional taxes and gateway fees will be calculated at checkout.”
   dan nota bahawa VANT Reserve dikreditkan dengan jumlah asas, bukan jumlah termasuk cukai/fi.
 - **Checkout Dodo** — butang **Pay with Card** memanggil `POST /api/dodo/checkout` dan mengalihkan
-  pengguna ke `checkout_url`.
+  pengguna ke `checkout_url`; produk PWYW `pdt_0Nq9oGdUowcDpP4XLBmDt` (minimum $2).
 - **Had minimum pindahan** — VANT Reserve → Core Node minimum **$5.00 (250 kredit)**;
   VANT Reserve → Alpha Vault minimum **$10.00 (500 kredit)**. Input dalam USD, dengan nota
   “Min: 250 Credits ($5)” dan “Min: 500 Credits ($10)” pada kad VANT Reserve.
 - **Toast minimum** — mesej ralat jelas dipaparkan secara automatik apabila jumlah di bawah minimum,
   sebelum butang Pindah ditekan.
+- **Ujian** — 34 ujian PGlite Fasa 14 (termasuk 200 kredit ditolak, $2 vs $2.50, idempotency
+  NOWPayments/Dodo) + 15 ujian Dodo (signature, amount extraction, tiada rahsia dalam log).
 - **Terjemahan** — EN, ID, ZH dan ES dikemas kini untuk semua teks baharu.
 
 ## [1.23.0] - 2026-10-20

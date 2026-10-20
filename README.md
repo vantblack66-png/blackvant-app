@@ -128,6 +128,15 @@ Secrets yang diperlukan (GitHub → Settings → Secrets and variables → Actio
   menolak/menambah baki.
 - Arah dibenarkan: **VANT Reserve → Core/Alpha**, **Alpha → VANT Reserve**.
   **Core Node tidak boleh dipindahkan** (kredit AI ≠ modal trade).
+- Kadar tetap: **$1.00 = 50 kredit**. VANT Reserve ialah dompet USD; Core Node dan
+  Alpha Vault menyimpan kredit integer.
+- Minimum: top-up **$2.00**; VANT Reserve → Core **$5.00 (250 kredit)**;
+  VANT Reserve → Alpha **$10.00 (500 kredit)**.
+- RPC: `transfer_reserve_to_core(p_amount USD)`, `transfer_reserve_to_vault(p_amount USD)`,
+  `transfer_vault_to_reserve(p_amount kredit)`.
+- Top-up Dodo/NOWPayments mengkreditkan **harga pakej sebelum cukai/fi** ke VANT Reserve.
+  Cukai/fi direkod dalam `dodo_payments`/`ledger`, bukan dikreditkan. `payment_id` unik
+  menjadikan webhook idempotent. Butiran: `DODO_PAYMENTS.md`.
 - `treasury_admin_credit` (service_role) untuk top-up/komisen.
 - Setiap pergerakan ditulis ke `ledger` (atomik). Halaman: `/treasury` (protected).
 
@@ -159,8 +168,8 @@ Secrets yang diperlukan (GitHub → Settings → Secrets and variables → Actio
     - `POST /positions/:id/close` menutup posisi menggunakan harga fill Binance
       (bukan harga daripada klien) dan mengenakan **10% performance fee** atas
       P&L bersih positif ke `platform_settlement_vault`.
-  - Ujian: `npm run test:autotrade` (26) dan `npm run test:db` (termasuk 81 ujian
-    Fasa 13).
+  - Ujian: `npm run test:autotrade` (26), `npm run test:db` (termasuk 81 ujian
+    Fasa 13 + 34 ujian Fasa 14), dan `npm run test:dodo` (15).
 
 ## Affiliate & Referral
 
@@ -179,8 +188,9 @@ Secrets yang diperlukan (GitHub → Settings → Secrets and variables → Actio
 npx tsc -b              # pemeriksaan TypeScript sebenar
 npm test                # 21 unit test (indikator + UI)
 npm run build           # build produksi
-npm run test:backend    # semua ujian backend (DB + API + Worker + payments + auto-trade)
+npm run test:backend    # semua ujian backend (DB + API + Worker + payments + auto-trade + Dodo)
 npm run test:autotrade  # 26 ujian Worker Real Auto-Trade
+npm run test:dodo       # 15 ujian Dodo (signature, amount, log)
 ```
 
 > ⚠️ Jangan guna `npx tsc --noEmit` untuk verifikasi — `tsconfig.json` memakai

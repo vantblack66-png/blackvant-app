@@ -28,6 +28,8 @@ Skop fail ini: database + RPC sahaja. **Tiada perubahan UI/frontend.**
 | `migrations/20261020180000_affiliate_cash_tiers.sql` | 4-tier credits + cash: L1 90/10%, L2 10/3%, L3 5/2%, L4 2/1%; cash ke `settlement_vault`, ledger `affiliate_cash_tier1..4` |
 | `migrations/20261020200000_auto_trade_engine.sql` | Fasa 13 Real Auto-Trade: langganan $19, kunci Binance tersulit AES-256-GCM, caj 5 kredit, posisi spot, performance fee 10% ke `platform_settlement_vault` |
 | `tests/phase13_auto_trade_engine.test.mjs` | 81 ujian: langganan, kredit, refund, P&L, fee, RLS/GRANT kunci |
+| `migrations/20261020210000_vant_reserve_usd.sql` | Fasa 14 VANT Reserve USD: `numeric(20,2)`, `dodo_payments`, `dodo_topup()`, `credit_topup()` USD, RPC pindahan USD + minimum $5/$10 |
+| `tests/phase14_vant_reserve_usd.test.mjs` | 34 ujian: unit USD, minimum 250/500 kredit, $2 vs $2.50, idempotency NOWPayments/Dodo, admin USD, GRANT |
 | `tests/phase12_ai_credit_affiliate.test.mjs` | 26 ujian: potong kredit AI, baki 0, ledger, referral +10 ke treasury, welcome 50 |
 | `tests/phase12_affiliate_tiered_rewards.test.mjs` | 93 ujian: baseline tiered, backfill akaun lama, +10/+90/$5, idempotency, Founding Affiliate |
 | `tests/phase12_founding_affiliate_backfill.test.mjs` | 16 ujian: backfill 10 rakan sedia ada, had 100, idempotency migrasi |
@@ -219,6 +221,30 @@ dari akaun Binance pengguna. Kutipan melalui invois/top-up/manual.
 **Deploy:** apply migrasi ini, kemudian deploy Worker `blackvant-autotrade`
 (lihat `AUTOTRADE.md` §7). Worker pembayaran `premium` memanggil RPC ini secara
 terus melalui webhook NOWPayments.
+
+## Fasa 14 — VANT Reserve USD & Dodo Payments
+
+Fail: `migrations/20261020210000_vant_reserve_usd.sql` · Kontrak penuh:
+[`../DODO_PAYMENTS.md`](../DODO_PAYMENTS.md)
+
+| Komponen | Ringkasan |
+|---|---|
+| `treasury.vant_reserve` | `numeric(20,2)` — dompet tunai USD, bukan kredit |
+| `dodo_payments` | `payment_id` primary key; `amount_usd`, `total_usd`, `tax_usd`, `currency`, `raw` |
+| `dodo_topup()` | `service_role` sahaja; idempotent; kredit **subtotal sebelum tax** |
+| `credit_topup()` | NOWPayments kini tambah `payment_intents.amount_usd`, bukan `credits` |
+| `transfer_reserve_to_core()` | Input USD; minimum **$5.00 / 250 kredit**; `vant_reserve -= USD`, `core_node += USD×50` |
+| `transfer_reserve_to_vault()` | Input USD; minimum **$10.00 / 500 kredit**; `vant_reserve -= USD`, `alpha_vault += USD×50` |
+| `transfer_vault_to_reserve()` | Input kredit; `alpha_vault -= kredit`, `vant_reserve += kredit/50` |
+
+**Peraturan kewangan:** `total_amount` Dodo **tidak pernah** dikreditkan terus.
+Webhook memilih `metadata.amount_usd` → `product_cart[].amount × quantity` →
+`total_amount - tax`. Cukai/fi direkod, bukan dikreditkan. `payment_id` unik
+menjadikan replay Dodo selamat.
+
+**Ujian:** `node supabase/tests/phase14_vant_reserve_usd.test.mjs` (34/34) dan
+`npm run test:dodo` (15/15). Ujian live disahkan pada production: $2.50 total
+dengan $0.50 tax hanya mengkredit **$2.00**; replay menghasilkan `duplicate:true`.
 
 ## Cara apply terpantas — satu fail bundle
 

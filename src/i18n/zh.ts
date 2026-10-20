@@ -265,7 +265,7 @@ export const zhOverrides: Record<string, unknown> = {
       minDeposit: '最低充值 $2',
       taxNote: '注意：额外税费和支付网关费用将在结算时计算。',
       baseAmount: 'VANT 储备基础金额',
-      receiveCredits: '等值积分',
+      receiveCredits: '转账后积分（$1 = 50）',
       baseCreditNote: 'VANT 储备只会入账基础金额（{{amount}}），不包含税费和网关费用。',
       payWithCard: '银行卡支付',
       paying: '正在打开结算...',

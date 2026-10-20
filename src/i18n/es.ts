@@ -265,7 +265,7 @@ export const esOverrides: Record<string, unknown> = {
       minDeposit: 'El depósito mínimo es $2',
       taxNote: 'Nota: Los impuestos adicionales y las comisiones de la pasarela se calcularán al finalizar la compra.',
       baseAmount: 'Importe base de Reserva VANT',
-      receiveCredits: 'Créditos equivalentes',
+      receiveCredits: 'Créditos después de transferir ($1 = 50)',
       baseCreditNote: 'La Reserva VANT se acredita con el importe base ({{amount}}), no con el total que incluye impuestos y comisiones de pasarela.',
       payWithCard: 'Pagar con tarjeta',
       paying: 'Abriendo pago...',
