@@ -368,6 +368,15 @@ diihat sebagai hasil platform dalam `platform_settlement_vault` dan mesti dikuti
 melalui invois/top-up/manual settlement (atau ciri masa depan). Ini bukan bug —
 ia adalah akibat langsung keperluan "NO WITHDRAW".
 
+**Status pelaksanaan (20 Okt 2026):** UI Real Trading memaparkan bahawa 10%
+performance fee ditolak daripada baki kredit Alpha Vault. Backend setakat ini
+mereka-rekod fee ke `platform_settlement_vault` (USD) dan **belum** mendebit
+`treasury.alpha_vault`. Untuk melaksanakan debit kredit, keputusan diperlukan
+tentang kadar kredit berbanding USD dan tingkah laku jika baki tidak mencukupi
+(contoh: 1 kredit = 1 USD, atau 10% daripada profit dalam kredit berdasarkan
+`allocated_credits`). Jangan anggap UI sebagai bukti debit telah berlaku sehingga
+logik DB ini disahkan.
+
 ---
 
 ## 6. Model keselamatan
