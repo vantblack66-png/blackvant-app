@@ -96,7 +96,6 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
 
   const [apiKey, setApiKey] = useState('');
   const [secretKey, setSecretKey] = useState('');
-  const [showKey, setShowKey] = useState(false);
   const [showSecret, setShowSecret] = useState(false);
   const [error, setError] = useState<PanelError | null>(null);
   const [checkoutPending, setCheckoutPending] = useState(false);
@@ -191,7 +190,6 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
 
     setApiKey('');
     setSecretKey('');
-    setShowKey(false);
     setShowSecret(false);
   };
 
@@ -431,7 +429,7 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
               <AlertTriangle size={13} strokeWidth={2} />
               {t('realTrading.connect.warningTitle')}
             </p>
-            <p className="mt-1.5 text-sm font-semibold text-text-primary">
+            <p className="mt-1.5 text-sm font-bold text-down">
               {t('realTrading.connect.warning')}
             </p>
             <p className="mt-1 text-[11px] leading-relaxed text-text-secondary">
@@ -444,9 +442,9 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
               <span className="text-[11px] font-medium uppercase tracking-wider text-text-secondary">
                 {t('realTrading.connect.apiKey')}
               </span>
-              <div className="relative mt-1.5">
+              <div className="mt-1.5">
                 <input
-                  type={showKey ? 'text' : 'password'}
+                  type="text"
                   value={apiKey}
                   onChange={(event) => {
                     setApiKey(event.target.value);
@@ -456,17 +454,8 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
                   autoComplete="off"
                   autoCapitalize="off"
                   spellCheck={false}
-                  className="w-full rounded-lg border border-white/10 bg-bg-base px-3 py-2.5 pr-11 font-mono text-sm text-text-primary placeholder:font-sans placeholder:text-text-tertiary focus:border-accent-primary/60 focus:outline-none"
+                  className="w-full rounded-lg border border-white/10 bg-bg-base px-3 py-2.5 font-mono text-sm text-text-primary placeholder:font-sans placeholder:text-text-tertiary focus:border-accent-primary/60 focus:outline-none"
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowKey((value) => !value)}
-                  aria-label={t(showKey ? 'realTrading.connect.hide' : 'realTrading.connect.show')}
-                  title={t(showKey ? 'realTrading.connect.hide' : 'realTrading.connect.show')}
-                  className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-text-tertiary transition-colors hover:text-text-primary"
-                >
-                  {showKey ? <EyeOff size={16} /> : <Eye size={16} />}
-                </button>
               </div>
             </label>
 
@@ -596,7 +585,7 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
           <div>
             <p className="flex items-center gap-1.5 text-xs font-semibold text-text-primary">
               <span className="h-1.5 w-1.5 rounded-full bg-up animate-pulse-soft motion-reduce:animate-none" />
-              {t('realTrading.connect.connected')} · Binance
+              {t('realTrading.connect.connected')}
               {connection.mode === 'preview' && (
                 <span className="rounded-full border border-accent-primary/30 bg-accent-primary/10 px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wider text-accent-primary">
                   Preview
