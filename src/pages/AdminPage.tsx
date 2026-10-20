@@ -254,9 +254,7 @@ const AdminConsole: React.FC = () => {
   };
 
   const totalCredits = selected
-    ? selected.balances.vant_reserve +
-      selected.balances.core_node +
-      selected.balances.alpha_vault
+    ? selected.balances.core_node + selected.balances.alpha_vault
     : 0;
 
   const parsedAmount = Number(amount);
