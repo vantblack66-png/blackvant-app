@@ -491,8 +491,9 @@ npm run test:backend
 - `test:db` — 387 ujian SQL pada Postgres (PGlite), termasuk 65 ujian admin API
   (39 Fasa 12 + 26 sejarah transaksi Fasa 15) dan 26 ujian credit AI/affiliate:
   peranan, carian, kredit, ledger, audit, validasi, grant, susunan, had 50.
-- `test:api` — 42 ujian HTTP admin: 401/403/404/405/422, CORS, validasi body, pemetaan
-  ralat, bentuk respons, sejarah transaksi, dan middleware laluan `/api`.
+- `test:api` — 53 ujian HTTP admin: 401/403/404/405/422, CORS, validasi body, pemetaan
+  ralat, bentuk respons, sejarah transaksi, middleware laluan `/api`, aset hilang,
+  dan query parameter.
 - `test:worker` — 15 ujian Worker Groq: 401, 402, 400, laluan lain, dan bukti Groq
   hanya dipanggil selepas RPC kredit berjaya.
 
