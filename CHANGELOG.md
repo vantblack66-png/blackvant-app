@@ -5,6 +5,21 @@ Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added — PEPEUSD & Profit Split 70/30
+- **PEPEUSD (pasaran ke-33)** — migrasi `20261020260000_active_bots_asset_pepe.sql`
+  menambah PEPEUSD pada `active_bots.asset`; constraint kini menerima 33 aset
+  (21 kripto + 12 logam/tenaga/forex/indeks). Worker memetakan `PEPEUSD→PEPEUSDT`.
+- **Profit split 70/30** — `auto_trade_close_position` kini mengambil **30%**
+  performance fee ke `platform_settlement_vault` dan mengkredit **70%** trader
+  share ke `treasury.settlement_vault` + ledger `auto_trade_profit`.
+  `fee_rate` lalai 0.3000; `trader_share_usd` disimpan pada posisi.
+- **P&L rugi / fee tidak lengkap** — fee dan trader share kekal 0; tiada kredit
+  treasury. Double-close tidak mengkredit dua kali.
+- **Ujian** — phase13 94/94, worker 29/29, `test:db` 540/540. Disahkan live:
+  posisi $100 untung → platform $30, trader $70.
+- **Nota** — profit sebenar kekal di Binance (NO WITHDRAW); kredit
+  `settlement_vault` ialah rekod dalaman dan memerlukan rekonsiliasi.
+
 ### Added — 12 Kripto Baharu (20 Kripto Keseluruhan)
 - **DB `active_bots.asset`** — migrasi `20261020240000_active_bots_asset_crypto20.sql`
   menambah `AVAXUSD`, `DOTUSD`, `TRXUSD`, `LTCUSD`, `BCHUSD`, `NEARUSD`,

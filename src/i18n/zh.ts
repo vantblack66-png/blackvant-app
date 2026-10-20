@@ -505,10 +505,10 @@ export const zhOverrides: Record<string, unknown> = {
       waitingBody: '机器人正在扫描市场。雷达信号执行后，实盘仓位将显示在这里。',
       profitShare: '利润分成：您保留 70% 的利润。BlackVant 收取 30% 作为绩效费。',
       performanceFeeTitle: '绩效费 — 30%',
-      performanceFeeNote: '30% 绩效费将从您的 Alpha 金库积分余额中扣除，而不是从您的币安账户扣除。',
+      performanceFeeNote: '30% 绩效费记入平台账户；70% 的利润将记入您的结算金库。实际 USD 仍留在币安。',
       note: '真实订单通过安全交易服务执行。模拟资金保持独立。',
       cryptoOnly: '实盘交易仅支持加密货币。',
-      cryptoOnlyDetail: '币安现货支持 20 个加密货币交易对，包括 BTC、ETH、SOL、BNB、XRP、ADA、DOGE、LINK、AVAX、DOT、TRX、LTC、BCH、NEAR、APT、SUI、ARB、OP、ATOM 和 INJ。',
+      cryptoOnlyDetail: '币安现货支持 21 个加密货币交易对，包括 BTC、ETH、SOL、BNB、XRP、ADA、DOGE、LINK、AVAX、DOT、TRX、LTC、BCH、NEAR、APT、SUI、ARB、OP、ATOM、INJ 和 PEPE。',
     },
     errors: {
       insufficient_funds: 'Alpha 金库积分不足。',

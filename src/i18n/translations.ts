@@ -384,6 +384,7 @@ const id = {
           transfer_out: 'Transfer keluar',
           topup: 'Top-up',
           commission: 'Komisi',
+          auto_trade_profit: 'Keuntungan auto-trade (70%)',
           adjustment: 'Penyesuaian'
         }
       },
@@ -539,10 +540,10 @@ const id = {
         waitingBody: 'Bot memantau pasaran. Posisi sebenar akan muncul di sini apabila signal Radar dilaksanakan.',
         profitShare: 'Perkongsian Untung: Anda simpan 70% keuntungan. BlackVant mengambil 30% sebagai fi prestasi.',
         performanceFeeTitle: 'Fi prestasi — 30%',
-        performanceFeeNote: 'Fi prestasi 30% ditolak daripada baki kredit Alpha Vault Anda, bukan daripada akaun Binance.',
+        performanceFeeNote: 'Fi prestasi 30% direkodkan ke akaun platform; 70% keuntungan dikreditkan ke Settlement Vault anda. USD sebenar kekal di Binance.',
         note: 'Order nyata dieksekusi melalui layanan trading aman. Dana simulasi tetap terpisah.',
         cryptoOnly: 'Dagangan sebenar hanya tersedia untuk mata wang kripto.',
-        cryptoOnlyDetail: 'Binance Spot menyokong 20 pasangan kripto, termasuk BTC, ETH, SOL, BNB, XRP, ADA, DOGE, LINK, AVAX, DOT, TRX, LTC, BCH, NEAR, APT, SUI, ARB, OP, ATOM dan INJ.',
+        cryptoOnlyDetail: 'Binance Spot menyokong 21 pasangan kripto, termasuk BTC, ETH, SOL, BNB, XRP, ADA, DOGE, LINK, AVAX, DOT, TRX, LTC, BCH, NEAR, APT, SUI, ARB, OP, ATOM, INJ dan PEPE.',
       },
       errors: {
         insufficient_funds: 'Kredit tidak cukup di Alpha Vault.',
@@ -1220,6 +1221,7 @@ const en = {
           transfer_out: 'Transfer out',
           topup: 'Top-up',
           commission: 'Commission',
+          auto_trade_profit: 'Auto-trade profit (70%)',
           adjustment: 'Adjustment'
         }
       },
@@ -1375,10 +1377,10 @@ const en = {
         waitingBody: 'The bot is scanning the market. Live positions appear here when a Radar signal is executed.',
         profitShare: 'Profit Share: You keep 70% of your profits. BlackVant takes 30% as a performance fee.',
         performanceFeeTitle: 'Performance fee — 30%',
-        performanceFeeNote: 'The 30% performance fee is deducted from your Alpha Vault credit balance, not from your Binance account.',
+        performanceFeeNote: 'The 30% performance fee is recorded in the platform account; 70% of profit is credited to your Settlement Vault. The actual USD stays in Binance.',
         note: 'Real orders are executed through the secure trading service. Simulation funds stay separate.',
         cryptoOnly: 'Real trading is only available for Cryptocurrencies.',
-        cryptoOnlyDetail: 'Binance Spot supports 20 crypto pairs, including BTC, ETH, SOL, BNB, XRP, ADA, DOGE, LINK, AVAX, DOT, TRX, LTC, BCH, NEAR, APT, SUI, ARB, OP, ATOM and INJ.',
+        cryptoOnlyDetail: 'Binance Spot supports 21 crypto pairs, including BTC, ETH, SOL, BNB, XRP, ADA, DOGE, LINK, AVAX, DOT, TRX, LTC, BCH, NEAR, APT, SUI, ARB, OP, ATOM, INJ and PEPE.',
       },
       errors: {
         insufficient_funds: 'Not enough credits in Alpha Vault.',

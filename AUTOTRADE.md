@@ -7,7 +7,7 @@ dan `worker-autotrade` telah dideploy pada 2026-10-20:
 - Frontend production: <https://blackvant.space> (default backend URL dibakar semasa build)
 
 **Skop:** Binance Spot sahaja. Satu posisi terbuka per pengguna per simbol.
-Langganan $19/bulan + kos 5 kredit/signal + performance fee 10% atas P&L bersih.
+Langganan $19/bulan + kos 5 kredit/signal + profit split 70/30 (30% performance fee).
 
 ---
 
@@ -23,7 +23,7 @@ AI Radar / Alpha Vault (server-side)
 │  1. Sahkan HMAC → 2. Caj 5 kredit (RPC, atomik)             │
 │  3. Baca kunci Binance (ciphertext) → nyahsulit AES-256-GCM │
 │  4. Hantar MARKET order ke Binance (API key pengguna)        │
-│  5. Rekod posisi / tutup posisi + P&L + fee 10% (RPC)        │
+│  5. Rekod posisi / tutup posisi + P&L + fee 30% (RPC)        │
 └─────────────────────────────────────────────────────────────┘
         │                                    │
         ▼                                    ▼
@@ -45,14 +45,15 @@ Frontend **tidak pernah** memegang secret. Ia hanya:
 |---|---|
 | `supabase/migrations/20261020200000_auto_trade_engine.sql` | Kolum profil, langganan, kunci tersulit, signal/charge, posisi, platform vault, semua RPC |
 | `supabase/migrations/20261020230000_autotrade_key_subscription_gate.sql` | Gate langganan pada RPC simpan API Key |
-| `supabase/tests/phase13_auto_trade_engine.test.mjs` | 82 ujian PGlite: langganan, kredit, refund, P&L, fee, RLS/GRANT, gate kunci |
+| `supabase/migrations/20261020250000_autotrade_profit_split_70_30.sql` | Profit split 70/30, trader share ke settlement_vault |
+| `supabase/tests/phase13_auto_trade_engine.test.mjs` | 94 ujian PGlite: langganan, kredit, refund, P&L, profit split, RLS/GRANT, gate kunci |
 | `worker-autotrade/src/crypto.js` | AES-256-GCM, HMAC, fingerprint |
 | `worker-autotrade/src/binance.js` | Tandatangan Binance, semakan permission, MARKET order, kira fill/fee |
 | `worker-autotrade/src/supabase.js` | RPC service-role / user-JWT |
 | `worker-autotrade/src/auth.js` | HMAC request dalaman + replay window |
 | `worker-autotrade/src/engine.js` | Aliran signal, refund, stop pengguna, langganan |
 | `worker-autotrade/src/index.js` | HTTP routes + CORS + error handling |
-| `tests/worker-autotrade/worker.test.mjs` | 28 ujian: kripto, endpoint, gate langganan, tandatangan, tiada rahsia dalam log |
+| `tests/worker-autotrade/worker.test.mjs` | 29 ujian: kripto, endpoint, gate langganan, profit split, tandatangan, tiada rahsia dalam log |
 
 ---
 
@@ -89,7 +90,7 @@ Frontend **tidak pernah** memegang secret. Ia hanya:
 | `auto_trade_charge_signal(...)` | `service_role` | Semak akses + baki, potong tepat **5** kredit, tulis ledger |
 | `auto_trade_refund_signal(...)` | `service_role` | Pulangkan 5 kredit jika Binance menolak |
 | `auto_trade_open_position(...)` | `service_role` | Rekod posisi selepas fill |
-| `auto_trade_close_position(...)` | `service_role` sahaja | Kira P&L bersih daripada harga fill Binance, fee 10%, kredit platform vault |
+| `auto_trade_close_position(...)` | `service_role` sahaja | Kira P&L bersih daripada harga fill Binance, fee 30% ke platform + trader share 70% |
 | `auto_trade_fail_signal(...)` | `service_role` | Tanda gagal dengan kod selamat |
 | `get_auto_trade_status()` | `authenticated` | Status langganan/kunci/baki/posisi |
 | `save_binance_api_key(...)` | `service_role` | Simpan ciphertext + audit |
@@ -227,8 +228,10 @@ Body diabaikan (harga exit **tidak** diterima daripada klien). Worker:
   "settlement": {
     "grossPnlUsd": 5000,
     "netPnlUsd": 4999.95,
-    "performanceFeeUsd": 499.995,
-    "platformBalanceUsd": 499.995,
+    "performanceFeeUsd": 1499.985,
+    "traderShareUsd": 3499.965,
+    "traderBalanceUsd": 3499.96,
+    "platformBalanceUsd": 1499.985,
     "alreadyClosed": false
   }
 }
@@ -260,15 +263,16 @@ Body:
 - `SELL` menutup posisi spot sedia ada untuk simbol itu (`quantity`); spot tidak boleh short.
 - `close_reason` pilihan: `risk_stop` (lalai `ai_take_profit`).
 - `symbol` boleh jadi simbol platform (`BTCUSD`) atau Binance (`BTCUSDT`). Pemetaan
-  spot (20 kripto): `BTCUSD→BTCUSDT`, `ETHUSD→ETHUSDT`, `SOLUSD→SOLUSDT`,
+  spot (21 kripto): `BTCUSD→BTCUSDT`, `ETHUSD→ETHUSDT`, `SOLUSD→SOLUSDT`,
   `BNBUSD→BNBUSDT`, `XRPUSD→XRPUSDT`, `ADAUSD→ADAUSDT`, `DOGEUSD→DOGEUSDT`,
   `LINKUSD→LINKUSDT`, `AVAXUSD→AVAXUSDT`, `DOTUSD→DOTUSDT`, `TRXUSD→TRXUSDT`,
   `LTCUSD→LTCUSDT`, `BCHUSD→BCHUSDT`, `NEARUSD→NEARUSDT`, `APTUSD→APTUSDT`,
   `SUIUSD→SUIUSDT`, `ARBUSD→ARBUSDT`, `OPUSD→OPUSDT`, `ATOMUSD→ATOMUSDT`,
-  `INJUSD→INJUSDT`, dan `XAUUSD→PAXGUSDT`. **Simbol Binance kanonik** disimpan
-  dalam DB, jadi `BTCUSD` dan `BTCUSDT` tidak boleh membuka dua posisi pada
-  pasangan yang sama. Aset futures/TradFi (`XPTUSD`, `SPYUSD`, `USDBRLUSD`, dll.)
-  ditolak dengan `unsupported_market` kerana engine ini spot sahaja.
+  `INJUSD→INJUSDT`, `PEPEUSD→PEPEUSDT`, dan `XAUUSD→PAXGUSDT`. **Simbol Binance
+  kanonik** disimpan dalam DB, jadi `BTCUSD` dan `BTCUSDT` tidak boleh membuka
+  dua posisi pada pasangan yang sama. Aset futures/TradFi (`XPTUSD`, `SPYUSD`,
+  `USDBRLUSD`, dll.) ditolak dengan `unsupported_market` kerana engine ini spot
+  sahaja.
 - `signal_id` mesti unik. Jika sudah `executed`, worker pulangkan `409 duplicate_signal`
   dan **tidak** menghantar order kedua.
 
@@ -341,54 +345,52 @@ Bayaran kedua yang sah menyambung dari tarikh luput sedia ada (bukan dari `now()
 
 ---
 
-## 5. Kiraan kredit & performance fee
+## 5. Kiraan kredit & profit split 70/30
 
-Contoh:
+Founder menetapkan pembahagian keuntungan: **Trader 70%, BlackVant 30%**.
+
+Contoh mudah:
 
 | Langkah | Nilai |
 |---|---|
-| Alpha Vault sebelum | 100 kredit |
-| Caj signal | −5 |
-| Alpha Vault selepas | 95 kredit |
-| Beli 0.001 BTC @ 100,000 | 100 USDT |
-| Fee entry (komisen BTC ditukar) | 0.10 USD |
-| Jual 0.001 BTC @ 110,000 | 110 USDT |
-| Fee exit | 0.11 USD |
-| P&L kasar | 10.00 USD |
-| P&L bersih | 10 − 0.10 − 0.11 = **9.79 USD** |
-| Performance fee 10% | **0.979 USD** → `platform_settlement_vault` |
-| Keuntungan bersih pengguna (selepas fee, perakaunan) | 9.79 − 0.979 = 8.811 USD |
+| P&L kasar | 100.00 USD |
+| Fee entry + exit Binance | 0 (contoh dipermudah) |
+| P&L bersih | **100.00 USD** |
+| Performance fee 30% | **30.00 USD** → `platform_settlement_vault` |
+| Trader share 70% | **70.00 USD** → `treasury.settlement_vault` pengguna |
 
-P&L bersih di sini ialah P&L **dagangan** (kasar − fee entry/exit Binance).
-Kos 5 kredit API ialah caj perkhidmatan berasingan dan **tidak** ditolak daripada
-asas performance fee. Di Binance, 9.79 USD kekal dalam akaun pengguna; 0.979 USD
-ialah amaun yang direkod sebagai hasil BlackVant dan perlu diselesaikan melalui
-invois/top-up/manual (lihat nota di bawah).
+Dalam amalan, P&L bersih = P&L kasar − fee entry/exit Binance. Fee 30% dikira
+atas P&L **bersih positif** sahaja; jika rugi atau seri, fee = 0 dan tiada
+trader share dikreditkan.
 
-Jika P&L bersih ≤ 0, fee = 0 dan vault tidak berubah.
-Double-close tidak mengira fee dua kali: `auto_trade_close_position` memulangkan
-`already_closed=true` dan UNIQUE index `platform_ledger_one_fee_per_position`
-menjadi pertahanan terakhir.
+RPC `auto_trade_close_position` menyimpan:
+- `performance_fee_usd` (30%)
+- `trader_share_usd` (70%)
+- baki platform dan baki `treasury.settlement_vault` pengguna
+
+serta menulis:
+- `platform_ledger` jenis `performance_fee` ke `platform_settlement_vault`
+- `ledger` pengguna jenis `auto_trade_profit` ke `settlement_vault`
+
+Jika P&L bersih ≤ 0, fee = 0, trader share = 0, dan tiada baris ledger ditulis.
+Double-close tidak mengira dua kali: `already_closed=true` dan UNIQUE index
+`platform_ledger_one_fee_per_position` menjadi pertahanan terakhir.
 
 Jika mana-mana komisen Binance tidak dapat ditukar kepada USD (aset komisen
-eksotik), `fee_incomplete=true` disimpan. Dalam keadaan itu performance fee
-ditetapkan **0** — sistem tidak menganggar dan tidak mencaj lebih. `feeIncomplete`
-dipulangkan dalam respons API untuk audit.
+eksotik), `fee_incomplete=true` disimpan. Dalam keadaan itu fee **0** dan trader
+share **0** — sistem tidak menganggar. `feeIncomplete` dipulangkan untuk audit.
 
-**Penting:** kerana kunci API **tidak** mempunyai kebenaran Withdraw, platform tidak
-boleh memindahkan USDT secara automatik keluar dari akaun Binance pengguna. Fee 10%
-diihat sebagai hasil platform dalam `platform_settlement_vault` dan mesti dikutip
-melalui invois/top-up/manual settlement (atau ciri masa depan). Ini bukan bug —
-ia adalah akibat langsung keperluan "NO WITHDRAW".
+**Nota perakaunan penting:** profit sebenar kekal di akaun Binance pengguna
+(kunci NO WITHDRAW). Kredit `treasury.settlement_vault` ialah rekod dalaman/
+liabiliti platform dan **tidak** memindahkan USD dari Binance. `settlement_vault`
+tidak boleh dipindahkan ke wallet lain melalui UI semasa; rekonsiliasi/manual
+settlement diperlukan sebelum pembayaran keluar. Jangan anggap kredit ini sebagai
+bukti dana telah berpindah dari Binance.
 
-**Status pelaksanaan (20 Okt 2026):** UI Real Trading memaparkan bahawa 10%
-performance fee ditolak daripada baki kredit Alpha Vault. Backend setakat ini
-mereka-rekod fee ke `platform_settlement_vault` (USD) dan **belum** mendebit
-`treasury.alpha_vault`. Untuk melaksanakan debit kredit, keputusan diperlukan
-tentang kadar kredit berbanding USD dan tingkah laku jika baki tidak mencukupi
-(contoh: 1 kredit = 1 USD, atau 10% daripada profit dalam kredit berdasarkan
-`allocated_credits`). Jangan anggap UI sebagai bukti debit telah berlaku sehingga
-logik DB ini disahkan.
+**Status UI (21 Okt 2026):** UI Real Trading memaparkan profit share 70/30.
+Backend kini melaksanakan 30% fee + 70% trader share ke `settlement_vault`.
+UI masih menyebut fee "deducted from Alpha Vault credit balance"; teks itu perlu
+dikemas kini kerana backend tidak mendebit `treasury.alpha_vault`.
 
 ---
 
@@ -500,8 +502,8 @@ semak `minNotional` pasangan).
 ## 8. Ujian
 
 ```bash
-npm run test:autotrade   # 28/28
-npm run test:db          # termasuk phase13: 82/82
+npm run test:autotrade   # 29/29
+npm run test:db          # termasuk phase13: 94/94
 npm run test:backend     # semua suite backend
 npm run build            # TypeScript + Vite
 ```
@@ -510,9 +512,9 @@ Keputusan sesi ini:
 
 | Suite | Keputusan |
 |---|---|
-| `phase13_auto_trade_engine.test.mjs` | **82/82 lulus** |
+| `phase13_auto_trade_engine.test.mjs` | **94/94 lulus** |
 | `tests/worker-autotrade/worker.test.mjs` | **29/29 lulus** |
-| `npm run test:db` (12 suite) | **520/520 lulus** |
+| `npm run test:db` (13 suite) | **540/540 lulus** |
 | `npm run test:payments` | **14/14 lulus** |
 | `npm run test:api` | **53/53 lulus** |
 | `npm run test:worker` | **17/17 lulus** (DeepSeek) |
@@ -521,16 +523,17 @@ Keputusan sesi ini:
 
 Ujian phase13 merangkumi: langganan idempotent + sambungan tempoh, akses luput,
 baki < 5, potongan tepat 5, ledger, refund berganda, posisi terbuka berganda,
-P&L untung/rugi, fee 10%, double-close, NaN, RLS (pengguna lain tidak nampak),
+P&L untung/rugi, fee 30% (trader 70%), double-close, NaN, RLS (pengguna lain tidak nampak),
 GRANT kunci (klien ditolak), revoke, dan audit tanpa ciphertext.
 
 ---
 
 ## 9. Batasan & kerja susulan
 
-1. **Fee 10% tidak boleh dikutip secara automatik** daripada Binance tanpa
+1. **Fee 30% tidak boleh dikutip secara automatik** daripada Binance tanpa
    kebenaran Withdraw. Ia direkod dalam `platform_settlement_vault`; kutipan
-   perlu melalui invois/top-up/manual.
+   perlu melalui invois/top-up/manual. Trader share 70% dicatat ke
+   `treasury.settlement_vault` sebagai rekod dalaman, bukan pemindahan USD.
 2. **Spot sahaja.** Tiada short/futures. `SELL` hanya menutup posisi `BUY`.
 3. **Satu posisi per simbol.** Signal BUY kedua untuk simbol sama ditolak dan
    5 kredit direfund.

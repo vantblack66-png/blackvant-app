@@ -45,6 +45,7 @@ const PLATFORM_TO_SPOT = {
   OPUSD: 'OPUSDT',
   ATOMUSD: 'ATOMUSDT',
   INJUSD: 'INJUSDT',
+  PEPEUSD: 'PEPEUSDT',
   // XAUUSD dijejaki melalui PAXG/USDT (token emas) — proksi spot.
   XAUUSD: 'PAXGUSDT',
 };

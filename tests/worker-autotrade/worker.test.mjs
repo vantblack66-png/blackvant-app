@@ -296,8 +296,8 @@ test('toSpotSymbol: platform → Binance spot, futures ditolak', () => {
   assert.throws(() => toSpotSymbol('XPTUSD'), /unsupported_market/);
   assert.throws(() => toSpotSymbol('SPYUSD'), /unsupported_market/);
 
-  // 20 kripto platform mesti dipetakan ke pasangan spot Binance.
-  const crypto20 = {
+  // 21 kripto platform mesti dipetakan ke pasangan spot Binance.
+  const crypto21 = {
     AVAXUSD: 'AVAXUSDT',
     DOTUSD: 'DOTUSDT',
     TRXUSD: 'TRXUSDT',
@@ -310,8 +310,9 @@ test('toSpotSymbol: platform → Binance spot, futures ditolak', () => {
     OPUSD: 'OPUSDT',
     ATOMUSD: 'ATOMUSDT',
     INJUSD: 'INJUSDT',
+    PEPEUSD: 'PEPEUSDT',
   };
-  for (const [platform, exchange] of Object.entries(crypto20)) {
+  for (const [platform, exchange] of Object.entries(crypto21)) {
     assert.equal(toSpotSymbol(platform), exchange, platform);
   }
 });
@@ -815,8 +816,10 @@ test('POST /signal: SELL menutup posisi, fee 10% direkod', async () => {
             out_status: 'closed',
             out_gross_pnl_usd: '5000',
             out_net_pnl_usd: '4999.90',
-            out_performance_fee_usd: '499.99',
-            out_platform_balance_usd: '499.99',
+            out_performance_fee_usd: '1499.97',
+            out_trader_share_usd: '3499.93',
+            out_trader_balance_usd: '3499.93',
+            out_platform_balance_usd: '1499.97',
             out_already_closed: false,
             out_closed_at: '2026-10-20T12:05:00Z',
           },
@@ -838,7 +841,9 @@ test('POST /signal: SELL menutup posisi, fee 10% direkod', async () => {
   assert.equal(res.status, 200);
   const body = await res.json();
   assert.equal(body.action, 'SELL');
-  assert.equal(body.settlement.performanceFeeUsd, 499.99);
+  assert.equal(body.settlement.performanceFeeUsd, 1499.97);
+  assert.equal(body.settlement.traderShareUsd, 3499.93);
+  assert.equal(body.settlement.traderBalanceUsd, 3499.93);
 
   const orderCall = calls.find((c) => c.url.includes('/api/v3/order'));
   const params = new URL(orderCall.url).searchParams;
@@ -894,8 +899,10 @@ test('POST /positions/:id/close: harga klien diabaikan, guna fill Binance', asyn
             out_status: 'closed',
             out_gross_pnl_usd: '5000',
             out_net_pnl_usd: '4999.95',
-            out_performance_fee_usd: '499.995',
-            out_platform_balance_usd: '499.995',
+            out_performance_fee_usd: '1499.985',
+            out_trader_share_usd: '3499.965',
+            out_trader_balance_usd: '3499.96',
+            out_platform_balance_usd: '1499.985',
             out_already_closed: false,
             out_closed_at: '2026-10-20T12:05:00Z',
           },
@@ -954,7 +961,9 @@ test('POST /positions/:id/close: posisi sudah ditutup → idempotent, tiada orde
           out_quantity: '0.5',
           out_gross_pnl_usd: '20',
           out_net_pnl_usd: '19.5',
-          out_performance_fee_usd: '1.95',
+          out_performance_fee_usd: '5.85',
+          out_trader_share_usd: '13.65',
+          out_trader_balance_usd: '13.65',
           out_fee_incomplete: false,
           out_closed_at: '2026-10-20T12:05:00Z',
         },
@@ -970,7 +979,9 @@ test('POST /positions/:id/close: posisi sudah ditutup → idempotent, tiada orde
   assert.equal(res.status, 200);
   const body = await res.json();
   assert.equal(body.settlement.alreadyClosed, true);
-  assert.equal(body.settlement.performanceFeeUsd, 1.95);
+  assert.equal(body.settlement.performanceFeeUsd, 5.85);
+  assert.equal(body.settlement.traderShareUsd, 13.65);
+  assert.equal(body.settlement.traderBalanceUsd, 13.65);
   assert.equal(body.order, null);
   assert.equal(calls.filter((c) => c.url.includes('/api/v3/order')).length, 0);
 });

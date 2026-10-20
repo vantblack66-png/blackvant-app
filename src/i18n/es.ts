@@ -505,10 +505,10 @@ export const esOverrides: Record<string, unknown> = {
       waitingBody: 'El bot está escaneando el mercado. Las posiciones reales aparecerán aquí cuando se ejecute una señal de Radar.',
       profitShare: 'Reparto de ganancias: conservas el 70% de tus ganancias. BlackVant toma el 30% como comisión de rendimiento.',
       performanceFeeTitle: 'Comisión de rendimiento — 30%',
-      performanceFeeNote: 'La comisión de rendimiento del 30% se deduce de tu saldo de créditos de la Bóveda Alpha, no de tu cuenta de Binance.',
+      performanceFeeNote: 'La comisión de rendimiento del 30% se registra en la cuenta de la plataforma; el 70% de las ganancias se acredita en tu Bóveda de Liquidación. El USD real permanece en Binance.',
       note: 'Las órdenes reales se ejecutan mediante el servicio de trading seguro. Los fondos de simulación permanecen separados.',
       cryptoOnly: 'El trading real solo está disponible para criptomonedas.',
-      cryptoOnlyDetail: 'Binance Spot admite 20 pares cripto, incluidos BTC, ETH, SOL, BNB, XRP, ADA, DOGE, LINK, AVAX, DOT, TRX, LTC, BCH, NEAR, APT, SUI, ARB, OP, ATOM e INJ.',
+      cryptoOnlyDetail: 'Binance Spot admite 21 pares cripto, incluidos BTC, ETH, SOL, BNB, XRP, ADA, DOGE, LINK, AVAX, DOT, TRX, LTC, BCH, NEAR, APT, SUI, ARB, OP, ATOM, INJ y PEPE.',
     },
     errors: {
       insufficient_funds: 'No hay suficientes créditos en la Bóveda Alpha.',

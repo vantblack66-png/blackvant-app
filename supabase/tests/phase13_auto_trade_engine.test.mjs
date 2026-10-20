@@ -6,7 +6,7 @@
  *   - langganan $19 (idempotent, sambung tempoh)
  *   - potongan tepat 5 kredit Alpha Vault + ledger + refund
  *   - idempotency signal & posisi
- *   - P&L bersih, performance fee 10%, double-close
+ *   - P&L bersih, performance fee 30% (trader 70%), double-close
  *   - RLS/GRANT kunci Binance (tiada akses klien)
  *
  * Nota: PGlite ialah satu sambungan; ujian ini tidak membuktikan FOR UPDATE
@@ -22,6 +22,9 @@ const MIGRATION = fileURLToPath(
 );
 const GATE_MIGRATION = fileURLToPath(
   new URL('../migrations/20261020230000_autotrade_key_subscription_gate.sql', import.meta.url),
+);
+const PROFIT_MIGRATION = fileURLToPath(
+  new URL('../migrations/20261020250000_autotrade_profit_split_70_30.sql', import.meta.url),
 );
 
 const db = new PGlite();
@@ -98,9 +101,10 @@ await db.exec(`
 try {
   await db.exec(fs.readFileSync(MIGRATION, 'utf8'));
   await db.exec(fs.readFileSync(GATE_MIGRATION, 'utf8'));
-  check('migrasi Fasa 13 + gate langganan apply', true);
+  await db.exec(fs.readFileSync(PROFIT_MIGRATION, 'utf8'));
+  check('migrasi Fasa 13 + gate + profit split apply', true);
 } catch (err) {
-  check('migrasi Fasa 13 + gate langganan apply', false, err.message.split('\n')[0]);
+  check('migrasi Fasa 13 + gate + profit split apply', false, err.message.split('\n')[0]);
   console.error(err);
   process.exit(1);
 }
@@ -111,12 +115,14 @@ await db.exec(`grant all on all tables in schema public to service_role`);
 await db.exec(`grant all on all sequences in schema public to service_role`);
 
 // Migrasi mesti selamat dijalankan semula (drop/create fungsi, IF NOT EXISTS).
+// Migrasi gate + profit split mesti selamat dijalankan semula.
+// Migrasi Fasa 13 asal tidak diulang selepas return type close RPC berubah.
 try {
-  await db.exec(fs.readFileSync(MIGRATION, 'utf8'));
   await db.exec(fs.readFileSync(GATE_MIGRATION, 'utf8'));
-  check('migrasi Fasa 13 idempotent (run kedua)', true);
+  await db.exec(fs.readFileSync(PROFIT_MIGRATION, 'utf8'));
+  check('migrasi gate + profit idempotent (run kedua)', true);
 } catch (err) {
-  check('migrasi Fasa 13 idempotent (run kedua)', false, err.message.split('\n')[0]);
+  check('migrasi gate + profit idempotent (run kedua)', false, err.message.split('\n')[0]);
   process.exit(1);
 }
 
@@ -331,22 +337,47 @@ const close1 = await close(pos1);
 const cr = close1.rows[0];
 check('P&L: gross 20', Number(cr.out_gross_pnl_usd) === 20);
 check('P&L: net 19.5 (tolak fee entry+exit)', Number(cr.out_net_pnl_usd) === 19.5);
-check('fee: 10% daripada net = 1.95', Number(cr.out_performance_fee_usd) === 1.95);
-check('vault: baki 1.95', Number(cr.out_platform_balance_usd) === 1.95);
+check('fee: 30% daripada net = 5.85', Number(cr.out_performance_fee_usd) === 5.85);
+check('trader: 70% daripada net = 13.65', Number(cr.out_trader_share_usd) === 13.65);
+check('vault platform: baki 5.85', Number(cr.out_platform_balance_usd) === 5.85);
+check('vault trader: baki 13.65', Number(cr.out_trader_balance_usd) === 13.65);
 check('tutup: status closed', cr.out_status === 'closed');
+
+const posRow = await db.query(
+  `select fee_rate, trader_share_usd from public.auto_trade_positions where id=$1`,
+  [pos1],
+);
+check('posisi: fee_rate 0.3000 disimpan', Number(posRow.rows[0].fee_rate) === 0.3);
+check('posisi: trader_share_usd 13.65 disimpan', Number(posRow.rows[0].trader_share_usd) === 13.65);
+
+const profitLedger = await db.query(
+  `select wallet, amount, type from public.ledger where type='auto_trade_profit'`,
+);
+check('profit ledger: satu baris ditulis', profitLedger.rows.length === 1);
+check(
+  'profit ledger: settlement_vault 13.65',
+  profitLedger.rows[0]?.wallet === 'settlement_vault' &&
+    Number(profitLedger.rows[0]?.amount) === 13.65,
+  `${profitLedger.rows[0]?.wallet}/${profitLedger.rows[0]?.amount}`,
+);
 
 const close1b = await close(pos1);
 check('tutup: idempotent', close1b.rows[0].out_already_closed === true);
-check('tutup: fee tidak berganda', Number(close1b.rows[0].out_platform_balance_usd) === 1.95);
+check('tutup: fee tidak berganda', Number(close1b.rows[0].out_platform_balance_usd) === 5.85);
+check('tutup: trader share tidak berganda', Number(close1b.rows[0].out_trader_balance_usd) === 13.65);
 
 await asService();
 check(
   'tutup: hanya satu platform ledger',
   (await num(`select count(*) from public.platform_ledger where entry_type='performance_fee'`)) === 1,
 );
+check(
+  'tutup: hanya satu profit ledger',
+  (await num(`select count(*) from public.ledger where type='auto_trade_profit'`)) === 1,
+);
 const closedRow = await db.query(`select * from public.get_position($1)`, [pos1]);
 check('get_position: pulangkan net P&L', Number(closedRow.rows[0].out_net_pnl_usd) === 19.5);
-check('get_position: pulangkan fee', Number(closedRow.rows[0].out_performance_fee_usd) === 1.95);
+check('get_position: pulangkan fee', Number(closedRow.rows[0].out_performance_fee_usd) === 5.85);
 
 // ── 7. Rugi: tiada fee ───────────────────────────────────────────────────────
 const p2 = await open('SIGNAL-0008', { entry: 100, qty: 1, fee: 0, orderId: 'ORDER-8' });
@@ -355,7 +386,9 @@ const close2 = await close(pos2, { exit: 90, fee: 0, reason: 'ai_take_profit' })
 check('rugi: gross -10', Number(close2.rows[0].out_gross_pnl_usd) === -10);
 check('rugi: net -10', Number(close2.rows[0].out_net_pnl_usd) === -10);
 check('rugi: fee 0', Number(close2.rows[0].out_performance_fee_usd) === 0);
-check('rugi: vault kekal 1.95', Number(close2.rows[0].out_platform_balance_usd) === 1.95);
+check('rugi: trader share 0', Number(close2.rows[0].out_trader_share_usd) === 0);
+check('rugi: vault platform kekal 5.85', Number(close2.rows[0].out_platform_balance_usd) === 5.85);
+check('rugi: vault trader kekal 13.65', Number(close2.rows[0].out_trader_balance_usd) === 13.65);
 
 // ── 8. Harga tidak sah (NaN) ─────────────────────────────────────────────────
 await expectError(
@@ -397,8 +430,10 @@ const close3 = await close(p3.rows[0].out_position_id, {
 check('fee tidak lengkap: gross 10', Number(close3.rows[0].out_gross_pnl_usd) === 10);
 check('fee tidak lengkap: net 9.5', Number(close3.rows[0].out_net_pnl_usd) === 9.5);
 check('fee tidak lengkap: performance fee 0', Number(close3.rows[0].out_performance_fee_usd) === 0);
+check('fee tidak lengkap: trader share 0', Number(close3.rows[0].out_trader_share_usd) === 0);
 check('fee tidak lengkap: flag true', close3.rows[0].out_fee_incomplete === true);
-check('fee tidak lengkap: vault kekal 1.95', Number(close3.rows[0].out_platform_balance_usd) === 1.95);
+check('fee tidak lengkap: vault platform kekal 5.85', Number(close3.rows[0].out_platform_balance_usd) === 5.85);
+check('fee tidak lengkap: vault trader kekal 13.65', Number(close3.rows[0].out_trader_balance_usd) === 13.65);
 
 // Luput langganan
 await db.query(`update public.profiles set subscription_expires_at = now() - interval '1 day' where id=$1`, [U1]);
