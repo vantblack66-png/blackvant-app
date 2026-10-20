@@ -19,7 +19,7 @@ order by c.relname;
 select tablename, policyname, roles, cmd, qual, with_check
 from pg_policies
 where schemaname = 'public'
-  and tablename in ('profiles', 'treasury', 'ledger', 'payments', 'payment_intents', 'active_bots')
+  and tablename in ('profiles', 'treasury', 'ledger', 'payments', 'payment_intents', 'active_bots', 'affiliate_reward_events')
 order by tablename, policyname;
 
 -- 3) GRANT kepada anon/authenticated pada jadual sensitif
@@ -27,7 +27,7 @@ select table_name, grantee, string_agg(privilege_type, ', ' order by privilege_t
 from information_schema.table_privileges
 where table_schema = 'public'
   and grantee in ('anon', 'authenticated')
-  and table_name in ('profiles', 'treasury', 'ledger', 'payments', 'payment_intents', 'active_bots')
+  and table_name in ('profiles', 'treasury', 'ledger', 'payments', 'payment_intents', 'active_bots', 'affiliate_reward_events')
 group by table_name, grantee
 order by table_name, grantee;
 
@@ -48,7 +48,7 @@ from pg_proc p
 join pg_namespace n on n.oid = p.pronamespace
 cross join (values ('anon'), ('authenticated')) as r(rolname)
 where n.nspname = 'public'
-  and p.proname in ('treasury_transfer', 'deduct_ai_credit', 'credit_topup', 'get_affiliate_stats', 'admin_set_role')
+  and p.proname in ('treasury_transfer', 'deduct_ai_credit', 'credit_topup', 'get_affiliate_stats', 'admin_set_role', 'apply_affiliate_rewards')
 order by p.proname, r.rolname;
 
 -- 6) Semak rantai audit (selepas Fasa 12 diapply)

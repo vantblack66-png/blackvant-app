@@ -9,11 +9,22 @@ Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 - **Modal Affiliate** — senarai ganjaran berperingkat menggantikan teks "100 kredit":
   - 🎁 +10 kredit apabila rakan mendaftar
   - 💰 +90 kredit apabila rakan membuat Top-Up pertama
-  - 💸 RM20 komisen tunai apabila rakan Top-Up $50 atau lebih
+  - 💸 $5 komisen tunai apabila rakan Top-Up $50 atau lebih
 - **Statistik baharu** — kiraan **Sign Up** dan **Top-Up** dipaparkan dalam modal
 - **Rekaan premium** — panel glassmorphism, glow gold, dan jumlah ganjaran berwarna gold
 - **Landing page** — seksyen Affiliate baharu dengan tiga kad ganjaran + pautan navigasi
 - **Terjemahan** — EN, ID, ZH dan ES dikemas kini untuk modal & landing page
+
+### Backend — Affiliate Tiered Reward (Pilihan C)
+- **Sign-up:** referrer kini menerima **10 kredit** `core_node` (sebelum ini 100), ledger `affiliate_signup`.
+- **Top-up pertama:** webhook NOWPayments menambah **+90 kredit** `core_node` kepada referrer, sekali sahaja, ledger `affiliate_topup_bonus`.
+- **High roller:** top-up **$50+** menambah **$5** ke `settlement_vault` referrer, ledger `affiliate_cash_commission`.
+- `profiles.referral_bonus_claimed` + `affiliate_reward_events` UNIQUE `(payment_id, kind)` menjamin bonus tidak berganda walaupun IPN dihantar berulang.
+- `handle_new_user` hanya membayar bonus jika baris profil benar-benar baru (`IF FOUND`); profil sedia ada tidak menerima +10/welcome kali kedua.
+- Akaun `referred_by` sedia ada di-backfill sebagai `claimed` supaya tidak menerima +90 tambahan.
+- Preflight migrasi menghentikan apply jika `ledger.type` CHECK/enum tidak membenarkan tiga jenis baharu.
+- Label ledger untuk `affiliate_signup`, `affiliate_topup_bonus`, `affiliate_cash_commission` ditambah dalam EN/ID/ZH/ES.
+- Worker `blackvant-payments` memanggil RPC `apply_affiliate_rewards` selepas `credit_topup` berjaya; kegagalan bonus memulangkan 500 untuk retry IPN.
 
 ## [1.18.0] - 2026-10-19
 

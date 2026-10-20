@@ -19,6 +19,8 @@ const files = [
         'migrations/20261020110000_deduct_ai_credit_hardening.sql',
         'migrations/20261020120000_affiliate_bonus_100.sql',
         'migrations/20261020130000_affiliate_credit_to_treasury.sql',
+        'migrations/20261020140000_affiliate_tiered_rewards.sql',
+        'migrations/20261020150000_affiliate_commission_usd.sql',
       ]
     : []),
   'migrations/20261019130000_active_bots_asset_usdbrl.sql',

@@ -228,9 +228,13 @@ export const TreasuryPage: React.FC = () => {
                     </p>
                     <p className="mt-1 font-mono text-xl text-text-primary tabular-nums">
                       {value}{' '}
-                      {wallet.unit === 'credit' && (
+                      {wallet.unit === 'credit' ? (
                         <span className="text-[10px] font-sans text-text-tertiary">
                           {t('treasury.unit.credit')}
+                        </span>
+                      ) : (
+                        <span className="rounded border border-up/25 bg-up/10 px-1.5 py-0.5 text-[9px] font-sans font-medium uppercase tracking-wider text-up">
+                          {t('treasury.unit.usd')}
                         </span>
                       )}
                     </p>
@@ -460,9 +464,13 @@ export const TreasuryPage: React.FC = () => {
                           >
                             {positive ? '+' : '−'}
                             {display}
-                            {!isMoney && (
+                            {!isMoney ? (
                               <span className="font-sans text-[9px] text-text-tertiary">
                                 {' '}{t('treasury.unit.credit')}
+                              </span>
+                            ) : (
+                              <span className="ml-1 font-sans text-[9px] text-text-tertiary">
+                                {t('treasury.unit.usd')}
                               </span>
                             )}
                           </span>

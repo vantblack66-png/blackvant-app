@@ -11,10 +11,14 @@ const AFFILIATE_MIGRATION = fileURLToPath(
 const AFFILIATE_TREASURY_MIGRATION = fileURLToPath(
   new URL('../migrations/20261020130000_affiliate_credit_to_treasury.sql', import.meta.url),
 );
+const AFFILIATE_TIERED_MIGRATION = fileURLToPath(
+  new URL('../migrations/20261020140000_affiliate_tiered_rewards.sql', import.meta.url),
+);
 
 const aiMigration = fs.readFileSync(AI_MIGRATION, 'utf8');
 const affiliateMigration = fs.readFileSync(AFFILIATE_MIGRATION, 'utf8');
 const affiliateTreasuryMigration = fs.readFileSync(AFFILIATE_TREASURY_MIGRATION, 'utf8');
+const affiliateTieredMigration = fs.readFileSync(AFFILIATE_TIERED_MIGRATION, 'utf8');
 
 const db = new PGlite();
 const results = [];
@@ -47,6 +51,7 @@ await db.exec(`
   do $$ begin
     if not exists (select 1 from pg_roles where rolname = 'anon') then create role anon nologin; end if;
     if not exists (select 1 from pg_roles where rolname = 'authenticated') then create role authenticated nologin; end if;
+    if not exists (select 1 from pg_roles where rolname = 'service_role') then create role service_role nologin; end if;
   end $$;
 
   grant usage on schema public to anon, authenticated;
@@ -93,6 +98,7 @@ try {
   await db.exec(aiMigration);
   await db.exec(affiliateMigration);
   await db.exec(affiliateTreasuryMigration);
+  await db.exec(affiliateTieredMigration);
   await db.exec(`
     create trigger on_auth_user_created
       after insert on auth.users
@@ -126,24 +132,25 @@ await db.query(
 );
 
 const refAfter = await db.query(`select referral_earnings from public.profiles where id=$1`, [REF]);
-check('referral: referrer dapat 100 kredit', Number(refAfter.rows[0].referral_earnings) === 100, `${refAfter.rows[0].referral_earnings}`);
+check('referral: referrer dapat 10 kredit', Number(refAfter.rows[0].referral_earnings) === 10, `${refAfter.rows[0].referral_earnings}`);
 
 const refTreasury = await db.query(`select core_node from public.treasury where user_id=$1`, [REF]);
-check('referral: 100 kredit masuk treasury.core_node', Number(refTreasury.rows[0].core_node) === 110, `${refTreasury.rows[0].core_node}`);
+check('referral: 10 kredit masuk treasury.core_node', Number(refTreasury.rows[0].core_node) === 20, `${refTreasury.rows[0].core_node}`);
 
 const refLedger = await db.query(
-  `select wallet, amount, type from public.ledger where user_id=$1 and type='affiliate_bonus'`,
+  `select wallet, amount, type from public.ledger where user_id=$1 and type='affiliate_signup'`,
   [REF],
 );
-check('referral: ledger affiliate_bonus +100 ditulis', refLedger.rows.length === 1);
+check('referral: ledger affiliate_signup +10 ditulis', refLedger.rows.length === 1);
 check(
-  'referral: affiliate_bonus wallet/amount betul',
-  refLedger.rows[0].wallet === 'core_node' && Number(refLedger.rows[0].amount) === 100,
+  'referral: affiliate_signup wallet/amount betul',
+  refLedger.rows[0].wallet === 'core_node' && Number(refLedger.rows[0].amount) === 10,
 );
 
-const new1 = await db.query(`select referred_by, referral_code from public.profiles where id=$1`, [NEW1]);
+const new1 = await db.query(`select referred_by, referral_code, referral_bonus_claimed from public.profiles where id=$1`, [NEW1]);
 check('referral: referred_by diisi', new1.rows[0].referred_by === REF, `${new1.rows[0].referred_by}`);
 check('referral: kod sendiri dijana', /^[A-Z0-9]{8}$/.test(new1.rows[0].referral_code));
+check('referral: bonus top-up belum claimed', new1.rows[0].referral_bonus_claimed === false);
 
 const new1Treasury = await db.query(`select core_node from public.treasury where user_id=$1`, [NEW1]);
 check('welcome: pengguna baru dapat 50 kredit', Number(new1Treasury.rows[0].core_node) === 50, `${new1Treasury.rows[0].core_node}`);
@@ -164,7 +171,7 @@ await db.query(
   [NEW2],
 );
 const refAfter2 = await db.query(`select referral_earnings from public.profiles where id=$1`, [REF]);
-check('referral: tiada kod → earnings tidak berubah', Number(refAfter2.rows[0].referral_earnings) === 100);
+check('referral: tiada kod → earnings tidak berubah', Number(refAfter2.rows[0].referral_earnings) === 10);
 const new2 = await db.query(`select referred_by from public.profiles where id=$1`, [NEW2]);
 check('referral: tiada kod → referred_by null', new2.rows[0].referred_by === null);
 
@@ -241,6 +248,7 @@ await db.exec(`reset role`);
 try {
   await db.exec(affiliateMigration);
   await db.exec(affiliateTreasuryMigration);
+  await db.exec(affiliateTieredMigration);
   check('affiliate: migrasi selamat dijalankan semula', true);
 } catch (err) {
   check('affiliate: migrasi selamat dijalankan semula', false, err.message.split('\n')[0]);

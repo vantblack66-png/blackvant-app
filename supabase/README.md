@@ -2,6 +2,8 @@
 
 Status: **§1 & §2 (carian + kredit) siap, diuji, dan telah diapply ke production**;
 credit AI & bonus affiliate 100 juga telah diapply (lihat [`../API_CONTRACT.md`](../API_CONTRACT.md)).
+Migrasi **Affiliate Tiered Reward** (`20261020140000_affiliate_tiered_rewards.sql`) siap
+dan diuji, menunggu apply ke production bersama redeploy worker `blackvant-payments`.
 Tindakan admin lain masih menunggu spesifikasi.
 
 Skop fail ini: database + RPC sahaja. **Tiada perubahan UI/frontend.**
@@ -19,12 +21,16 @@ Skop fail ini: database + RPC sahaja. **Tiada perubahan UI/frontend.**
 | `migrations/20261020110000_deduct_ai_credit_hardening.sql` | Kunci RPC `deduct_ai_credit()`: auth, `FOR UPDATE`, baki > 0, ledger `ai_chat` |
 | `migrations/20261020120000_affiliate_bonus_100.sql` | Bonus affiliate 500 → 100; welcome bonus kekal 50 |
 | `migrations/20261020130000_affiliate_credit_to_treasury.sql` | 100 kredit affiliate masuk terus ke `treasury.core_node` + ledger `affiliate_bonus` |
-| `tests/phase12_ai_credit_affiliate.test.mjs` | 25 ujian: potong kredit AI, baki 0, ledger, referral 100 ke treasury, welcome 50 |
+| `migrations/20261020140000_affiliate_tiered_rewards.sql` | Tiered reward: +10 sign-up, +90 top-up pertama, $5 untuk top-up $50+; `referral_bonus_claimed` + `affiliate_reward_events` (idempotent) |
+| `migrations/20261020150000_affiliate_commission_usd.sql` | Forward migration: komisen tunai Tier 3 dikemas kini kepada **USD 5.00** untuk environment yang sudah apply migrasi 140000 |
+| `tests/phase12_ai_credit_affiliate.test.mjs` | 26 ujian: potong kredit AI, baki 0, ledger, referral +10 ke treasury, welcome 50 |
+| `tests/phase12_affiliate_tiered_rewards.test.mjs` | 65 ujian: backfill akaun lama, +10/+90/$5, idempotency IPN berulang, profil sedia ada, preflight constraint, grant service_role |
 | `migrations/20261019130000_active_bots_asset_usdbrl.sql` | Tambah aset Forex `USDBRLUSD` pada `active_bots` (CHECK atau ENUM) |
 | `tests/phase12_asset_usdbrl.test.mjs` | 13 ujian: constraint + enum, idempotent, senarai lama kekal |
 | `migrations/20261019140000_active_bots_asset_equities.sql` | Tambah `SPYUSD`, `QQQUSD`, `NVDAUSD` (+ pastikan `USDBRLUSD`) |
 | `tests/phase12_asset_equities.test.mjs` | 22 ujian: 3 senario (constraint lama, constraint sudah ada USDBRL, enum) |
 | `audit/security_inventory.sql` | 6 query read-only untuk sahkan RLS/GRANT/SECURITY DEFINER di production |
+| `audit/affiliate_tiered_cohort.sql` | Kesan akaun kohort 120000 → 130000 yang menerima 100 dalam `referral_earnings` sahaja |
 | `audit/asset_whitelist_inventory.sql` | Cari semua constraint/enum/fungsi yang menyekat senarai aset |
 
 ---
@@ -48,6 +54,63 @@ Tiada senarai e-mel hardcoded, tiada JWT claim yang boleh dipalsukan klien.
 - tiada FK ke `profiles` supaya sejarah kekal walaupun akaun dipadam.
 
 Rantau audit: `admin_list_audit(limit, offset, action, target)` (admin sahaja).
+
+---
+
+## Affiliate Tiered Reward (Pilihan C)
+
+Fail: `migrations/20261020140000_affiliate_tiered_rewards.sql`
+
+| Peringkat | Pencetus | Pembawa dapat | Ledger `type` |
+|---|---|---|---|
+| 1. Sign-up | Pendaftaran menggunakan kod referral | +10 kredit `core_node` | `affiliate_signup` |
+| 2. Top-up pertama | IPN NOWPayments `finished` pertama pengguna dirujuk | +90 kredit `core_node` | `affiliate_topup_bonus` |
+| 3. High roller | Setiap top-up >= $50 | +$5 `settlement_vault` | `affiliate_cash_commission` |
+
+Jumlah Tier 1 + Tier 2 = 100 kredit, sama seperti ganjaran lama tetapi dibayar
+berperingkat untuk mengurangkan risiko akaun palsu.
+
+**Idempotency:** `profiles.referral_bonus_claimed` disimpan pada akaun **pengguna
+yang dirujuk** dan dikunci `FOR UPDATE` semasa webhook. `affiliate_reward_events`
+mempunyai UNIQUE `(payment_id, kind)`, jadi IPN yang sama tidak boleh membayar
+bonus yang sama dua kali — walaupun NOWPayments menghantar semula webhook.
+
+**Backfill:** apabila kolum `referral_bonus_claimed` ditambah kali pertama, semua
+profil sedia ada yang mempunyai `referred_by` ditanda `true` kerana mereka sudah
+menerima 100 kredit di bawah sistem lama. Pendaftaran selepas migrasi kekal
+`false` walaupun migrasi dijalankan semula.
+
+**Deploy:** apply migrasi ini dahulu, kemudian deploy semula worker
+`blackvant-payments` (ia memanggil RPC `apply_affiliate_rewards` selepas
+`credit_topup` berjaya).
+
+**Preflight:** migrasi akan berhenti dengan ralat `ledger_type_constraint_mismatch`
+jika `public.ledger.type` mempunyai CHECK constraint yang tidak membenarkan
+`affiliate_signup`, `affiliate_topup_bonus` atau `affiliate_cash_commission`.
+Tambah nilai tersebut pada constraint, kemudian jalankan semula migrasi. Ini
+menghalang pendaftaran/pembayaran gagal pada runtime.
+
+**Statistik affiliate:** `get_affiliate_stats()` hanya wujud di production (tiada
+dalam repo). Pastikan ia mengira `signups` daripada `profiles.referred_by` dan
+`topups` daripada `profiles.referral_bonus_claimed` (atau ledger
+`affiliate_topup_bonus`), bukan lagi `affiliate_bonus` sahaja. Jika tidak, modal
+Affiliate akan memaparkan 0 walaupun bonus dibayar.
+
+**Kohort 120000 → 130000:** pengguna yang dirujuk dalam jurang antara dua migrasi
+itu menerima 100 dalam `referral_earnings` sahaja, tanpa kredit `treasury`.
+Backfill tiered menandakan mereka `claimed`, jadi mereka tidak akan menerima +90.
+Jalankan `audit/affiliate_tiered_cohort.sql` sebelum apply; jika ada akaun
+terjejas, putuskan sama ada mahu credit `treasury.core_node` 100 secara manual.
+Migrasi tiered sengaja tidak auto-remediate kerana ledger lama tidak mengaitkan
+setiap baris `affiliate_bonus` dengan pengguna yang dirujuk.
+
+**Jangan tambah `referral_bonus_claimed` secara manual sebelum apply.** Backfill
+hanya berjalan apabila migrasi ini yang menambah kolum. Jika operator menambah
+kolum lebih awal, backfill akan terlepas dan akaun lama boleh menerima +90 lagi.
+
+**Komisen tunai:** $5 masuk `treasury.settlement_vault` dan **tidak** ditambah
+pada `referral_earnings` (kolum itu mengira kredit). Modal Affiliate memaparkan
+kredit; baki tunai dilihat di halaman Treasury.
 
 ---
 

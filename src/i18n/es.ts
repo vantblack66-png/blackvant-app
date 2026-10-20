@@ -99,7 +99,7 @@ export const esOverrides: Record<string, unknown> = {
     rewardSignupText: 'créditos cuando tu amigo se registra.',
     rewardTopupAmount: '+90',
     rewardTopupText: 'créditos cuando tu amigo realiza su primera recarga.',
-    rewardCommissionAmount: 'RM20',
+    rewardCommissionAmount: '$5',
     rewardCommissionText: 'de comisión en efectivo cuando tu amigo recarga $50 o más.',
     rewardInfo: 'Las recompensas se acreditan automáticamente cuando tu amigo se registra y realiza su primera recarga.',
     loading: 'Cargando...',
@@ -179,7 +179,7 @@ export const esOverrides: Record<string, unknown> = {
       rewardSignupText: 'créditos cuando tu amigo se registra.',
       rewardTopupAmount: '+90',
       rewardTopupText: 'créditos cuando tu amigo realiza su primera recarga.',
-      rewardCommissionAmount: 'RM20',
+      rewardCommissionAmount: '$5',
       rewardCommissionText: 'de comisión en efectivo cuando tu amigo recarga $50 o más.',
       perk1: 'Enlace de referido único en cada cuenta',
       perk2: 'Créditos automáticos al registrarse y en la primera recarga',
@@ -206,7 +206,7 @@ export const esOverrides: Record<string, unknown> = {
     loading: 'Cargando carteras...',
     primary: 'Principal',
     totalCredits: 'Créditos totales',
-    unit: { credit: 'créditos' },
+    unit: { credit: 'créditos', usd: 'USD' },
     wallets: {
       vant_reserve: { name: 'Reserva VANT', desc: 'Créditos de recarga (no convertibles a efectivo)' },
       core_node: {
@@ -242,6 +242,9 @@ export const esOverrides: Record<string, unknown> = {
       types: {
         welcome_bonus: 'Bono de bienvenida',
         affiliate_bonus: 'Bono de afiliado',
+        affiliate_signup: 'Recompensa por registro de afiliado',
+        affiliate_topup_bonus: 'Bono por primera recarga de afiliado',
+        affiliate_cash_commission: 'Comisión en efectivo de afiliado',
         ai_chat: 'Uso de IA',
         transfer_in: 'Transferencia entrante',
         transfer_out: 'Transferencia saliente',

@@ -99,7 +99,7 @@ export const zhOverrides: Record<string, unknown> = {
     rewardSignupText: '积分，好友注册时到账。',
     rewardTopupAmount: '+90',
     rewardTopupText: '积分，好友首次充值时到账。',
-    rewardCommissionAmount: 'RM20',
+    rewardCommissionAmount: '$5',
     rewardCommissionText: '现金佣金，好友充值 $50 或以上时到账。',
     rewardInfo: '好友注册并完成首次充值后，奖励将自动入账。',
     loading: '加载中...',
@@ -179,7 +179,7 @@ export const zhOverrides: Record<string, unknown> = {
       rewardSignupText: '积分，好友注册时到账。',
       rewardTopupAmount: '+90',
       rewardTopupText: '积分，好友首次充值时到账。',
-      rewardCommissionAmount: 'RM20',
+      rewardCommissionAmount: '$5',
       rewardCommissionText: '现金佣金，好友充值 $50 或以上时到账。',
       perk1: '每个账户都有专属推荐链接',
       perk2: '注册与首次充值自动获得积分',
@@ -206,7 +206,7 @@ export const zhOverrides: Record<string, unknown> = {
     loading: '加载钱包...',
     primary: '主钱包',
     totalCredits: '总积分',
-    unit: { credit: '积分' },
+    unit: { credit: '积分', usd: 'USD' },
     wallets: {
       vant_reserve: { name: 'VANT 储备', desc: '充值积分（不可兑换为现金）' },
       core_node: {
@@ -242,6 +242,9 @@ export const zhOverrides: Record<string, unknown> = {
       types: {
         welcome_bonus: '欢迎奖励',
         affiliate_bonus: '联盟奖励',
+        affiliate_signup: '联盟注册奖励',
+        affiliate_topup_bonus: '联盟首次充值奖励',
+        affiliate_cash_commission: '联盟现金佣金',
         ai_chat: 'AI 使用',
         transfer_in: '转入',
         transfer_out: '转出',

@@ -119,7 +119,7 @@ Secrets yang diperlukan (GitHub → Settings → Secrets and variables → Actio
 
 | Dompet | Kegunaan | Unit |
 |---|---|---|
-| VANT Reserve | Top-up tunai | RM |
+| VANT Reserve | Top-up tunai | USD |
 | Core Node | Kredit utama + bonus alu-aluan 50 | kredit |
 | Alpha Vault | Auto-trade | kredit |
 | Settlement Vault | Komisen tunai | USD |

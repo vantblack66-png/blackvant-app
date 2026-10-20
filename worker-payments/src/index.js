@@ -1,7 +1,8 @@
 /**
  * BlackVant Payments Worker
  * - POST /invoice  → cipta invoice NOWPayments (perlu Supabase JWT)
- * - POST /webhook  → terima IPN NOWPayments (HMAC-SHA512, idempotent)
+ * - POST /webhook  → terima IPN NOWPayments, kredit top-up + bonus affiliate
+ *                    (HMAC-SHA512, idempotent)
  * - GET  /health
  *
  * Secrets (Cloudflare):
@@ -143,6 +144,35 @@ function timingSafeEqual(a, b) {
   return diff === 0;
 }
 
+async function applyAffiliateRewards(env, paymentId, orderId) {
+  let res;
+  try {
+    res = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/apply_affiliate_rewards`, {
+      method: 'POST',
+      headers: supabaseHeaders(env, { 'Content-Type': 'application/json' }),
+      body: JSON.stringify({
+        p_payment_id: paymentId,
+        p_order_id: orderId,
+      }),
+    });
+  } catch {
+    return { ok: false, status: 0 };
+  }
+
+  const text = await res.text();
+  if (!res.ok) return { ok: false, status: res.status };
+
+  let data = null;
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = { raw: text };
+    }
+  }
+  return { ok: true, data };
+}
+
 async function handleWebhook(request, env) {
   const raw = await request.text();
   const signature = (request.headers.get('x-nowpayments-sig') || '').toLowerCase();
@@ -177,22 +207,40 @@ async function handleWebhook(request, env) {
   const paymentId = String(body.payment_id || '');
   const orderId = String(body.order_id || '');
 
-  const creditRes = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/credit_topup`, {
-    method: 'POST',
-    headers: supabaseHeaders(env, { 'Content-Type': 'application/json' }),
-    body: JSON.stringify({
-      p_payment_id: paymentId,
-      p_order_id: orderId,
-      p_status: status,
-      p_raw: body,
-    }),
-  });
+  if (!paymentId || !orderId) {
+    return json({ error: 'missing_payment_reference' }, 400);
+  }
+
+  let creditRes;
+  try {
+    creditRes = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/credit_topup`, {
+      method: 'POST',
+      headers: supabaseHeaders(env, { 'Content-Type': 'application/json' }),
+      body: JSON.stringify({
+        p_payment_id: paymentId,
+        p_order_id: orderId,
+        p_status: status,
+        p_raw: body,
+      }),
+    });
+  } catch {
+    return json({ error: 'supabase_unavailable' }, 500);
+  }
 
   const creditBody = await creditRes.text();
   if (!creditRes.ok) {
     return json({ error: 'credit_failed', detail: creditBody }, 500);
   }
 
+  // Bonus affiliate mesti dijalankan selepas kredit berjaya. Dipanggil juga
+  // untuk IPN berulang: RPC itu idempotent dan boleh memulihkan bonus yang
+  // gagal pada percubaan pertama.
+  const reward = await applyAffiliateRewards(env, paymentId, orderId);
+  if (!reward.ok) {
+    return json({ error: 'affiliate_reward_failed' }, 500);
+  }
+
+  // Jangan dedahkan referrer_id/amaun bonus dalam respons IPN.
   return json({ ok: true, credited: creditBody.trim() === 'true' }, 200);
 }
 
