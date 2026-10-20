@@ -28,6 +28,18 @@ const COIN_CONFIG: Record<AssetSymbol, { text: string; color: string; fontScale?
   ADAUSD: { text: 'A', color: '#0033ad' },
   DOGEUSD: { text: 'D', color: '#c2a633' },
   LINKUSD: { text: 'L', color: '#2a5ada' },
+  AVAXUSD: { text: 'AV', color: '#E84142', fontScale: 0.36 },
+  DOTUSD: { text: 'DOT', color: '#E6007A', fontScale: 0.3 },
+  TRXUSD: { text: 'TRX', color: '#FF060A', fontScale: 0.3 },
+  LTCUSD: { text: 'LTC', color: '#A6A9AA', fontScale: 0.3 },
+  BCHUSD: { text: 'BCH', color: '#8DC351', fontScale: 0.3 },
+  NEARUSD: { text: 'N', color: '#00C08B' },
+  APTUSD: { text: 'APT', color: '#2DD8A7', fontScale: 0.3 },
+  SUIUSD: { text: 'SUI', color: '#4DA2FF', fontScale: 0.3 },
+  ARBUSD: { text: 'ARB', color: '#12AAFF', fontScale: 0.3 },
+  OPUSD: { text: 'OP', color: '#FF0420', fontScale: 0.36 },
+  ATOMUSD: { text: 'ATOM', color: '#2E3148', fontScale: 0.22 },
+  INJUSD: { text: 'INJ', color: '#00D2FF', fontScale: 0.3 },
 };
 
 /** Lencana bulat berwarna untuk setiap aset (ganti ikon coin) */

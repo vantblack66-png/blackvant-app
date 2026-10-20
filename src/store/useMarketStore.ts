@@ -55,6 +55,18 @@ const BASE_PRICES: Record<AssetSymbol, number> = {
   ADAUSD: 0.45,
   DOGEUSD: 0.08,
   LINKUSD: 15,
+  AVAXUSD: 35,
+  DOTUSD: 7,
+  TRXUSD: 0.12,
+  LTCUSD: 85,
+  BCHUSD: 450,
+  NEARUSD: 5,
+  APTUSD: 9,
+  SUIUSD: 2,
+  ARBUSD: 0.9,
+  OPUSD: 2.2,
+  ATOMUSD: 9,
+  INJUSD: 25,
 };
 
 /** Semua simbol aset (tersusun: logam, tenaga, kemudian crypto) */
@@ -64,6 +76,8 @@ export const ALL_ASSETS: AssetSymbol[] = [
   'USDBRLUSD',
   'SPYUSD', 'QQQUSD', 'NVDAUSD',
   'BTCUSD', 'ETHUSD', 'SOLUSD', 'BNBUSD', 'XRPUSD', 'ADAUSD', 'DOGEUSD', 'LINKUSD',
+  'AVAXUSD', 'DOTUSD', 'TRXUSD', 'LTCUSD', 'BCHUSD', 'NEARUSD',
+  'APTUSD', 'SUIUSD', 'ARBUSD', 'OPUSD', 'ATOMUSD', 'INJUSD',
 ];
 
 /** Had maksimum candle disimpan bagi setiap aset */
@@ -116,7 +130,19 @@ const dummyMetrics: Record<AssetSymbol, Metrics> = {
   'XRPUSD': { rsi: 52.3, macd: 0.006, macdSignal: 0.004, ma20: 0.56, ma50: 0.53, volume: 1050000 },
   'ADAUSD': { rsi: 49.1, macd: 0.003, macdSignal: 0.0025, ma20: 0.46, ma50: 0.44, volume: 820000 },
   'DOGEUSD': { rsi: 60.5, macd: 0.0012, macdSignal: 0.0009, ma20: 0.081, ma50: 0.076, volume: 5200000 },
-  'LINKUSD': { rsi: 56.3, macd: 0.22, macdSignal: 0.18, ma20: 15.2, ma50: 14.6, volume: 260000 }
+  'LINKUSD': { rsi: 56.3, macd: 0.22, macdSignal: 0.18, ma20: 15.2, ma50: 14.6, volume: 260000 },
+  'AVAXUSD': { rsi: 58.4, macd: 0.9, macdSignal: 0.7, ma20: 35.6, ma50: 33.8, volume: 480000 },
+  'DOTUSD': { rsi: 52.7, macd: 0.06, macdSignal: 0.04, ma20: 7.1, ma50: 6.9, volume: 620000 },
+  'TRXUSD': { rsi: 55.1, macd: 0.004, macdSignal: 0.003, ma20: 0.121, ma50: 0.117, volume: 8200000 },
+  'LTCUSD': { rsi: 54.8, macd: 0.8, macdSignal: 0.6, ma20: 86.2, ma50: 83.5, volume: 190000 },
+  'BCHUSD': { rsi: 57.2, macd: 3.2, macdSignal: 2.5, ma20: 455, ma50: 440, volume: 95000 },
+  'NEARUSD': { rsi: 53.9, macd: 0.08, macdSignal: 0.05, ma20: 5.1, ma50: 4.9, volume: 340000 },
+  'APTUSD': { rsi: 50.6, macd: 0.12, macdSignal: 0.09, ma20: 9.2, ma50: 8.9, volume: 280000 },
+  'SUIUSD': { rsi: 59.3, macd: 0.05, macdSignal: 0.03, ma20: 2.05, ma50: 1.92, volume: 510000 },
+  'ARBUSD': { rsi: 51.4, macd: 0.02, macdSignal: 0.01, ma20: 0.92, ma50: 0.88, volume: 730000 },
+  'OPUSD': { rsi: 49.8, macd: 0.03, macdSignal: 0.02, ma20: 2.25, ma50: 2.18, volume: 390000 },
+  'ATOMUSD': { rsi: 55.7, macd: 0.1, macdSignal: 0.07, ma20: 9.15, ma50: 8.8, volume: 300000 },
+  'INJUSD': { rsi: 61.2, macd: 0.6, macdSignal: 0.45, ma20: 25.4, ma50: 23.8, volume: 210000 },
 };
 
 const dummyAISignals: Record<AssetSymbol, AISignal> = {
@@ -298,6 +324,66 @@ const dummyAISignals: Record<AssetSymbol, AISignal> = {
     score: 30, 
     sentiment: 'bullish',
     summary: 'Trend naik mampan di atas MA20',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'AVAXUSD': {
+    symbol: 'AVAXUSD', direction: 'BUY', confidence: 0.67, score: 34, sentiment: 'bullish',
+    summary: 'Momentum positif dengan sokongan volume',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'DOTUSD': {
+    symbol: 'DOTUSD', direction: 'NEUTRAL', confidence: 0.54, score: 8, sentiment: 'neutral',
+    summary: 'Konsolidasi dalam julat sempit',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'TRXUSD': {
+    symbol: 'TRXUSD', direction: 'BUY', confidence: 0.6, score: 22, sentiment: 'bullish',
+    summary: 'Aliran naik perlahan di atas MA20',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'LTCUSD': {
+    symbol: 'LTCUSD', direction: 'NEUTRAL', confidence: 0.53, score: 6, sentiment: 'neutral',
+    summary: 'Harga stabil menanti pengesahan arah',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'BCHUSD': {
+    symbol: 'BCHUSD', direction: 'BUY', confidence: 0.62, score: 26, sentiment: 'bullish',
+    summary: 'Sokongan kukuh pada zon MA50',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'NEARUSD': {
+    symbol: 'NEARUSD', direction: 'NEUTRAL', confidence: 0.51, score: 4, sentiment: 'neutral',
+    summary: 'Pasaran sisi tanpa momentum jelas',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'APTUSD': {
+    symbol: 'APTUSD', direction: 'SELL', confidence: 0.58, score: -24, sentiment: 'bearish',
+    summary: 'Tekanan jual di bawah MA20',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'SUIUSD': {
+    symbol: 'SUIUSD', direction: 'BUY', confidence: 0.65, score: 31, sentiment: 'bullish',
+    summary: 'Breakout kecil dengan volume meningkat',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'ARBUSD': {
+    symbol: 'ARBUSD', direction: 'NEUTRAL', confidence: 0.5, score: 2, sentiment: 'neutral',
+    summary: 'Konsolidasi selepas pergerakan sebelumnya',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'OPUSD': {
+    symbol: 'OPUSD', direction: 'SELL', confidence: 0.56, score: -18, sentiment: 'bearish',
+    summary: 'Kehilangan momentum di zon resistance',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'ATOMUSD': {
+    symbol: 'ATOMUSD', direction: 'BUY', confidence: 0.59, score: 21, sentiment: 'bullish',
+    summary: 'Trend naik sederhana di atas MA20',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'INJUSD': {
+    symbol: 'INJUSD', direction: 'BUY', confidence: 0.68, score: 36, sentiment: 'bullish',
+    summary: 'Momentum kukuh dengan MA tersusun naik',
     updatedAt: Math.floor(Date.now() / 1000)
   }
 };

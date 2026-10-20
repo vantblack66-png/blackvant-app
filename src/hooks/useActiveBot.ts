@@ -34,7 +34,19 @@ export type BotAsset =
   | 'XRPUSD'
   | 'ADAUSD'
   | 'DOGEUSD'
-  | 'LINKUSD';
+  | 'LINKUSD'
+  | 'AVAXUSD'
+  | 'DOTUSD'
+  | 'TRXUSD'
+  | 'LTCUSD'
+  | 'BCHUSD'
+  | 'NEARUSD'
+  | 'APTUSD'
+  | 'SUIUSD'
+  | 'ARBUSD'
+  | 'OPUSD'
+  | 'ATOMUSD'
+  | 'INJUSD';
 
 export interface ActiveBot {
   user_id: string;

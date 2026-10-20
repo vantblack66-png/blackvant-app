@@ -723,7 +723,19 @@ const id = {
       XRPUSD: 'Ripple (XRP/USD)',
       ADAUSD: 'Cardano (ADA/USD)',
       DOGEUSD: 'Dogecoin (DOGE/USD)',
-      LINKUSD: 'Chainlink (LINK/USD)'
+      LINKUSD: 'Chainlink (LINK/USD)',
+      AVAXUSD: 'Avalanche (AVAX/USD)',
+      DOTUSD: 'Polkadot (DOT/USD)',
+      TRXUSD: 'TRON (TRX/USD)',
+      LTCUSD: 'Litecoin (LTC/USD)',
+      BCHUSD: 'Bitcoin Cash (BCH/USD)',
+      NEARUSD: 'NEAR Protocol (NEAR/USD)',
+      APTUSD: 'Aptos (APT/USD)',
+      SUIUSD: 'Sui (SUI/USD)',
+      ARBUSD: 'Arbitrum (ARB/USD)',
+      OPUSD: 'Optimism (OP/USD)',
+      ATOMUSD: 'Cosmos (ATOM/USD)',
+      INJUSD: 'Injective (INJ/USD)'
     },
 
     // Trading signals
@@ -1544,7 +1556,19 @@ const en = {
       XRPUSD: 'Ripple (XRP/USD)',
       ADAUSD: 'Cardano (ADA/USD)',
       DOGEUSD: 'Dogecoin (DOGE/USD)',
-      LINKUSD: 'Chainlink (LINK/USD)'
+      LINKUSD: 'Chainlink (LINK/USD)',
+      AVAXUSD: 'Avalanche (AVAX/USD)',
+      DOTUSD: 'Polkadot (DOT/USD)',
+      TRXUSD: 'TRON (TRX/USD)',
+      LTCUSD: 'Litecoin (LTC/USD)',
+      BCHUSD: 'Bitcoin Cash (BCH/USD)',
+      NEARUSD: 'NEAR Protocol (NEAR/USD)',
+      APTUSD: 'Aptos (APT/USD)',
+      SUIUSD: 'Sui (SUI/USD)',
+      ARBUSD: 'Arbitrum (ARB/USD)',
+      OPUSD: 'Optimism (OP/USD)',
+      ATOMUSD: 'Cosmos (ATOM/USD)',
+      INJUSD: 'Injective (INJ/USD)'
     },
     
     // Trading signals

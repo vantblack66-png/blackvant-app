@@ -18,7 +18,10 @@ export type AssetSymbol =
   | "SPYUSD" | "QQQUSD" | "NVDAUSD"              // Indeks & saham TradFi (Binance Futures)
   | "BTCUSD" | "ETHUSD" | "SOLUSD" | "BNBUSD"    // Crypto
   | "XRPUSD" | "ADAUSD" | "DOGEUSD"
-  | "LINKUSD";                                   // Chainlink
+  | "LINKUSD"                                    // Chainlink
+  | "AVAXUSD" | "DOTUSD" | "TRXUSD" | "LTCUSD"   // Crypto (Binance Spot)
+  | "BCHUSD" | "NEARUSD" | "APTUSD" | "SUIUSD"
+  | "ARBUSD" | "OPUSD" | "ATOMUSD" | "INJUSD";
 
 /** Timeframe untuk chart dan analisis */
 export type Timeframe = "1m" | "5m" | "15m" | "1h" | "4h" | "1d";
@@ -98,6 +101,18 @@ export const SYMBOL_TO_BINANCE: Partial<Record<AssetSymbol, string>> = {
   ADAUSD: "adausdt",
   DOGEUSD: "dogeusdt",
   LINKUSD: "linkusdt",
+  AVAXUSD: "avaxusdt",
+  DOTUSD: "dotusdt",
+  TRXUSD: "trxusdt",
+  LTCUSD: "ltcusdt",
+  BCHUSD: "bchusdt",
+  NEARUSD: "nearusdt",
+  APTUSD: "aptusdt",
+  SUIUSD: "suiusdt",
+  ARBUSD: "arbusdt",
+  OPUSD: "opusdt",
+  ATOMUSD: "atomusdt",
+  INJUSD: "injusdt",
   // XAGUSD: Binance tiada pasangan perak — dikendalikan oleh metalService (gold-api)
 };
 
