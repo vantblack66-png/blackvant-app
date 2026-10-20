@@ -3,6 +3,25 @@
 Semua perubahan penting projek ini didokumentasikan dalam fail ini.
 Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.24.0] - 2026-10-20
+
+### Changed — Treasury USD, Dodo Payments & Minimums
+- **VANT Reserve dalam USD** — kad VANT Reserve kini memaparkan baki dolar (`$2.00 USD`) dan nota
+  “Deposit funds to use for AI or Auto-Trade.”; kredit hanya dipaparkan pada Core Node dan Alpha Vault.
+- **Modal Top-Up dua tab** — **Crypto (NOWPayments)** dan **Card / Apple Pay (Dodo)**.
+  Tab Dodo menawarkan pakej **$2 (100 kredit)**, $5 (250), $10 (500), $25 (1,250) dan $50 (2,500),
+  dengan $2 dipilih secara lalai.
+- **Disclaimer Dodo** — “Note: Additional taxes and gateway fees will be calculated at checkout.”
+  dan nota bahawa VANT Reserve dikreditkan dengan jumlah asas, bukan jumlah termasuk cukai/fi.
+- **Checkout Dodo** — butang **Pay with Card** memanggil `POST /api/dodo/checkout` dan mengalihkan
+  pengguna ke `checkout_url`.
+- **Had minimum pindahan** — VANT Reserve → Core Node minimum **$5.00 (250 kredit)**;
+  VANT Reserve → Alpha Vault minimum **$10.00 (500 kredit)**. Input dalam USD, dengan nota
+  “Min: 250 Credits ($5)” dan “Min: 500 Credits ($10)” pada kad VANT Reserve.
+- **Toast minimum** — mesej ralat jelas dipaparkan secara automatik apabila jumlah di bawah minimum,
+  sebelum butang Pindah ditekan.
+- **Terjemahan** — EN, ID, ZH dan ES dikemas kini untuk semua teks baharu.
+
 ## [1.23.0] - 2026-10-20
 
 ### Added — Real Auto-Trade Engine (Backend)

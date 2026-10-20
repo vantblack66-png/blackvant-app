@@ -7,7 +7,7 @@ import { supabase } from '../lib/supabase';
 
 const PAYMENTS_URL = 'https://blackvant-payments.blackvant.workers.dev';
 
-export type CreditPackage = 'p10' | 'p25' | 'p50' | 'p100';
+export type CreditPackage = 'p2' | 'p5' | 'p10' | 'p25' | 'p50' | 'p100';
 
 export interface InvoiceResult {
   invoice_url?: string;
@@ -46,4 +46,38 @@ export async function createTopUpInvoice(pkg: CreditPackage): Promise<InvoiceRes
 /** Invoice langganan Real Trading — $19/bulan (diproses oleh Worker). */
 export async function createSubscriptionInvoice(): Promise<InvoiceResult> {
   return requestInvoice({ package: 'premium' });
+}
+
+export interface DodoCheckoutResult {
+  checkout_url?: string;
+  error?: string;
+}
+
+/**
+ * Cipta checkout Dodo Payments (kad / Apple Pay).
+ * Endpoint backend: POST /api/dodo/checkout
+ */
+export async function createDodoCheckout(amount: number): Promise<DodoCheckoutResult> {
+  if (!supabase) return { error: 'not_configured' };
+
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) return { error: 'unauthorized' };
+
+  try {
+    const res = await fetch('/api/dodo/checkout', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ amount }),
+    });
+
+    const json = (await res.json().catch(() => ({}))) as DodoCheckoutResult;
+    if (!res.ok || !json.checkout_url) return { error: json.error ?? 'checkout_failed' };
+    return { checkout_url: json.checkout_url };
+  } catch {
+    return { error: 'network' };
+  }
 }

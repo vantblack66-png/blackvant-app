@@ -11,6 +11,8 @@
  */
 
 const PACKAGES = {
+  p2: { usd: 2, credits: 100 },
+  p5: { usd: 5, credits: 250 },
   p10: { usd: 10, credits: 500 },
   p25: { usd: 25, credits: 1250 },
   p50: { usd: 50, credits: 2500 },
@@ -114,7 +116,7 @@ async function handleInvoice(request, env) {
       order_id: orderId,
       order_description: isSubscription
         ? 'BlackVant — Real Trading (monthly)'
-        : `BlackVant — ${pkg.credits} credits`,
+        : `BlackVant — $${Number(pkg.usd).toFixed(2)} VANT Reserve top-up`,
       ipn_callback_url: `${env.PUBLIC_URL}/webhook`,
       success_url: isSubscription
         ? 'https://blackvant.space/alpha-vault?tab=real&premium=success'

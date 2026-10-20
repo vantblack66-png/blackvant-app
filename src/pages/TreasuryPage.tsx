@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowRightLeft,
   Coins,
   History,
@@ -20,6 +21,12 @@ interface Message {
   code?: TreasuryErrorCode;
 }
 
+/** Kadar tukaran VANT Reserve (USD) → kredit. */
+const CREDITS_PER_USD = 50;
+const MIN_CORE_USD = 5;
+const MIN_ALPHA_USD = 10;
+
+
 /** Arah pindahan yang dibenarkan (blueprint — kredit AI ≠ modal trade) */
 const ALLOWED_TARGETS: Record<WalletKey, readonly WalletKey[]> = {
   vant_reserve: ['core_node', 'alpha_vault'],
@@ -36,7 +43,7 @@ const WALLETS: ReadonlyArray<{
   unit: 'credit' | 'usd';
   accent?: boolean;
 }> = [
-  { key: 'vant_reserve', icon: <Wallet size={16} strokeWidth={1.5} />, unit: 'credit' },
+  { key: 'vant_reserve', icon: <Wallet size={16} strokeWidth={1.5} />, unit: 'usd' },
   { key: 'core_node', icon: <Coins size={16} strokeWidth={1.5} />, unit: 'credit', accent: true },
   { key: 'alpha_vault', icon: <TrendingUp size={16} strokeWidth={1.5} />, unit: 'credit' },
   { key: 'settlement_vault', icon: <Landmark size={16} strokeWidth={1.5} />, unit: 'usd' },
@@ -55,6 +62,7 @@ export const TreasuryPage: React.FC = () => {
   const [amount, setAmount] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState<Message | null>(null);
+  const [toast, setToast] = useState<{ id: number; message: string } | null>(null);
   const [topupOpen, setTopupOpen] = useState(false);
   const formRef = useRef<HTMLDivElement>(null);
 
@@ -62,21 +70,60 @@ export const TreasuryPage: React.FC = () => {
     () => new URLSearchParams(window.location.search).get('topup'),
     [],
   );
+  const paymentStatus = useMemo(
+    () => new URLSearchParams(window.location.search).get('payment'),
+    [],
+  );
 
-  // Selepas kembali dari NOWPayments — semak baki beberapa kali (webhook mungkin lewat)
+  // Selepas kembali dari NOWPayments / Dodo — semak baki beberapa kali (webhook mungkin lewat)
   useEffect(() => {
-    if (topupStatus !== 'success') return;
+    if (topupStatus !== 'success' && paymentStatus !== 'success') return;
     const first = setTimeout(refresh, 4000);
     const second = setTimeout(refresh, 12000);
     return () => {
       clearTimeout(first);
       clearTimeout(second);
     };
-  }, [topupStatus, refresh]);
+  }, [topupStatus, paymentStatus, refresh]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 5000);
+    return () => clearTimeout(timer);
+  }, [toast]);
 
   const locale = language === 'id' ? 'id-ID' : 'en-US';
   const available = treasury ? treasury[from] : 0;
   const targets = ALLOWED_TARGETS[from];
+  const isUsdSource = from === 'vant_reserve';
+  const numericAmount = Number(amount);
+
+  const minUsd = isUsdSource
+    ? to === 'core_node'
+      ? MIN_CORE_USD
+      : MIN_ALPHA_USD
+    : 0;
+  const belowMin =
+    isUsdSource && Number.isFinite(numericAmount) && numericAmount > 0 && numericAmount < minUsd;
+  const minErrorKey =
+    to === 'core_node' ? 'treasury.transfer.minimumCore' : 'treasury.transfer.minimumAlpha';
+  const estimatedCredits =
+    isUsdSource && Number.isFinite(numericAmount) && numericAmount > 0
+      ? Math.floor(numericAmount * CREDITS_PER_USD)
+      : 0;
+  const estimatedUsd =
+    from === 'alpha_vault' && Number.isFinite(numericAmount) && numericAmount > 0
+      ? numericAmount / CREDITS_PER_USD
+      : 0;
+
+  // Toast awal apabila jumlah di bawah minimum — sebelum butang Pindah ditekan.
+  useEffect(() => {
+    if (!belowMin) return;
+    const timer = setTimeout(() => {
+      setToast({ id: Date.now(), message: t(minErrorKey) });
+    }, 450);
+    return () => clearTimeout(timer);
+  }, [belowMin, amount, from, to, minErrorKey, t]);
 
   const handleFromChange = (next: WalletKey) => {
     setFrom(next);
@@ -84,18 +131,20 @@ export const TreasuryPage: React.FC = () => {
     if (nextTargets.length > 0 && !nextTargets.includes(to)) {
       setTo(nextTargets[0]);
     }
+    setAmount('');
     setMessage(null);
   };
 
   const startTransfer = (nextFrom: WalletKey, nextTo: WalletKey) => {
     setFrom(nextFrom);
     setTo(nextTo);
+    setAmount('');
     setMessage(null);
     formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
   const totalCredits = useMemo(
-    () => (treasury ? treasury.vant_reserve + treasury.core_node + treasury.alpha_vault : 0),
+    () => (treasury ? treasury.core_node + treasury.alpha_vault : 0),
     [treasury],
   );
 
@@ -108,18 +157,32 @@ export const TreasuryPage: React.FC = () => {
       setMessage({ kind: 'error', code: 'transfer_not_allowed' });
       return;
     }
-    if (!Number.isInteger(value) || value <= 0) {
+
+    if (isUsdSource) {
+      if (!Number.isFinite(value) || value <= 0) {
+        setMessage({ kind: 'error', code: 'invalid_amount' });
+        return;
+      }
+      if (value < minUsd) {
+        setToast({ id: Date.now(), message: t(minErrorKey) });
+        return;
+      }
+    } else if (!Number.isInteger(value) || value <= 0) {
       setMessage({ kind: 'error', code: 'invalid_amount' });
       return;
     }
+
     if (value > available) {
       setMessage({ kind: 'error', code: 'insufficient_funds' });
       return;
     }
 
+    // USD dihantar tepat ke 2 tempat perpuluhan; kredit kekal integer.
+    const transferAmount = isUsdSource ? Math.round(value * 100) / 100 : value;
+
     setSubmitting(true);
     setMessage(null);
-    const errorCode = await transfer(from, to, value);
+    const errorCode = await transfer(from, to, transferAmount);
     setSubmitting(false);
 
     if (errorCode) {
@@ -129,6 +192,7 @@ export const TreasuryPage: React.FC = () => {
 
     setAmount('');
     setMessage({ kind: 'ok' });
+    setToast(null);
   };
 
   const ledgerLabel = (row: LedgerRow): string => {
@@ -150,12 +214,12 @@ export const TreasuryPage: React.FC = () => {
           <p className="mt-1 text-sm text-text-secondary">{t('treasury.subtitle')}</p>
         </div>
 
-        {topupStatus === 'success' && (
+        {(topupStatus === 'success' || paymentStatus === 'success') && (
           <div role="status" className="mt-4 rounded-lg border border-up/30 bg-up/10 px-3 py-2.5 text-xs text-up">
             {t('treasury.topup.success')}
           </div>
         )}
-        {topupStatus === 'cancel' && (
+        {(topupStatus === 'cancel' || paymentStatus === 'cancel') && (
           <div role="status" className="mt-4 rounded-lg border border-accent-down/30 bg-accent-down/10 px-3 py-2.5 text-xs text-accent-down">
             {t('treasury.topup.cancel')}
           </div>
@@ -179,15 +243,26 @@ export const TreasuryPage: React.FC = () => {
 
         {!loading && !failed && treasury && (
           <>
-            {/* Ringkasan kredit */}
-            <div className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-xl border border-white/10 bg-bg-panel/40 px-5 py-4">
-              <span className="text-[11px] uppercase tracking-wider text-text-secondary">
-                {t('treasury.totalCredits')}
-              </span>
-              <span className="font-mono text-2xl text-accent-primary tabular-nums">
-                {formatCredits(totalCredits, language)}
-              </span>
-              <span className="text-[11px] text-text-tertiary">{t('treasury.unit.credit')}</span>
+            {/* Ringkasan dompet */}
+            <div className="mt-6 grid gap-3 rounded-xl border border-white/10 bg-bg-panel/40 px-5 py-4 sm:grid-cols-2">
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <span className="text-[11px] uppercase tracking-wider text-text-secondary">
+                  {t('treasury.wallets.vant_reserve.name')}
+                </span>
+                <span className="font-mono text-2xl text-up tabular-nums">
+                  {formatCurrency(treasury.vant_reserve)}
+                </span>
+                <span className="text-[11px] text-text-tertiary">{t('treasury.unit.usd')}</span>
+              </div>
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 sm:justify-end">
+                <span className="text-[11px] uppercase tracking-wider text-text-secondary">
+                  {t('treasury.totalCredits')}
+                </span>
+                <span className="font-mono text-2xl text-accent-primary tabular-nums">
+                  {formatCredits(totalCredits, language)}
+                </span>
+                <span className="text-[11px] text-text-tertiary">{t('treasury.unit.credit')}</span>
+              </div>
             </div>
 
             {/* 4 dompet */}
@@ -243,6 +318,9 @@ export const TreasuryPage: React.FC = () => {
                     </p>
                     {wallet.key === 'vant_reserve' && (
                       <div className="mt-3 space-y-1.5">
+                        <p className="text-[10px] leading-snug text-text-tertiary">
+                          {t('treasury.wallets.vant_reserve.depositNote')}
+                        </p>
                         <button
                           type="button"
                           onClick={() => setTopupOpen(true)}
@@ -268,6 +346,11 @@ export const TreasuryPage: React.FC = () => {
                           >
                             → {t('treasury.transfer.quickAlpha')}
                           </button>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-1.5 text-[9px] leading-tight text-text-tertiary">
+                          <span>{t('treasury.transfer.minCoreShort')}</span>
+                          <span>{t('treasury.transfer.minAlphaShort')}</span>
                         </div>
                       </div>
                     )}
@@ -359,14 +442,16 @@ export const TreasuryPage: React.FC = () => {
                 <form onSubmit={handleSubmit} className="mt-4">
                   <label className="block">
                     <span className="text-[11px] uppercase tracking-wider text-text-secondary font-medium">
-                      {t('treasury.transfer.amount')}
+                      {isUsdSource
+                        ? t('treasury.transfer.amountUsd')
+                        : t('treasury.transfer.amountCredits')}
                     </span>
                     <div className="mt-1.5 flex gap-2">
                       <input
                         type="number"
-                        min={1}
-                        step={1}
-                        inputMode="numeric"
+                        min={isUsdSource ? 0 : 1}
+                        step={isUsdSource ? 0.01 : 1}
+                        inputMode={isUsdSource ? 'decimal' : 'numeric'}
                         value={amount}
                         onChange={(event) => {
                           setAmount(event.target.value);
@@ -378,7 +463,9 @@ export const TreasuryPage: React.FC = () => {
                       />
                       <button
                         type="button"
-                        onClick={() => setAmount(String(available))}
+                        onClick={() =>
+                          setAmount(isUsdSource ? available.toFixed(2) : String(available))
+                        }
                         disabled={targets.length === 0}
                         className="shrink-0 rounded-lg border border-white/10 px-3 text-[11px] text-text-secondary hover:text-text-primary hover:bg-white/5 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
                       >
@@ -390,8 +477,47 @@ export const TreasuryPage: React.FC = () => {
                   <p className="mt-1.5 text-[11px] text-text-tertiary">
                     {targets.length === 0
                       ? t('treasury.wallets.core_node.note')
-                      : t('treasury.transfer.available', { value: formatCredits(available, language) })}
+                      : isUsdSource
+                        ? t('treasury.transfer.availableUsd', {
+                            value: formatCurrency(available),
+                          })
+                        : t('treasury.transfer.available', {
+                            value: formatCredits(available, language),
+                          })}
                   </p>
+
+                  {targets.length > 0 && isUsdSource && (
+                    <p
+                      className={`mt-1.5 text-[10px] leading-relaxed ${
+                        belowMin ? 'text-down' : 'text-text-tertiary'
+                      }`}
+                    >
+                      {t(
+                        to === 'core_node'
+                          ? 'treasury.transfer.minCoreNote'
+                          : 'treasury.transfer.minAlphaNote',
+                      )}
+                    </p>
+                  )}
+
+                  {isUsdSource && estimatedCredits > 0 && !belowMin && (
+                    <p className="mt-1 text-[10px] font-medium text-up">
+                      {t(
+                        to === 'core_node'
+                          ? 'treasury.transfer.receiveCore'
+                          : 'treasury.transfer.receiveAlpha',
+                        { credits: formatCredits(estimatedCredits, language) },
+                      )}
+                    </p>
+                  )}
+
+                  {from === 'alpha_vault' && estimatedUsd > 0 && (
+                    <p className="mt-1 text-[10px] font-medium text-up">
+                      {t('treasury.transfer.receiveUsd', {
+                        amount: formatCurrency(estimatedUsd),
+                      })}
+                    </p>
+                  )}
 
                   {message && (
                     <div
@@ -410,7 +536,7 @@ export const TreasuryPage: React.FC = () => {
 
                   <button
                     type="submit"
-                    disabled={submitting || available <= 0 || targets.length === 0}
+                    disabled={submitting || available <= 0 || targets.length === 0 || belowMin}
                     className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg bg-accent-primary py-2.5 text-sm font-semibold text-bg-base transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {submitting && <Loader2 size={15} className="animate-spin" />}
@@ -438,7 +564,8 @@ export const TreasuryPage: React.FC = () => {
                   <ul className="mt-3 divide-y divide-white/5">
                     {ledger.map((row) => {
                       const positive = row.amount >= 0;
-                      const isMoney = row.wallet === 'settlement_vault';
+                      const isMoney =
+                        row.wallet === 'settlement_vault' || row.wallet === 'vant_reserve';
                       const display = isMoney
                         ? formatCurrency(Math.abs(row.amount))
                         : formatCredits(Math.abs(row.amount), language);
@@ -484,6 +611,25 @@ export const TreasuryPage: React.FC = () => {
           </>
         )}
       </main>
+
+      {toast && (
+        <div
+          key={toast.id}
+          role="alert"
+          className="fixed right-4 top-20 z-[60] flex w-[min(20rem,calc(100vw-2rem))] items-start gap-2 rounded-lg border border-down/40 bg-bg-panel px-3 py-2.5 text-xs text-text-primary shadow-2xl animate-slide-in motion-reduce:animate-none"
+        >
+          <AlertTriangle size={15} className="mt-0.5 shrink-0 text-down" />
+          <p className="flex-1 leading-snug">{toast.message}</p>
+          <button
+            type="button"
+            onClick={() => setToast(null)}
+            className="shrink-0 rounded p-0.5 text-text-tertiary hover:bg-white/5 hover:text-text-primary"
+            aria-label={t('treasury.topup.close')}
+          >
+            ✕
+          </button>
+        </div>
+      )}
 
       <TopUpModal open={topupOpen} onClose={() => setTopupOpen(false)} />
     </div>

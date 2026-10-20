@@ -136,11 +136,13 @@ export function useTreasury(enabled: boolean): UseTreasuryResult {
     async (from: WalletKey, to: WalletKey, amount: number): Promise<TreasuryErrorCode | null> => {
       if (!supabase) return 'unknown';
 
-      const { data, error } = await supabase.rpc('treasury_transfer', {
-        p_from: from,
-        p_to: to,
-        p_amount: amount,
-      });
+      let rpc: 'transfer_reserve_to_core' | 'transfer_reserve_to_vault' | 'transfer_vault_to_reserve';
+      if (from === 'vant_reserve' && to === 'core_node') rpc = 'transfer_reserve_to_core';
+      else if (from === 'vant_reserve' && to === 'alpha_vault') rpc = 'transfer_reserve_to_vault';
+      else if (from === 'alpha_vault' && to === 'vant_reserve') rpc = 'transfer_vault_to_reserve';
+      else return 'transfer_not_allowed';
+
+      const { data, error } = await supabase.rpc(rpc, { p_amount: amount });
 
       if (error) return mapTreasuryError(error);
 
