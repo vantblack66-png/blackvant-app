@@ -472,6 +472,9 @@ const id = {
         note: 'Checkout aman. Batalkan kapan saja.',
         alreadyPaid: 'Sudah bayar?',
         refresh: 'Perbarui status',
+        status: 'Status langganan',
+        active: 'Premium aktif',
+        inactive: 'Belum langgan',
         activeUntil: 'Aktif hingga {{date}}',
         checkout_unavailable: 'Checkout belum tersedia. Coba lagi nanti.'
       },
@@ -504,6 +507,7 @@ const id = {
         title: 'Meja real trading',
         running: 'Real bot berjalan',
         idle: 'Siap dimulai',
+        sessionNote: 'Mod preview — tiada order sebenar dihantar ke Binance sehingga backend trading selamat disambungkan.',
         realPnl: 'Real P&L',
         livePrice: 'Harga langsung',
         allocated: 'Modal',
@@ -535,7 +539,8 @@ const id = {
         waitingBody: 'Bot memantau pasaran. Posisi sebenar akan muncul di sini apabila signal Radar dilaksanakan.',
         performanceFeeTitle: 'Performance fee — 10%',
         performanceFeeNote: 'Performance fee 10% ditolak daripada baki kredit Alpha Vault Anda, bukan daripada akaun Binance.',
-        note: 'Order nyata dieksekusi melalui layanan trading aman. Dana simulasi tetap terpisah.'
+        note: 'Order nyata dieksekusi melalui layanan trading aman. Dana simulasi tetap terpisah.',
+        cryptoOnly: 'Binance Spot hanya menyokong 8 pasangan kripto ini (BTC, ETH, SOL, BNB, XRP, ADA, DOGE, LINK). Aset TradFi tidak tersedia di sini.'
       },
       errors: {
         insufficient_funds: 'Kredit tidak cukup di Alpha Vault.',
@@ -1288,6 +1293,9 @@ const en = {
         note: 'Secure checkout. Cancel anytime.',
         alreadyPaid: 'Already paid?',
         refresh: 'Refresh status',
+        status: 'Subscription status',
+        active: 'Premium active',
+        inactive: 'Not subscribed',
         activeUntil: 'Active until {{date}}',
         checkout_unavailable: 'Checkout is not available yet. Please try again later.'
       },
@@ -1320,6 +1328,7 @@ const en = {
         title: 'Real trading desk',
         running: 'Real bot running',
         idle: 'Ready to start',
+        sessionNote: 'Preview mode — no real orders are sent to Binance until the secure trading backend is connected.',
         realPnl: 'Real P&L',
         livePrice: 'Live price',
         allocated: 'Allocated',
@@ -1351,7 +1360,8 @@ const en = {
         waitingBody: 'The bot is scanning the market. Live positions appear here when a Radar signal is executed.',
         performanceFeeTitle: 'Performance fee — 10%',
         performanceFeeNote: 'The 10% performance fee is deducted from your Alpha Vault credit balance, not from your Binance account.',
-        note: 'Real orders are executed through the secure trading service. Simulation funds stay separate.'
+        note: 'Real orders are executed through the secure trading service. Simulation funds stay separate.',
+        cryptoOnly: 'Binance Spot only supports these 8 crypto pairs (BTC, ETH, SOL, BNB, XRP, ADA, DOGE, LINK). TradFi assets are not available here.'
       },
       errors: {
         insufficient_funds: 'Not enough credits in Alpha Vault.',

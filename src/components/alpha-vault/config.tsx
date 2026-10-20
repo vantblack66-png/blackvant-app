@@ -38,9 +38,21 @@ export const MARKETS: ReadonlyArray<{ key: BotAsset; label: string }> = [
 
 /**
  * Real Trading Binance Spot — 8 pasangan kripto sahaja.
- * Logam, tenaga, forex, indeks dan saham tidak dibenarkan di sini.
+ * Logam, tenaga, forex, indeks dan saham tidak dibenarkan di sini kerana
+ * Binance Spot API tidak menyokong aset TradFi.
  */
-export const REAL_TRADING_MARKETS: ReadonlyArray<{ key: AssetSymbol; label: string }> = [
+export const REAL_TRADING_SYMBOLS: ReadonlySet<AssetSymbol> = new Set<AssetSymbol>([
+  'BTCUSD',
+  'ETHUSD',
+  'SOLUSD',
+  'BNBUSD',
+  'XRPUSD',
+  'ADAUSD',
+  'DOGEUSD',
+  'LINKUSD',
+]);
+
+const ALL_REAL_TRADING_MARKETS: ReadonlyArray<{ key: AssetSymbol; label: string }> = [
   { key: 'BTCUSD', label: 'BTC' },
   { key: 'ETHUSD', label: 'ETH' },
   { key: 'SOLUSD', label: 'SOL' },
@@ -50,3 +62,7 @@ export const REAL_TRADING_MARKETS: ReadonlyArray<{ key: AssetSymbol; label: stri
   { key: 'DOGEUSD', label: 'DOGE' },
   { key: 'LINKUSD', label: 'LINK' },
 ];
+
+/** Senarai yang dipaparkan di tab Real Trading — ditapis secara eksplisit. */
+export const REAL_TRADING_MARKETS: ReadonlyArray<{ key: AssetSymbol; label: string }> =
+  ALL_REAL_TRADING_MARKETS.filter((market) => REAL_TRADING_SYMBOLS.has(market.key));

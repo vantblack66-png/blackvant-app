@@ -105,9 +105,15 @@ export function useRealTrading(): UseRealTradingResult {
 
   const entitlement = useMemo<RealTradingEntitlement>(() => {
     if (status) {
+      const until = status.subscriptionExpiresAt;
+      const untilMs = until ? Date.parse(until) : Number.NaN;
+      // `hasAccess` ialah sumber utama; semak expiry sebagai fallback supaya
+      // pelanggan yang flag profilnya belum dikemas kini tidak terperangkap
+      // di sebalik paywall.
+      const active = status.hasAccess || (Number.isFinite(untilMs) && untilMs > Date.now());
       return {
-        active: status.hasAccess,
-        until: status.subscriptionExpiresAt,
+        active,
+        until,
         preview: metadataEntitlement.preview,
       };
     }

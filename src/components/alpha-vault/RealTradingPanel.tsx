@@ -27,7 +27,7 @@ import {
   type RealTradingErrorCode,
 } from '../../services/realTradingService';
 import { formatCredits as formatCreditsUtil, formatCurrency } from '../../utils/format';
-import { REAL_TRADING_MARKETS, RISK_CLASS, STRATEGIES } from './config';
+import { REAL_TRADING_MARKETS, REAL_TRADING_SYMBOLS, RISK_CLASS, STRATEGIES } from './config';
 
 interface RealTradingPanelProps {
   alphaBalance: number;
@@ -119,6 +119,11 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
   const effectiveBalance = status?.alphaVault ?? alphaBalance;
   const feePerTrade = status?.creditsPerSignal ?? REAL_TRADE_FEE_CREDITS;
   const maxAllocable = Math.max(0, Math.floor(effectiveBalance - feePerTrade));
+  const realMarkets = useMemo(
+    () => REAL_TRADING_MARKETS.filter((market) => REAL_TRADING_SYMBOLS.has(market.key)),
+    [],
+  );
+  const subscriptionUntil = entitlement.until ?? status?.subscriptionExpiresAt ?? null;
 
   const previewAsset = previewPosition?.asset ?? asset;
   const previewPrice = priceFor(previewAsset);
@@ -318,6 +323,12 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
                 {t('realTrading.premium.price')}
               </p>
               <p className="text-[11px] text-text-tertiary">{t('realTrading.premium.perMonth')}</p>
+              <p className="mt-1 text-[10px] text-text-tertiary">
+                {t('realTrading.premium.status')}:{' '}
+                <span className="font-semibold text-down">
+                  {t('realTrading.premium.inactive')}
+                </span>
+              </p>
             </div>
           </div>
 
@@ -412,10 +423,19 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
             </div>
           </div>
 
-          {status?.subscriptionExpiresAt && (
-            <p className="mt-3 rounded-lg border border-up/20 bg-up/[0.04] px-3 py-2 text-[10px] text-text-secondary">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-up/20 bg-up/[0.04] px-3 py-2">
+            <span className="text-[10px] uppercase tracking-wider text-text-tertiary">
+              {t('realTrading.premium.status')}
+            </span>
+            <span className="text-[11px] font-semibold text-up">
+              {t('realTrading.premium.active')}
+            </span>
+          </div>
+
+          {subscriptionUntil && (
+            <p className="mt-2 text-[10px] text-text-secondary">
               {t('realTrading.premium.activeUntil', {
-                date: new Date(status.subscriptionExpiresAt).toLocaleDateString(locale, {
+                date: new Date(subscriptionUntil).toLocaleDateString(locale, {
                   day: '2-digit',
                   month: 'short',
                   year: 'numeric',
@@ -1056,8 +1076,11 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
               <span className="text-[11px] font-medium uppercase tracking-wider text-text-secondary">
                 {t('realTrading.dashboard.asset')}
               </span>
+              <p className="mt-1 text-[10px] leading-relaxed text-text-tertiary">
+                {t('realTrading.dashboard.cryptoOnly')}
+              </p>
               <div className="mt-1.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                {REAL_TRADING_MARKETS.map((market) => (
+                {realMarkets.map((market) => (
                   <button
                     key={market.key}
                     type="button"
@@ -1105,7 +1128,7 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
 
           <p className="mt-1.5 text-[11px] text-text-tertiary">
             {t('realTrading.dashboard.available', {
-              value: `${formatCredits(effectiveBalance)} ${t('treasury.unit.credit')}`,
+              value: formatCredits(effectiveBalance),
             })}
           </p>
 
