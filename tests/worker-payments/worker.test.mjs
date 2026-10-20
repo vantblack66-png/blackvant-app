@@ -272,3 +272,102 @@ test('invoice $2 (p2) diterima dan menyimpan amount_usd, bukan credits', async (
   assert.equal(invoice.body.price_amount, 2);
   assert.match(invoice.body.order_description, /\$2\.00/);
 });
+
+test('invoice amount $10,000 dinamik diterima tanpa had maksimum', async () => {
+  const calls = [];
+  globalThis.fetch = async (input, init = {}) => {
+    const url = new URL(typeof input === 'string' ? input : input.url);
+    const body = typeof init.body === 'string' ? JSON.parse(init.body) : null;
+    calls.push({ path: url.pathname, host: url.hostname, body });
+
+    if (url.pathname === '/auth/v1/user') {
+      return jsonResponse({ id: '11111111-1111-1111-1111-111111111111', email: 'u@test' });
+    }
+    if (url.pathname === '/rest/v1/payment_intents') {
+      return new Response('', { status: 201 });
+    }
+    if (url.hostname === 'api.nowpayments.io') {
+      return jsonResponse({ invoice_url: 'https://nowpayments.io/pay/10000' });
+    }
+    return jsonResponse({ error: 'unexpected' }, 500);
+  };
+
+  const result = await call(
+    new Request('https://worker.test/invoice', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer token', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ amount: 10000 }),
+    }),
+  );
+
+  assert.equal(result.res.status, 200);
+  assert.equal(result.json.invoice_url, 'https://nowpayments.io/pay/10000');
+
+  const intent = calls.find((c) => c.path === '/rest/v1/payment_intents');
+  assert.equal(intent.body.amount_usd, 10000);
+  assert.equal(intent.body.credits, 500000);
+
+  const invoice = calls.find((c) => c.host === 'api.nowpayments.io');
+  assert.equal(invoice.body.price_amount, 10000);
+  assert.match(invoice.body.order_description, /\$10000\.00/);
+});
+
+test('alias /api/nowpayments/invoice menerima amount dinamik dan mengatasi package', async () => {
+  const calls = [];
+  globalThis.fetch = async (input, init = {}) => {
+    const url = new URL(typeof input === 'string' ? input : input.url);
+    const body = typeof init.body === 'string' ? JSON.parse(init.body) : null;
+    calls.push({ path: url.pathname, host: url.hostname, body });
+
+    if (url.pathname === '/auth/v1/user') {
+      return jsonResponse({ id: '11111111-1111-1111-1111-111111111111', email: 'u@test' });
+    }
+    if (url.pathname === '/rest/v1/payment_intents') {
+      return new Response('', { status: 201 });
+    }
+    if (url.hostname === 'api.nowpayments.io') {
+      return jsonResponse({ invoice_url: 'https://nowpayments.io/pay/2500.5' });
+    }
+    return jsonResponse({ error: 'unexpected' }, 500);
+  };
+
+  const result = await call(
+    new Request('https://worker.test/api/nowpayments/invoice', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer token', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ amount: 2500.5, package: 'p2' }),
+    }),
+  );
+
+  assert.equal(result.res.status, 200);
+  const intent = calls.find((c) => c.path === '/rest/v1/payment_intents');
+  assert.equal(intent.body.amount_usd, 2500.5);
+  const invoice = calls.find((c) => c.host === 'api.nowpayments.io');
+  assert.equal(invoice.body.price_amount, 2500.5);
+});
+
+test('invoice amount di bawah $2 ditolak sebelum invoice dicipta', async () => {
+  const calls = [];
+  globalThis.fetch = async (input, init = {}) => {
+    const url = new URL(typeof input === 'string' ? input : input.url);
+    const body = typeof init.body === 'string' ? JSON.parse(init.body) : null;
+    calls.push({ path: url.pathname, host: url.hostname, body });
+    if (url.pathname === '/auth/v1/user') {
+      return jsonResponse({ id: '11111111-1111-1111-1111-111111111111', email: 'u@test' });
+    }
+    return jsonResponse({ error: 'unexpected' }, 500);
+  };
+
+  const result = await call(
+    new Request('https://worker.test/invoice', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer token', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ amount: 1.99 }),
+    }),
+  );
+
+  assert.equal(result.res.status, 422);
+  assert.equal(result.json.error, 'invalid_amount');
+  assert.equal(calls.some((c) => c.path === '/rest/v1/payment_intents'), false);
+  assert.equal(calls.some((c) => c.host === 'api.nowpayments.io'), false);
+});

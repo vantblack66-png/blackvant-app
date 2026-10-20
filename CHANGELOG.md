@@ -3,6 +3,25 @@
 Semua perubahan penting projek ini didokumentasikan dalam fail ini.
 Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.25.0] - 2026-10-20
+
+### Added — Custom Amount Top-Up
+- **Dodo checkout dinamik** — `POST /api/dodo/checkout` menerima `amount` USD
+  (minimum $2, tiada had maksimum bisnes). Harga di-override melalui
+  `product_cart[].amount` pada produk PWYW; `DODO_PRODUCT_ID` hanya bekas produk.
+  Disahkan live: checkout $10,000 memaparkan subtotal $10,000.00, dan webhook
+  mengkredit $10,000.00 (bukan total termasuk GST).
+- **NOWPayments dinamik** — worker menerima `{ amount }` dan menghantar
+  `price_amount: amount` ke NOWPayments. Alias baharu `/api/nowpayments/invoice`
+  disokong; `/invoice` lama kekal. Pakej lama masih berfungsi.
+- **Tiada had maksimum** — had $100,000 Dodo/NOWPayments dibuang. Satu-satunya
+  had ialah saiz integer sen yang selamat (teknikal), bukan had produk.
+- **Frontend service** — `createCustomTopUpInvoice(amount)` dan overload
+  `createTopUpInvoice(number)`; UI custom amount sedia untuk Ali.
+- **Ujian** — Dodo 21/21 (termasuk $10,000, tiada max, 2 perpuluhan) dan
+  payments 14/14 (termasuk $10,000, alias, penolakan $1.99).
+- **Dokumentasi** — `NOWPAYMENTS.md` baharu; `DODO_PAYMENTS.md` dikemas kini.
+
 ## [1.24.0] - 2026-10-20
 
 ### Changed — Treasury USD, Dodo Payments & Minimums

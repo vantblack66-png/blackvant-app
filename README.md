@@ -134,9 +134,11 @@ Secrets yang diperlukan (GitHub → Settings → Secrets and variables → Actio
   VANT Reserve → Alpha **$10.00 (500 kredit)**.
 - RPC: `transfer_reserve_to_core(p_amount USD)`, `transfer_reserve_to_vault(p_amount USD)`,
   `transfer_vault_to_reserve(p_amount kredit)`.
+- Top-up boleh jumlah **tersuai** (minimum $2.00, tiada had maksimum bisnes) melalui
+  Dodo (`POST /api/dodo/checkout`) dan NOWPayments (`POST /api/nowpayments/invoice`).
 - Top-up Dodo/NOWPayments mengkreditkan **harga pakej sebelum cukai/fi** ke VANT Reserve.
   Cukai/fi direkod dalam `dodo_payments`/`ledger`, bukan dikreditkan. `payment_id` unik
-  menjadikan webhook idempotent. Butiran: `DODO_PAYMENTS.md`.
+  menjadikan webhook idempotent. Butiran: `DODO_PAYMENTS.md` dan `NOWPAYMENTS.md`.
 - `treasury_admin_credit` (service_role) untuk top-up/komisen.
 - Setiap pergerakan ditulis ke `ledger` (atomik). Halaman: `/treasury` (protected).
 
@@ -190,7 +192,7 @@ npm test                # 21 unit test (indikator + UI)
 npm run build           # build produksi
 npm run test:backend    # semua ujian backend (DB + API + Worker + payments + auto-trade + Dodo)
 npm run test:autotrade  # 26 ujian Worker Real Auto-Trade
-npm run test:dodo       # 15 ujian Dodo (signature, amount, log)
+npm run test:dodo       # 21 ujian Dodo (signature, amount extraction, dynamic $10k)
 ```
 
 > ⚠️ Jangan guna `npx tsc --noEmit` untuk verifikasi — `tsconfig.json` memakai

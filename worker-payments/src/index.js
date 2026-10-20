@@ -123,7 +123,12 @@ async function handleInvoice(request, env) {
     if (!parsed.ok) {
       return json({ error: 'invalid_amount', message: parsed.message }, 422, origin);
     }
-    pkg = { usd: parsed.usd, credits: Math.round(parsed.usd * 50) };
+    // `payment_intents.credits` ialah integer legacy; VANT Reserve kini USD.
+    // Cap hanya untuk kolum legacy, bukan had transaksi.
+    pkg = {
+      usd: parsed.usd,
+      credits: Math.min(2147483647, Math.round(parsed.usd * 50)),
+    };
   } else {
     pkg = PACKAGES[requestedPackage];
   }

@@ -38,8 +38,13 @@ Content-Type: application/json
 ```
 
 Peraturan:
-- `amount` dalam USD, minimum **2.00**, maksimum **100,000.00**, maksimum 2 perpuluhan.
-- Produk PWYW membenarkan `product_cart[].amount` dalam **sen**; $2.00 → `200`.
+- `amount` dalam USD, minimum **2.00**, **tiada had maksimum bisnes** (contoh $10,000
+  diterima). Maksimum 2 perpuluhan. Had teknikal hanyalah saiz integer sen yang selamat
+  (~$90 trilion), bukan had produk.
+- Produk PWYW membenarkan `product_cart[].amount` dalam **sen**; $2.00 → `200`,
+  $10,000.00 → `1,000,000`. Ini override harga produk; `product_id` hanya bekas PWYW.
+  Disahkan live: checkout $10,000 memaparkan subtotal $10,000.00 (GST ditambah
+  berasingan), dan webhook mengkredit $10,000.00, bukan total.
 - Metadata yang dihantar ke Dodo:
   ```json
   { "user_id": "<uuid>", "amount_usd": "2.00", "source": "blackvant" }
@@ -152,7 +157,7 @@ keserasian. Input USD mesti menghasilkan kredit bulat (gandaan $0.02).
 ## Ujian
 
 ```bash
-npm run test:dodo    # 15 ujian: signature, amount extraction, tiada rahsia dalam log
+npm run test:dodo    # 21 ujian: signature, amount extraction, dynamic $10k, tiada rahsia dalam log
 node supabase/tests/phase14_vant_reserve_usd.test.mjs   # 35 ujian DB
 ```
 

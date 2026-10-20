@@ -4,6 +4,7 @@ import { test } from 'node:test';
 
 import {
   extractDodoPayment,
+  parseUsdAmount,
   roundMoney,
   verifyDodoSignature,
 } from '../../functions/api/dodo/_shared.js';
@@ -211,6 +212,49 @@ test('roundMoney keeps two decimals', () => {
   assert.equal(roundMoney(2.005), 2.01);
   assert.equal(roundMoney(2.004), 2);
   assert.equal(roundMoney('10.999'), 11);
+});
+
+test('parseUsdAmount accepts a large custom amount ($10,000)', () => {
+  const parsed = parseUsdAmount(10000);
+  assert.equal(parsed.ok, true);
+  assert.equal(parsed.usd, 10000);
+  assert.equal(parsed.cents, 1_000_000);
+});
+
+test('parseUsdAmount has no business maximum', () => {
+  for (const amount of [100000, 1_000_000, 25_000_000]) {
+    const parsed = parseUsdAmount(amount);
+    assert.equal(parsed.ok, true, String(amount));
+    assert.equal(parsed.cents, amount * 100);
+  }
+});
+
+test('parseUsdAmount accepts numeric strings and 2-decimal values', () => {
+  const parsed = parseUsdAmount('2500.50');
+  assert.equal(parsed.ok, true);
+  assert.equal(parsed.usd, 2500.5);
+  assert.equal(parsed.cents, 250_050);
+});
+
+test('parseUsdAmount rejects below the $2 minimum', () => {
+  const parsed = parseUsdAmount(1.99);
+  assert.equal(parsed.ok, false);
+  assert.equal(parsed.error, 'invalid_amount');
+  assert.match(parsed.message, /\$2\.00/);
+});
+
+test('parseUsdAmount rejects more than 2 decimal places', () => {
+  const parsed = parseUsdAmount(10.001);
+  assert.equal(parsed.ok, false);
+  assert.equal(parsed.error, 'invalid_amount');
+  assert.match(parsed.message, /2 decimal/);
+});
+
+test('parseUsdAmount rejects amounts outside the safe-cent range', () => {
+  const parsed = parseUsdAmount(1e21);
+  assert.equal(parsed.ok, false);
+  assert.equal(parsed.error, 'invalid_amount');
+  assert.match(parsed.message, /too large/);
 });
 
 test('webhook/checkout source does not log API keys, webhook secrets, or raw payloads', async () => {
