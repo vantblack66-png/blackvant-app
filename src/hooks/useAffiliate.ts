@@ -17,6 +17,10 @@ export interface AffiliateStats {
   signups: number;
   /** Jumlah rakan yang telah membuat Top-Up pertama. */
   topups: number;
+  /** Jumlah Top-Up berjaya daripada rakan yang dirujuk (progress lencana). */
+  successfulReferralTopups: number;
+  /** True apabila pengguna sudah memiliki Founding Affiliate Badge. */
+  isFoundingAffiliate: boolean;
   /** Komisen tunai terkumpul (jika backend menyediakannya). */
   cashCommission: number;
 }
@@ -57,6 +61,19 @@ const COMMISSION_KEYS = [
   'referral_commission',
 ];
 
+const SUCCESSFUL_TOPUP_KEYS = [
+  'successful_referral_topups',
+  'successful_topup_count',
+  'successful_topups',
+  ...TOPUP_KEYS,
+];
+
+const FOUNDING_KEYS = [
+  'is_founding_affiliate',
+  'founding_affiliate',
+  'is_founding',
+];
+
 /** Ambil nilai pertama yang wujud daripada senarai alias kolum. */
 function pick(row: RawAffiliateStats, keys: string[]): unknown {
   for (const key of keys) {
@@ -79,9 +96,15 @@ function toAmount(value: unknown): number {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
+/** Tukar nilai DB (boolean/string/number) kepada boolean. */
+function toBoolean(value: unknown): boolean {
+  return value === true || value === 1 || value === '1' || value === 'true';
+}
+
 function normalizeStats(row: RawAffiliateStats): AffiliateStats {
   const signups = toCount(pick(row, SIGNUP_KEYS));
   const topups = toCount(pick(row, TOPUP_KEYS));
+  const successfulTopupsRaw = pick(row, SUCCESSFUL_TOPUP_KEYS);
 
   return {
     referral_code: typeof row.referral_code === 'string' ? row.referral_code : null,
@@ -93,6 +116,9 @@ function normalizeStats(row: RawAffiliateStats): AffiliateStats {
         : signups * 10 + topups * 90,
     signups,
     topups,
+    successfulReferralTopups:
+      successfulTopupsRaw !== undefined ? toCount(successfulTopupsRaw) : topups,
+    isFoundingAffiliate: toBoolean(pick(row, FOUNDING_KEYS)),
     cashCommission: toAmount(pick(row, COMMISSION_KEYS)),
   };
 }

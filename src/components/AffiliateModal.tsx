@@ -29,6 +29,9 @@ const REWARD_TIERS = [
   },
 ] as const;
 
+/** Bilangan Top-Up berjaya untuk membuka Founding Affiliate Badge. */
+const FOUNDING_TARGET = 10;
+
 /**
  * Modal Program Affiliate — pautan unik, statistik Tiered Reward,
  * dan senarai ganjaran berperingkat (glassmorphism + aksen gold).
@@ -66,6 +69,11 @@ export const AffiliateModal: React.FC<AffiliateModalProps> = ({ open, onClose })
 
   const code = stats?.referral_code ?? '';
   const link = code ? buildReferralLink(code) : '';
+  const isFoundingAffiliate = stats?.isFoundingAffiliate ?? false;
+  const successfulTopups = isFoundingAffiliate
+    ? FOUNDING_TARGET
+    : Math.min(stats?.successfulReferralTopups ?? 0, FOUNDING_TARGET);
+  const progressPercent = Math.round((successfulTopups / FOUNDING_TARGET) * 100);
 
   const handleCopy = async () => {
     if (!link) return;
@@ -232,6 +240,52 @@ export const AffiliateModal: React.FC<AffiliateModalProps> = ({ open, onClose })
                     {stats.topups.toLocaleString()}
                   </p>
                 </div>
+              </div>
+
+              {/* Progress Founding Affiliate Badge */}
+              <div className="relative mt-5 overflow-hidden rounded-xl border border-white/10 bg-white/[0.025] p-4 backdrop-blur">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-text-secondary">
+                    {t('affiliate.topupProgress')}
+                  </span>
+                  <span className="font-mono text-xs font-semibold text-text-primary tabular-nums">
+                    {successfulTopups}{' '}
+                    <span className="font-normal text-text-tertiary">/ {FOUNDING_TARGET}</span>
+                  </span>
+                </div>
+
+                <div
+                  className="mt-2.5 h-2 overflow-hidden rounded-full border border-white/[0.08] bg-black/30"
+                  role="progressbar"
+                  aria-label={t('affiliate.topupProgress')}
+                  aria-valuemin={0}
+                  aria-valuemax={FOUNDING_TARGET}
+                  aria-valuenow={successfulTopups}
+                >
+                  <div
+                    className="h-full rounded-full bg-[linear-gradient(90deg,#B8860B_0%,#FFB800_55%,#FFE27A_100%)] shadow-[0_0_16px_rgba(255,184,0,0.6)] transition-[width] duration-700 ease-out"
+                    style={{ width: `${progressPercent}%` }}
+                  />
+                </div>
+
+                {isFoundingAffiliate ? (
+                  <div className="relative mt-3 flex items-center justify-center gap-2 overflow-hidden rounded-lg border border-accent-primary/40 bg-[linear-gradient(135deg,rgba(255,226,122,0.22),rgba(255,184,0,0.1)_48%,rgba(255,184,0,0.03))] px-4 py-3.5 shadow-[0_0_38px_-10px_rgba(255,184,0,0.75)]">
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-accent-highlight/80 to-transparent"
+                    />
+                    <span className="text-xl leading-none drop-shadow-[0_0_8px_rgba(255,184,0,0.55)]">
+                      👑
+                    </span>
+                    <span className="text-gold-gradient inline-block text-base font-semibold tracking-[0.06em]">
+                      {t('affiliate.foundingAffiliate')}
+                    </span>
+                  </div>
+                ) : (
+                  <p className="mt-2.5 text-[11px] leading-relaxed text-text-secondary">
+                    {t('affiliate.foundingUnlock')}
+                  </p>
+                )}
               </div>
 
               {/* Senarai ganjaran berperingkat */}

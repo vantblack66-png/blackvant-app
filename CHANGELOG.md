@@ -3,6 +3,14 @@
 Semua perubahan penting projek ini didokumentasikan dalam fail ini.
 Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.20.0] - 2026-10-20
+
+### Added — Founding Affiliate Badge
+- **Modal Affiliate** — progress bar **Top-Up Progress: X / 10** menggunakan data `successful_referral_topups`
+- **Lencana premium** — badge **👑 Founding Affiliate** dengan gradient gold dan glow apabila `is_founding_affiliate` true
+- **UserMenu & header** — ikon mahkota gold di sebelah e-mel dengan tooltip “Founding Affiliate”
+- **Terjemahan** — EN, ID, ZH dan ES untuk progress, teks unlock dan nama lencana
+
 ## [1.19.0] - 2026-10-20
 
 ### Changed — Affiliate Tiered Reward
