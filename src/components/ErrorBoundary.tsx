@@ -12,6 +12,31 @@ interface ErrorBoundaryState {
 }
 
 /**
+ * Salinan fallback jika store bahasa sendiri gagal dimuatkan. Boundary tidak
+ * boleh bergantung pada komponen lain untuk memaparkan pemulihan.
+ */
+const FALLBACK_COPY: Record<string, string> = {
+  'errorBoundary.title': 'Something went wrong',
+  'errorBoundary.message':
+    'The interface hit an unexpected error. Reload the page to restore the app — your session is safe.',
+  'errorBoundary.reload': 'Reload page',
+  'errorBoundary.home': 'Home',
+};
+
+function safeTranslate(key: string): string {
+  try {
+    const t = useLangStore.getState().t;
+    if (typeof t === 'function') {
+      const value = t(key);
+      if (typeof value === 'string' && value !== key) return value;
+    }
+  } catch {
+    // Abaikan — guna salinan fallback di bawah.
+  }
+  return FALLBACK_COPY[key] ?? 'Something went wrong';
+}
+
+/**
  * Error Boundary peringkat atas.
  *
  * Menangkap ralat semasa render/lifecycle supaya kegagalan satu komponen
@@ -37,9 +62,9 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
   render(): React.ReactNode {
     if (!this.state.hasError) return this.props.children;
 
-    // `t` dibaca terus daripada store supaya boundary kekal berfungsi walaupun
-    // pokok komponen di bawahnya gagal.
-    const t = useLangStore.getState().t;
+    // Jangan bergantung pada pokok komponen di bawah: jika store bahasa
+    // turut rosak, `safeTranslate` akan guna teks fallback.
+    const t = safeTranslate;
 
     return (
       <div
