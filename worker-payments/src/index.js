@@ -1,13 +1,19 @@
 /**
  * BlackVant Payments Worker
- * - POST /invoice               → cipta invoice NOWPayments (perlu Supabase JWT)
- * - POST /api/nowpayments/invoice → alias yang sama
- * - POST /webhook               → terima IPN NOWPayments, kredit top-up + bonus affiliate
- *                                  (HMAC-SHA512, idempotent)
+ * - POST /invoice                       → cipta invoice NOWPayments (perlu Supabase JWT)
+ * - POST /api/nowpayments/invoice       → alias yang sama
+ * - POST /api/subscription/checkout     → invoice langganan $19/30 hari sahaja
+ * - POST /subscription/checkout         → alias yang sama
+ * - POST /webhook                       → terima IPN NOWPayments, kredit top-up + bonus affiliate
+ *                                          (HMAC-SHA512, idempotent)
  * - GET  /health
  *
  * Body invoice: { amount: 10000 } (USD, min $2, tiada max bisnes) atau
  * { package: 'p10' } untuk pakej lama.
+ *
+ * Langganan auto-trade TIDAK menulis `payment_intents` kerana jadual itu
+ * mempunyai CHECK constraint `credits > 0`; rekod langganan disimpan oleh
+ * `activate_auto_trade_subscription` selepas pembayaran disahkan.
  *
  * Secrets (Cloudflare):
  *   NOWPAYMENTS_API_KEY, NOWPAYMENTS_IPN_SECRET,
@@ -98,7 +104,7 @@ async function verifyUser(request, env) {
   return user && user.id ? user : null;
 }
 
-async function handleInvoice(request, env) {
+async function handleInvoice(request, env, forcedPackage = null) {
   const origin = request.headers.get('Origin') || '';
 
   const user = await verifyUser(request, env);
@@ -113,7 +119,7 @@ async function handleInvoice(request, env) {
 
   // Pakej lama masih disokong. Untuk top-up, `amount` dinamik mengatasi
   // `package`; `premium` kekal sebagai langganan $19.
-  const requestedPackage = body && body.package;
+  const requestedPackage = forcedPackage || (body && body.package);
   let pkg = null;
 
   if (requestedPackage === 'premium') {
@@ -140,19 +146,23 @@ async function handleInvoice(request, env) {
     ? `${SUBSCRIPTION_PREFIX}${user.id.replace(/-/g, '')}_${Date.now().toString(36)}`
     : `bv_${crypto.randomUUID()}`;
 
-  // Simpan niat bayaran (service role) — sumber kebenaran untuk kredit
-  const intentRes = await fetch(`${env.SUPABASE_URL}/rest/v1/payment_intents`, {
-    method: 'POST',
-    headers: supabaseHeaders(env, { 'Content-Type': 'application/json', Prefer: 'return=minimal' }),
-    body: JSON.stringify({
-      order_id: orderId,
-      user_id: user.id,
-      credits: pkg.credits,
-      amount_usd: pkg.usd,
-    }),
-  });
-  if (!intentRes.ok) {
-    return json({ error: 'intent_failed', detail: await intentRes.text() }, 500, origin);
+  // Langganan tidak menambah kredit dan `payment_intents.credits` mempunyai
+  // CHECK constraint credits > 0. Jangan tulis baris yang pasti gagal;
+  // rekod langganan dibuat oleh RPC selepas webhook disahkan.
+  if (!isSubscription) {
+    const intentRes = await fetch(`${env.SUPABASE_URL}/rest/v1/payment_intents`, {
+      method: 'POST',
+      headers: supabaseHeaders(env, { 'Content-Type': 'application/json', Prefer: 'return=minimal' }),
+      body: JSON.stringify({
+        order_id: orderId,
+        user_id: user.id,
+        credits: pkg.credits,
+        amount_usd: pkg.usd,
+      }),
+    });
+    if (!intentRes.ok) {
+      return json({ error: 'intent_failed', detail: await intentRes.text() }, 500, origin);
+    }
   }
 
   const invoiceRes = await fetch('https://api.nowpayments.io/v1/invoice', {
@@ -184,8 +194,32 @@ async function handleInvoice(request, env) {
     );
   }
 
-  return json({ invoice_url: invoice.invoice_url, order_id: orderId }, 200, origin);
+  return json(
+    {
+      invoice_url: invoice.invoice_url,
+      // Frontend langganan menggunakan nama kontrak yang sama untuk semua
+      // penyedia (Dodo/NOWPayments).
+      checkout_url: invoice.invoice_url,
+      order_id: orderId,
+      provider: 'nowpayments',
+      mode: isSubscription ? 'one_time' : 'top_up',
+      amount_usd: pkg.usd,
+      days: isSubscription ? pkg.days : null,
+    },
+    200,
+    origin,
+  );
 }
+
+/**
+ * POST /api/subscription/checkout — hanya langganan $19/30 hari.
+ * Tiada body diperlukan; `package: premium` dipaksa supaya pemanggil tidak
+ * boleh menukar jumlah atau menambah kredit.
+ */
+async function handleSubscriptionCheckout(request, env) {
+  return handleInvoice(request, env, 'premium');
+}
+
 
 async function hmacHex(secret, message) {
   const key = await crypto.subtle.importKey(
@@ -259,9 +293,9 @@ async function extendRealTrading(env, userId, paymentId, orderId) {
       body: JSON.stringify({
         p_user_id: userId,
         p_payment_id: paymentId,
-        p_days: 30,
-        p_amount_usd: 19.0,
-        p_metadata: { order_id: orderId, provider: 'nowpayments' },
+        p_days: PACKAGES.premium.days,
+        p_amount_usd: PACKAGES.premium.usd,
+        p_metadata: { order_id: orderId, provider: 'nowpayments', plan: 'real_trading' },
       }),
     });
   } catch {
@@ -327,6 +361,13 @@ async function handleWebhook(request, env) {
   // Langganan Real Trading: aktifkan metadata Auth, jangan tambah kredit.
   const subscriberId = subscriptionUserId(orderId);
   if (subscriberId) {
+    // Jangan aktifkan langganan untuk invoice yang bukan $19 (contoh invoice
+    // top-up yang tersalah prefix). `price_amount` ialah harga invoice USD.
+    const paidUsd = Number(body.price_amount);
+    if (!Number.isFinite(paidUsd) || paidUsd + 0.009 < PACKAGES.premium.usd) {
+      return json({ error: 'invalid_subscription_amount' }, 422);
+    }
+
     const subscription = await extendRealTrading(env, subscriberId, paymentId, orderId);
     if (!subscription.ok) {
       return json({ error: 'subscription_failed' }, 500);
@@ -388,6 +429,13 @@ export default {
       request.method === 'POST'
     ) {
       return handleInvoice(request, env);
+    }
+
+    if (
+      (url.pathname === '/api/subscription/checkout' || url.pathname === '/subscription/checkout') &&
+      request.method === 'POST'
+    ) {
+      return handleSubscriptionCheckout(request, env);
     }
 
     if (url.pathname === '/webhook' && request.method === 'POST') {

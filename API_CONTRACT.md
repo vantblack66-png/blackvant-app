@@ -12,6 +12,9 @@ disahkan live.
 Dokumen ini adalah sumber kebenaran untuk tiga endpoint admin. Jika UI memerlukan
 medan tambahan, kemas kini dokumen ini dahulu sebelum ubah kod.
 
+> Kontrak langganan Auto-Trade $19/bulan (termasuk butang **Subscribe Now**)
+> didokumenkan dalam [`SUBSCRIPTION.md`](SUBSCRIPTION.md).
+
 ---
 
 ## 1. Ringkasan

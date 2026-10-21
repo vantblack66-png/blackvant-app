@@ -8,11 +8,14 @@ Core Node atau Alpha Vault pada kadar **$1.00 = 50 kredit**.
 
 | Endpoint | Kaedah | Tujuan |
 |---|---|---|
-| `https://blackvant.space/api/dodo/checkout` | `POST` | Cipta checkout session (perlu Supabase JWT) |
+| `https://blackvant.space/api/dodo/checkout` | `POST` | Cipta checkout session top-up (perlu Supabase JWT) |
 | `https://blackvant.space/api/dodo/webhook` | `POST` | Terima `payment.succeeded` / `payment.failed` |
+| `https://blackvant.space/api/subscription/checkout` | `POST` | Cipta checkout langganan Auto-Trade $19 (Dodo recurring atau NOWPayments) |
 
 Kod: `functions/api/dodo/checkout.js`, `functions/api/dodo/webhook.js`,
-`functions/api/dodo/_shared.js`.
+`functions/api/dodo/_shared.js`, `functions/api/subscription/checkout.js`.
+
+Kontrak penuh langganan: [`SUBSCRIPTION.md`](SUBSCRIPTION.md).
 
 ## Secrets (Cloudflare Pages)
 
@@ -21,9 +24,10 @@ Kod: `functions/api/dodo/checkout.js`, `functions/api/dodo/webhook.js`,
 | `DODO_API_KEY` | API key Dodo (server sahaja) |
 | `DODO_WEBHOOK_SECRET` | `whsec_...` dari endpoint webhook |
 | `DODO_PRODUCT_ID` | `pdt_0Nq9oGdUowcDpP4XLBmDt` (PWYW, minimum $2) |
+| `DODO_SUBSCRIPTION_PRODUCT_ID` | Produk recurring $19/bulan untuk Auto-Trade (pilihan; jika tiada, endpoint langganan guna NOWPayments) |
 | `SUPABASE_URL` | `https://vsywpsnhxiqomtpywvtr.supabase.co` |
 | `SUPABASE_ANON_KEY` | Untuk sahkan JWT pengguna |
-| `SUPABASE_SERVICE_ROLE_KEY` | Untuk `dodo_topup()` sahaja |
+| `SUPABASE_SERVICE_ROLE_KEY` | Untuk `dodo_topup()` dan `activate_auto_trade_subscription()` |
 
 Jangan letak mana-mana nilai ini dalam frontend atau log.
 
@@ -50,6 +54,45 @@ Peraturan:
   { "user_id": "<uuid>", "amount_usd": "2.00", "source": "blackvant" }
   ```
 - Respons: `{ "checkout_url": "...", "session_id": "..." }`.
+
+## Langganan Auto-Trade ($19 / 30 hari)
+
+`POST /api/subscription/checkout` memilih penyedia secara automatik:
+
+1. Jika `DODO_SUBSCRIPTION_PRODUCT_ID` diset, cipta checkout dengan produk
+   recurring tersebut:
+
+   ```json
+   {
+     "product_cart": [{ "product_id": "pdt_...", "quantity": 1 }],
+     "customer": { "email": "user@example.com" },
+     "billing_currency": "USD",
+     "subscription_data": { "trial_period_days": 0 },
+     "metadata": {
+       "user_id": "<uuid>",
+       "plan": "real_trading",
+       "kind": "subscription",
+       "amount_usd": "19.00",
+       "days": "30"
+     }
+   }
+   ```
+
+   Jangan hantar `amount` dalam `product_cart` untuk produk recurring. Harga
+   mesti ditetapkan pada produk Dodo ($19.00, setiap bulan). Pastikan
+   `subscription_period` lebih panjang daripada `payment_frequency` supaya
+   langganan renew, bukan luput selepas satu bayaran.
+
+2. Jika produk subscription tiada, endpoint memanggil Worker NOWPayments dan
+   memulangkan `checkout_url` invoice $19 (akses 30 hari, bayar semula selepas
+   tamat).
+
+Webhook Dodo:
+
+- `payment.succeeded` dengan metadata `kind=subscription` → aktifkan 30 hari.
+- `subscription.renewed` → aktifkan 30 hari menggunakan `data.payment_id`.
+- Kedua-dua laluan idempotent per `payment_id`; bayaran < $19 ditolak.
+- Top-up biasa masih melalui `dodo_topup()` dan tidak terjejas.
 
 ## Webhook
 
@@ -179,6 +222,7 @@ Set secrets (production):
 npx wrangler pages secret put DODO_API_KEY --project-name blackvant
 npx wrangler pages secret put DODO_WEBHOOK_SECRET --project-name blackvant
 npx wrangler pages secret put DODO_PRODUCT_ID --project-name blackvant
+npx wrangler pages secret put DODO_SUBSCRIPTION_PRODUCT_ID --project-name blackvant
 npx wrangler pages secret put SUPABASE_URL --project-name blackvant
 npx wrangler pages secret put SUPABASE_ANON_KEY --project-name blackvant
 npx wrangler pages secret put SUPABASE_SERVICE_ROLE_KEY --project-name blackvant

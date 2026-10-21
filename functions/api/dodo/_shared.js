@@ -157,8 +157,26 @@ export function parseUsdAmount(value, { min = 2 } = {}) {
   return { ok: true, usd: normalized, cents };
 }
 
-function isUuid(value) {
+export function isUuid(value) {
   return typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+}
+
+/**
+ * Metadata penanda langganan Auto-Trade. Ditetapkan oleh server semasa
+ * checkout; JANGAN percaya medan ini daripada body yang tidak ditandatangani.
+ */
+export function isSubscriptionMetadata(metadata = {}) {
+  if (!metadata || typeof metadata !== 'object') return false;
+  const kind = String(metadata.kind || '').trim().toLowerCase();
+  const plan = String(metadata.plan || '').trim().toLowerCase();
+  return kind === 'subscription' || plan === 'real_trading' || plan === 'real-trading';
+}
+
+/** Hari akses langganan; default 30, dihadkan 1–366 seperti constraint DB. */
+export function subscriptionDays(metadata = {}, fallback = 30) {
+  const raw = Number(metadata?.days);
+  if (!Number.isFinite(raw)) return fallback;
+  return Math.min(366, Math.max(1, Math.trunc(raw)));
 }
 
 /**

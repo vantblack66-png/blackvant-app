@@ -60,6 +60,47 @@ export async function createSubscriptionInvoice(): Promise<InvoiceResult> {
   return requestInvoice({ package: 'premium' });
 }
 
+export interface SubscriptionCheckoutResult {
+  checkout_url?: string;
+  provider?: 'dodo' | 'nowpayments';
+  mode?: 'recurring' | 'one_time';
+  error?: string;
+}
+
+/**
+ * Checkout langganan Auto-Trade melalui endpoint same-origin
+ * `POST /api/subscription/checkout`. Endpoint memilih Dodo (langganan
+ * berulang) atau NOWPayments (invoice 30 hari) di pelayan.
+ */
+export async function createSubscriptionCheckout(): Promise<SubscriptionCheckoutResult> {
+  if (!supabase) return { error: 'not_configured' };
+
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) return { error: 'unauthorized' };
+
+  try {
+    const res = await fetch('/api/subscription/checkout', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: '{}',
+    });
+
+    const json = (await res.json().catch(() => ({}))) as SubscriptionCheckoutResult;
+    if (!res.ok || !json.checkout_url) return { error: json.error ?? 'checkout_failed' };
+    return {
+      checkout_url: json.checkout_url,
+      provider: json.provider,
+      mode: json.mode,
+    };
+  } catch {
+    return { error: 'network' };
+  }
+}
+
 export interface DodoCheckoutResult {
   checkout_url?: string;
   error?: string;

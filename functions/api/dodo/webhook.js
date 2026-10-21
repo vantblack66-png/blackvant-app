@@ -14,12 +14,109 @@
 
 import {
   extractDodoPayment,
+  isSubscriptionMetadata,
+  isUuid,
   json,
   lookupUserIdByEmail,
   preflight,
+  roundMoney,
+  subscriptionDays,
   supabaseRpc,
   verifyDodoSignature,
 } from './_shared.js';
+
+const SUBSCRIPTION_USD = 19;
+const SUBSCRIPTION_DAYS = 30;
+
+async function resolveSubscriptionUser(env, metadata, email) {
+  for (const key of ['user_id', 'userId', 'supabase_user_id']) {
+    if (isUuid(metadata?.[key])) return metadata[key];
+  }
+  return lookupUserIdByEmail(
+    env,
+    String(email || '').trim().toLowerCase() || null,
+  );
+}
+
+async function activateSubscription(env, userId, paymentId, amountUsd, days, metadata) {
+  const result = await supabaseRpc(env, 'activate_auto_trade_subscription', {
+    p_user_id: userId,
+    p_payment_id: paymentId,
+    p_days: days,
+    p_amount_usd: amountUsd,
+    p_metadata: { ...metadata, provider: 'dodo' },
+  });
+
+  if (!result.ok) return { ok: false, status: result.status };
+
+  const row = Array.isArray(result.data) ? result.data[0] : result.data;
+  return {
+    ok: true,
+    until: row?.out_expires_at ?? null,
+    activated: row?.out_activated === true,
+  };
+}
+
+/**
+ * `subscription.renewed` — setiap bayaran berulang. `payment_id` ialah ID
+ * bayaran yang memperbaharui langganan; gunakan ID yang sama dengan
+ * `payment.succeeded` supaya RPC idempotent tidak memanjangkan dua kali.
+ */
+async function handleSubscriptionRenewed(env, data, origin) {
+  const metadata = data?.metadata && typeof data.metadata === 'object' ? data.metadata : {};
+  const paymentId = String(data?.payment_id || '').trim();
+  if (!paymentId) {
+    return json({ ok: true, ignored: 'missing_payment_id' }, 200, origin);
+  }
+
+  const amountCents = Number(data?.recurring_pre_tax_amount);
+  const amountUsd = Number.isFinite(amountCents) && amountCents > 0
+    ? roundMoney(amountCents / 100)
+    : SUBSCRIPTION_USD;
+
+  if (amountUsd + 0.009 < SUBSCRIPTION_USD) {
+    return json({ ok: true, ignored: 'below_subscription_price' }, 200, origin);
+  }
+
+  const userId = await resolveSubscriptionUser(env, metadata, data?.customer?.email);
+  if (!userId) {
+    return json({ ok: true, ignored: 'unknown_user' }, 200, origin);
+  }
+
+  const result = await activateSubscription(
+    env,
+    userId,
+    paymentId,
+    amountUsd,
+    subscriptionDays(metadata, SUBSCRIPTION_DAYS),
+    {
+      event: 'subscription.renewed',
+      subscription_id: String(data?.subscription_id || '').slice(0, 160) || null,
+      next_billing_date: data?.next_billing_date ?? null,
+    },
+  );
+
+  if (!result.ok) {
+    console.error('dodo_subscription_renewal_failed', {
+      payment_id: paymentId.slice(0, 80),
+      status: result.status,
+    });
+    return json({ error: 'subscription_failed' }, 500, origin);
+  }
+
+  return json(
+    {
+      ok: true,
+      subscription: true,
+      renewed: true,
+      activated: result.activated,
+      until: result.until,
+      payment_id: paymentId,
+    },
+    200,
+    origin,
+  );
+}
 
 export async function onRequestOptions({ request }) {
   return preflight(request.headers.get('Origin') || '');
@@ -42,11 +139,17 @@ export async function onRequestPost({ request, env }) {
   }
 
   if (body?.type !== 'payment.succeeded') {
+    if (String(body?.type || '') === 'subscription.renewed') {
+      const renewal = body.data && typeof body.data === 'object' ? body.data : {};
+      return handleSubscriptionRenewed(env, renewal, origin);
+    }
     return json({ ok: true, ignored: String(body?.type || 'unknown') }, 200, origin);
   }
 
   const data = body.data && typeof body.data === 'object' ? body.data : {};
   const metadata = data.metadata && typeof data.metadata === 'object' ? data.metadata : {};
+  const isSubscription =
+    isSubscriptionMetadata(metadata) || Boolean(String(data.subscription_id || '').trim());
   const parsed = extractDodoPayment(data, metadata);
 
   if (!parsed.ok) {
@@ -70,6 +173,52 @@ export async function onRequestPost({ request, env }) {
     // Return 200 so Dodo does not retry forever. The payment can be
     // reconciled manually/replayed after the user mapping is fixed.
     return json({ ok: true, ignored: 'unknown_user' }, 200, origin);
+  }
+
+  if (isSubscription) {
+    if (parsed.amountUsd + 0.009 < SUBSCRIPTION_USD) {
+      console.warn('dodo_subscription_amount_rejected', {
+        payment_id: parsed.paymentId.slice(0, 80),
+        amount_usd: parsed.amountUsd,
+      });
+      return json({ error: 'invalid_subscription_amount' }, 422, origin);
+    }
+
+    const subscription = await activateSubscription(
+      env,
+      userId,
+      parsed.paymentId,
+      parsed.amountUsd,
+      subscriptionDays(metadata, SUBSCRIPTION_DAYS),
+      {
+        event: 'payment.succeeded',
+        order_id: metadata.order_id ?? null,
+        subscription_id:
+          String(data.subscription_id || metadata.subscription_id || '').slice(0, 160) || null,
+      },
+    );
+
+    if (!subscription.ok) {
+      console.error('dodo_subscription_activation_failed', {
+        payment_id: parsed.paymentId.slice(0, 80),
+        status: subscription.status,
+      });
+      return json({ error: 'subscription_failed' }, 500, origin);
+    }
+
+    return json(
+      {
+        ok: true,
+        subscription: true,
+        payment_id: parsed.paymentId,
+        amount_usd: parsed.amountUsd,
+        until: subscription.until,
+        activated: subscription.activated,
+        duplicate: subscription.activated === false,
+      },
+      200,
+      origin,
+    );
   }
 
   const result = await supabaseRpc(env, 'dodo_topup', {

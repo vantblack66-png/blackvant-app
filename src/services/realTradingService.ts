@@ -9,7 +9,7 @@
 
 import type { User } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
-import { createSubscriptionInvoice } from './paymentService';
+import { createSubscriptionCheckout, createSubscriptionInvoice } from './paymentService';
 import type { AssetSymbol } from '../types/market';
 import type { BotStrategy } from '../hooks/useActiveBot';
 
@@ -179,9 +179,13 @@ export async function getSubscriptionCheckoutUrl(
     }
   }
 
+  const checkout = await createSubscriptionCheckout();
+  if (checkout.checkout_url) return { url: checkout.checkout_url };
+
+  // Fallback semasa rollout: Worker lama masih menyokong invoice `premium`.
   const invoice = await createSubscriptionInvoice();
   if (invoice.invoice_url) return { url: invoice.invoice_url };
-  return { error: invoice.error ?? 'checkout_unavailable' };
+  return { error: checkout.error ?? invoice.error ?? 'checkout_unavailable' };
 }
 
 function isValidBinanceKey(value: string): boolean {
