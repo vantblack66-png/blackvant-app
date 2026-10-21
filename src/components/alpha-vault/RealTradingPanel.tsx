@@ -23,6 +23,7 @@ import type { AssetSymbol } from '../../types/market';
 import {
   getSubscriptionCheckoutUrl,
   hasRealTradingBackend,
+  isDemoApiKey,
   payAutoTradeFees,
   REAL_TRADE_FEE_CREDITS,
   type AutoTradePosition,
@@ -131,6 +132,7 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
   const [feePaying, setFeePaying] = useState(false);
   const [feeError, setFeeError] = useState<'insufficient_vant_reserve' | 'unknown' | null>(null);
   const [feePaid, setFeePaid] = useState(0);
+  const demoKey = isDemoApiKey(apiKey);
 
   const [strategy, setStrategy] = useState<'safe_haven' | 'momentum_scalper' | 'degen_alpha'>(
     'safe_haven',
@@ -185,7 +187,8 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
 
   const realPnl = previewPosition ? previewPnl : livePnl;
   const hasPosition = positions.length > 0 || previewPosition !== null;
-  const isPreview = connection?.mode === 'preview';
+  const isDemo = connection?.mode === 'demo';
+  const isPreview = connection?.mode === 'preview' || isDemo;
   const canStartPreview = isPreview && !hasPosition;
 
   const errorText = (code: PanelError): string => {
@@ -639,7 +642,7 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
 
           <button
             type="submit"
-            disabled={connecting || !apiKey.trim() || !secretKey.trim()}
+            disabled={connecting || !apiKey.trim() || (!demoKey && !secretKey.trim())}
             className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-accent-primary py-2.5 text-sm font-semibold text-bg-base shadow-[0_10px_30px_-14px_rgba(255,184,0,0.8)] transition-all hover:bg-accent-hover hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {connecting ? (
@@ -653,6 +656,13 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
           <p className="mt-3 flex items-start gap-1.5 text-[10px] leading-relaxed text-text-tertiary">
             <ShieldCheck size={12} className="mt-0.5 shrink-0" />
             {t('realTrading.connect.security')}
+          </p>
+
+          <p className="mt-2 rounded-lg border border-dashed border-accent-primary/25 bg-accent-primary/[0.04] px-3 py-2 text-[10px] leading-relaxed text-text-tertiary">
+            For Founder testing: use{' '}
+            <code className="rounded bg-accent-primary/10 px-1 py-0.5 font-mono text-accent-primary">
+              DEMO-123
+            </code>
           </p>
 
           {!hasRealTradingBackend() && (
@@ -730,9 +740,9 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
               <p className="flex items-center gap-1.5 text-xs font-semibold text-text-primary">
                 <span className="h-1.5 w-1.5 rounded-full bg-up animate-pulse-soft motion-reduce:animate-none" />
                 {t('realTrading.connect.connected')}
-                {connection.mode === 'preview' && (
+                {connection.mode !== 'live' && (
                   <span className="rounded-full border border-accent-primary/30 bg-accent-primary/10 px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wider text-accent-primary">
-                    Preview
+                    {isDemo ? 'Demo' : 'Preview'}
                   </span>
                 )}
               </p>

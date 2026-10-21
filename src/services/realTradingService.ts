@@ -57,8 +57,8 @@ export interface ExchangeConnection {
   exchange: 'binance';
   apiKeyMasked: string;
   connectedAt: string;
-  /** `preview` = tiada backend trading dikonfigurasi; tiada order sebenar */
-  mode: 'live' | 'preview';
+  /** `preview` = tiada backend trading dikonfigurasi; `demo` = founder test mode */
+  mode: 'live' | 'preview' | 'demo';
 }
 
 export interface RealTradePosition {
@@ -204,6 +204,11 @@ export async function getSubscriptionCheckoutUrl(
 
 function isValidBinanceKey(value: string): boolean {
   return /^[A-Za-z0-9]{16,128}$/.test(value);
+}
+
+/** Demo key khas Founder — `DEMO-…` tidak pernah dihantar ke backend. */
+export function isDemoApiKey(apiKey: string): boolean {
+  return /^DEMO-/i.test(apiKey.trim());
 }
 
 export function maskApiKey(apiKey: string): string {
@@ -409,6 +414,19 @@ export async function connectExchange(
 ): Promise<{ connection?: ExchangeConnection; error?: RealTradingErrorCode }> {
   const key = apiKey.trim();
   const secret = secretKey.trim();
+
+  // Founder demo mode — simulate a secure connection without touching the backend.
+  if (isDemoApiKey(key)) {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    return {
+      connection: {
+        exchange: 'binance',
+        apiKeyMasked: maskApiKey(key),
+        connectedAt: new Date().toISOString(),
+        mode: 'demo',
+      },
+    };
+  }
 
   if (!isValidBinanceKey(key) || !isValidBinanceKey(secret)) {
     return { error: 'invalid_credentials' };
