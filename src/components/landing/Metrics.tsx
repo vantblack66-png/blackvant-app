@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { Gauge, Globe2, Info, ShieldCheck, Target } from 'lucide-react';
+import { useLangStore } from '../../store/useLangStore';
 import { SectionHeading } from './SectionHeading';
 import { fadeUp, staggerContainer, VIEWPORT } from './motion';
 
@@ -7,46 +8,36 @@ const METRICS = [
   {
     index: '01',
     icon: Globe2,
-    eyebrow: 'TAM',
+    key: 'tam',
     value: '$120B',
     suffix: '+',
-    label: 'Global fintech market',
-    description:
-      'A category-defining opportunity still running on fragmented data and manual workflows.',
   },
   {
     index: '02',
     icon: Gauge,
-    eyebrow: 'Latency',
+    key: 'latency',
     value: '< 50',
     suffix: 'ms',
-    label: 'AI execution',
-    description:
-      'From signal generation to order routing, measured end-to-end on production infrastructure.',
   },
   {
     index: '03',
     icon: Target,
-    eyebrow: 'Accuracy',
+    key: 'accuracy',
     value: '87.4',
     suffix: '%',
-    label: 'Predictive win rate',
-    description:
-      'Backtested across 24 months of multi-asset market data and multiple volatility regimes.',
   },
   {
     index: '04',
     icon: ShieldCheck,
-    eyebrow: 'Security',
+    key: 'security',
     value: 'SOC 2',
-    suffix: ' & GDPR',
-    label: 'Bank-grade posture',
-    description:
-      'Zero-trust controls, end-to-end encryption, and immutable audit trails for every action.',
+    suffixKey: 'landing.metrics.security.suffix',
   },
 ];
 
 export function Metrics() {
+  const { t } = useLangStore();
+
   return (
     <section id="traction" className="relative scroll-mt-24 border-t border-white/[0.06]">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
@@ -57,9 +48,9 @@ export function Metrics() {
       <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24 lg:py-28">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <SectionHeading
-            eyebrow="Proof of traction"
-            title="The numbers behind the signal."
-            description="A capital-efficient engine built for the scale of global markets — and the scrutiny of institutional capital."
+            eyebrow={t('landing.metrics.eyebrow')}
+            title={t('landing.metrics.title')}
+            description={t('landing.metrics.description')}
           />
           <motion.p
             initial={{ opacity: 0, y: 16 }}
@@ -68,7 +59,7 @@ export function Metrics() {
             transition={{ duration: 0.7, delay: 0.15 }}
             className="shrink-0 font-display text-[10px] uppercase tracking-[0.22em] text-white/35 lg:pb-2"
           >
-            Built for scale · Designed for trust
+            {t('landing.metrics.badge')}
           </motion.p>
         </div>
 
@@ -81,7 +72,7 @@ export function Metrics() {
         >
           {METRICS.map((metric) => (
             <motion.article
-              key={metric.eyebrow}
+              key={metric.key}
               variants={fadeUp}
               whileHover={{ y: -4 }}
               transition={{ duration: 0.35, ease: 'easeOut' }}
@@ -106,25 +97,27 @@ export function Metrics() {
               </div>
 
               <p className="relative mt-7 text-[10px] font-medium uppercase tracking-[0.2em] text-white/45">
-                {metric.eyebrow}
+                {t(`landing.metrics.${metric.key}.eyebrow`)}
               </p>
 
               <p
                 className={`relative mt-2 font-semibold tracking-[-0.03em] text-text-primary ${
-                  metric.eyebrow === 'Security'
+                  metric.key === 'security'
                     ? 'text-[1.7rem] leading-tight sm:text-[1.8rem]'
                     : 'text-[2.35rem] leading-none'
                 }`}
               >
                 {metric.value}
-                <span className="text-accent-primary">{metric.suffix}</span>
+                <span className="text-accent-primary">
+                  {metric.suffixKey ? t(metric.suffixKey) : metric.suffix}
+                </span>
               </p>
 
               <h3 className="relative mt-3 text-[13px] font-medium text-white/75">
-                {metric.label}
+                {t(`landing.metrics.${metric.key}.label`)}
               </h3>
               <p className="relative mt-2 text-[12px] leading-relaxed text-white/50">
-                {metric.description}
+                {t(`landing.metrics.${metric.key}.description`)}
               </p>
             </motion.article>
           ))}
@@ -138,8 +131,7 @@ export function Metrics() {
           className="mt-5 flex items-start gap-2 text-[10px] leading-relaxed text-white/40"
         >
           <Info size={12} className="mt-0.5 shrink-0" />
-          Illustrative performance metrics. Backtested results are not indicative of future
-          performance and do not constitute a guarantee of returns.
+          {t('landing.metrics.disclaimer')}
         </motion.p>
       </div>
     </section>

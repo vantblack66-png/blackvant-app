@@ -6,6 +6,7 @@
 
 import { zhOverrides } from './zh';
 import { esOverrides } from './es';
+import { landingId, landingEn, landingZh, landingEs } from './landing';
 
 const id = {
     // App metadata
@@ -188,97 +189,7 @@ const id = {
     },
 
     // Landing page (publik)
-    landing: {
-      nav: {
-        features: 'Fitur',
-        pricing: 'Harga',
-        affiliate: 'Afiliasi',
-        login: 'Masuk',
-        getStarted: 'Mulai Sekarang',
-        dashboard: 'Ke Dasbor'
-      },
-      invited: 'Anda diundang! Dapatkan 50 kredit gratis.',
-      hero: {
-        tagline: 'Kecerdasan Pasar Berbasis AI',
-        title: 'Signal, not noise.',
-        subtitle: 'Terminal intelijen pribadi untuk trader serius. Data real-time, analisis teknikal, dan insight AI untuk Kripto, Emas, dan Perak.',
-        cta: 'Mulai Gratis',
-        ctaInvited: 'Klaim 50 Kredit & Mulai',
-        secondary: 'Lihat fitur',
-        live: 'LIVE',
-        delayed: 'DELAYED',
-        loading: 'memuat data…',
-        unavailable: 'data tidak tersedia',
-        source: 'Sumber: Binance · PAXG/USDT',
-        updatedAt: 'diperbarui {{time}}'
-      },
-      stats: {
-        assets: '20 aset',
-        assetsLabel: 'Kripto, emas & perak',
-        live: 'Live',
-        liveLabel: 'Umpan data pasar',
-        scan: '24/7',
-        scanLabel: 'Pemindaian pola AI'
-      },
-      features: {
-        eyebrow: 'Fitur',
-        title: 'Dibangun untuk fokus.',
-        subtitle: 'Semua yang Anda butuhkan untuk membaca pasar — tanpa yang berlebihan.',
-        ai: {
-          title: 'Analisis AI',
-          desc: 'Tanya terminal tentang kondisi pasar dan dapatkan jawaban berdasarkan data harga langsung, bukan komentar generik.'
-        },
-        radar: {
-          title: 'Alert Radar',
-          desc: 'Deteksi pola otomatis — breakout, persilangan MACD, RSI ekstrem — dipindai di seluruh aset setiap 30 detik.'
-        },
-        metrics: {
-          title: 'Metrik Langsung',
-          desc: 'RSI, MACD, rata-rata bergerak dan volume, dihitung ulang secara langsung untuk 16 aset pada setiap timeframe.'
-        }
-      },
-      pricing: {
-        eyebrow: 'Harga',
-        title: 'Mulai gratis. Tetap pribadi.',
-        subtitle: 'Akses awal gratis selama kami menyiapkan paket berbayar.',
-        freeTitle: 'Akses Awal',
-        freePrice: 'Gratis',
-        freeDesc: 'Dasbor penuh, tanpa kartu kredit.',
-        freeCta: 'Mulai Gratis',
-        proTitle: 'Pro',
-        proPrice: 'Segera hadir',
-        proDesc: 'AI tanpa batas, alert prioritas, dan banyak lagi.',
-        proCta: 'Gabung daftar tunggu',
-        note: 'Tanpa kartu kredit. Data Anda tetap milik Anda.',
-        currencyNote: 'Harga dalam USD'
-      },
-      affiliate: {
-        eyebrow: 'Afiliasi',
-        title: 'Kongsi signal. Kumpul ganjaran.',
-        desc: 'Bagikan pautan unik Anda. Empat tingkat terbuka apabila rangkaian Anda berkembang — setiap bonus dibayar hanya apabila downline Top-Up.',
-        rewardSignupAmount: '+10',
-        rewardSignupText: 'Kredit apabila rakan Anda mendaftar.',
-        rewardTopupAmount: '+90',
-        rewardTopupText: 'Kredit apabila rakan Anda membuat Top-Up pertama.',
-        rewardCommissionAmount: '$5',
-        rewardCommissionText: 'Komisen Tunai apabila rakan Anda Top-Up $50 atau lebih.',
-        perk1: 'Tautan referral unik di setiap akun',
-        perk2: 'Bonus terbuka pada Top-Up sebenar, bukan pendaftaran',
-        perk3: 'Lencana Founding Affiliate membuka Tier Empire',
-        cta: 'Mulai Jemput Rakan',
-        note: 'Kredit AI dan komisen tunai dibayar hanya apabila downline membuat Top-Up. Pendaftaran sahaja tidak layak.'
-      },
-      footer: {
-        tagline: 'Intelijen pasar pribadi.',
-        product: 'Produk',
-        account: 'Akun',
-        disclaimer: 'Peringatan risiko: Perdagangan kripto, emas dan perak melibatkan risiko kerugian yang besar. BlackVant menyediakan alat analisis, bukan nasihat keuangan.',
-        rights: 'Hak cipta dilindungi.',
-        privacy: 'Privasi',
-        terms: 'Ketentuan',
-        contact: 'Hubungi'
-      }
-    },
+    landing: landingId,
 
     // Treasury (4 dompet)
     treasury: {
@@ -1025,97 +936,7 @@ const en = {
     },
 
     // Landing page (public)
-    landing: {
-      nav: {
-        features: 'Features',
-        pricing: 'Pricing',
-        affiliate: 'Affiliate',
-        login: 'Log In',
-        getStarted: 'Get Started',
-        dashboard: 'Go to Dashboard'
-      },
-      invited: "You've been invited! Get 50 free credits.",
-      hero: {
-        tagline: 'AI-Powered Market Intelligence',
-        title: 'Signal, not noise.',
-        subtitle: 'The private intelligence terminal for serious traders. Real-time data, technical analysis, and AI insights for Crypto, Gold, and Silver.',
-        cta: 'Start for Free',
-        ctaInvited: 'Claim 50 Free Credits & Start',
-        secondary: 'Explore features',
-        live: 'LIVE',
-        delayed: 'DELAYED',
-        loading: 'loading data…',
-        unavailable: 'data unavailable',
-        source: 'Source: Binance · PAXG/USDT',
-        updatedAt: 'updated {{time}}'
-      },
-      stats: {
-        assets: '20 assets',
-        assetsLabel: 'Crypto, gold & silver',
-        live: 'Live',
-        liveLabel: 'Market data feed',
-        scan: '24/7',
-        scanLabel: 'AI pattern scan'
-      },
-      features: {
-        eyebrow: 'Features',
-        title: 'Built for focus.',
-        subtitle: 'Everything you need to read the market — nothing you don’t.',
-        ai: {
-          title: 'AI Analysis',
-          desc: 'Ask the terminal about market conditions and get answers grounded in live price data, not generic commentary.'
-        },
-        radar: {
-          title: 'Radar Alerts',
-          desc: 'Automatic pattern detection — breakouts, MACD crosses, RSI extremes — scanned across all assets every 30 seconds.'
-        },
-        metrics: {
-          title: 'Live Metrics',
-          desc: 'RSI, MACD, moving averages and volume, recalculated in real time for 16 assets on every timeframe.'
-        }
-      },
-      pricing: {
-        eyebrow: 'Pricing',
-        title: 'Start free. Stay private.',
-        subtitle: 'Early access is free while we finish the paid tiers.',
-        freeTitle: 'Early Access',
-        freePrice: 'Free',
-        freeDesc: 'Full dashboard, no card required.',
-        freeCta: 'Start for Free',
-        proTitle: 'Pro',
-        proPrice: 'Coming soon',
-        proDesc: 'Unlimited AI, priority alerts, and more.',
-        proCta: 'Join the waitlist',
-        note: 'No credit card required. Your data stays yours.',
-        currencyNote: 'Prices in USD'
-      },
-      affiliate: {
-        eyebrow: 'Affiliate',
-        title: 'Share the signal. Build an empire.',
-        desc: 'Share your unique invite link. Unlock four tiers as your network grows — every bonus is paid only when your downline tops up.',
-        rewardSignupAmount: '+10',
-        rewardSignupText: 'credits when your friend signs up.',
-        rewardTopupAmount: '+90',
-        rewardTopupText: 'credits when your friend makes their first top-up.',
-        rewardCommissionAmount: '$5',
-        rewardCommissionText: 'cash commission when your friend tops up $50 or more.',
-        perk1: 'Unique referral link on every account',
-        perk2: 'Bonuses unlock on real top-ups, not sign-ups',
-        perk3: 'Founding Affiliate badge unlocks the Empire tier',
-        cta: 'Start Inviting',
-        note: 'AI credits and cash commissions are paid only when your downline makes a Top-Up. Sign-ups alone do not qualify.'
-      },
-      footer: {
-        tagline: 'Private market intelligence.',
-        product: 'Product',
-        account: 'Account',
-        disclaimer: 'Risk warning: Trading crypto, gold and silver involves substantial risk of loss. BlackVant provides analysis tools, not financial advice.',
-        rights: 'All rights reserved.',
-        privacy: 'Privacy',
-        terms: 'Terms',
-        contact: 'Contact'
-      }
-    },
+    landing: landingEn,
 
     // Treasury (4 wallets)
     treasury: {
@@ -1680,7 +1501,38 @@ const en = {
     }
 };
 
-const zh = { ...en, ...zhOverrides };
-const es = { ...en, ...esOverrides };
+/**
+ * Gabungkan terjemahan secara mendalam (deep merge).
+ *
+ * Sebelum ini override ZH/ES hanya menggantikan objek peringkat atas, jadi
+ * kunci bersarang yang belum diterjemah akan hilang dan `t()` memulangkan
+ * key mentah. Deep merge memastikan setiap leaf yang tiada jatuh balik ke EN.
+ */
+function deepMerge<T>(base: T, overrides: unknown): T {
+  if (Array.isArray(base) || Array.isArray(overrides)) {
+    return (overrides === undefined ? base : overrides) as T;
+  }
+
+  if (
+    typeof base === 'object' &&
+    base !== null &&
+    typeof overrides === 'object' &&
+    overrides !== null
+  ) {
+    const result: Record<string, unknown> = { ...(base as Record<string, unknown>) };
+    for (const [key, value] of Object.entries(overrides as Record<string, unknown>)) {
+      result[key] =
+        key in (base as Record<string, unknown>)
+          ? deepMerge((base as Record<string, unknown>)[key], value)
+          : value;
+    }
+    return result as T;
+  }
+
+  return (overrides === undefined ? base : overrides) as T;
+}
+
+const zh = deepMerge({ ...en, landing: landingEn }, { ...zhOverrides, landing: landingZh });
+const es = deepMerge({ ...en, landing: landingEn }, { ...esOverrides, landing: landingEs });
 
 export const translations = { id, en, zh, es };

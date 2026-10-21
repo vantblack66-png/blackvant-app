@@ -12,62 +12,53 @@ import {
   ShieldCheck,
   Workflow,
 } from 'lucide-react';
+import { useLangStore } from '../../store/useLangStore';
 import { SectionHeading } from './SectionHeading';
 import { fadeUp, staggerContainer, VIEWPORT } from './motion';
 
 const PIPELINE = [
-  {
-    step: '01',
-    icon: Radio,
-    title: 'Ingest',
-    description:
-      'Price, order-book, macro and on-chain feeds are normalised into one real-time data fabric.',
-    chip: '12+ live feeds',
-  },
-  {
-    step: '02',
-    icon: BrainCircuit,
-    title: 'Reason',
-    description:
-      'A transformer ensemble and regime detector score every opportunity with calibrated confidence.',
-    chip: '40+ features',
-  },
-  {
-    step: '03',
-    icon: Workflow,
-    title: 'Execute',
-    description:
-      'The risk engine sizes, routes and monitors each order end-to-end, with hard guardrails.',
-    chip: 'Sub-50ms',
-  },
+  { step: '01', icon: Radio, key: 'ingest' },
+  { step: '02', icon: BrainCircuit, key: 'reason' },
+  { step: '03', icon: Workflow, key: 'execute' },
 ];
 
 const SECURITY_LAYERS = [
+  { icon: Fingerprint, key: 'identity' },
+  { icon: LockKeyhole, key: 'encryption' },
+  { icon: Layers, key: 'isolation' },
+  { icon: ScanEye, key: 'observability' },
+];
+
+const COMPLIANCE_KEYS = [
+  'landing.tech.security.compliance.0',
+  'landing.tech.security.compliance.1',
+  'landing.tech.security.compliance.2',
+];
+
+const INTELLIGENCE_STATS = [
+  { labelKey: 'landing.tech.intelligence.stats.marketsLabel', valueKey: 'landing.tech.intelligence.stats.markets' },
+  { labelKey: 'landing.tech.intelligence.stats.signalsLabel', valueKey: 'landing.tech.intelligence.stats.signals' },
+  { labelKey: 'landing.tech.intelligence.stats.coverageLabel', valueKey: 'landing.tech.intelligence.stats.coverage' },
+];
+
+const SECURITY_STATS = [
   {
-    icon: Fingerprint,
-    title: 'Identity',
-    description: 'MFA, least-privilege roles and short-lived service credentials.',
+    labelKey: 'landing.tech.security.stats.atRestLabel',
+    valueKey: 'landing.tech.security.stats.atRestValue',
   },
   {
-    icon: LockKeyhole,
-    title: 'Encryption',
-    description: 'AES-256 at rest and TLS 1.3 in transit. Keys are rotated and isolated.',
+    labelKey: 'landing.tech.security.stats.loggedLabel',
+    valueKey: 'landing.tech.security.stats.loggedValue',
   },
   {
-    icon: Layers,
-    title: 'Isolation',
-    description: 'Tenant-level sandboxes separate data, compute and execution paths.',
-  },
-  {
-    icon: ScanEye,
-    title: 'Observability',
-    description: 'Immutable audit logs capture every access and model decision.',
+    labelKey: 'landing.tech.security.stats.monitoringLabel',
+    valueKey: 'landing.tech.security.stats.monitoringValue',
   },
 ];
 
-const COMPLIANCE = ['SOC 2 Type II ready', 'GDPR aligned', 'ISO 27001 aligned'];
-
 export function TechSecurity() {
+  const { t } = useLangStore();
+
   return (
     <section id="technology" className="relative scroll-mt-24 border-t border-white/[0.06]">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
@@ -77,9 +68,9 @@ export function TechSecurity() {
 
       <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24 lg:py-28">
         <SectionHeading
-          eyebrow="Core technology & security"
-          title="Intelligence at speed. Security without compromise."
-          description="Two systems, one standard: every signal must be explainable, and every action must be verifiable. That is the architecture institutional capital expects."
+          eyebrow={t('landing.tech.eyebrow')}
+          title={t('landing.tech.title')}
+          description={t('landing.tech.description')}
         />
 
         <motion.div
@@ -106,22 +97,21 @@ export function TechSecurity() {
             <div className="relative flex items-start justify-between gap-4">
               <div>
                 <p className="font-display text-[9px] uppercase tracking-[0.24em] text-accent-primary/70">
-                  01 / Intelligence
+                  {t('landing.tech.intelligence.kicker')}
                 </p>
                 <div className="mt-4 flex items-center gap-3">
                   <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-accent-primary/25 bg-accent-primary/[0.08] text-accent-primary">
                     <BrainCircuit size={20} strokeWidth={1.6} />
                   </span>
                   <h3 className="text-2xl font-semibold tracking-[-0.025em] text-text-primary">
-                    Neural Market Engine
+                    {t('landing.tech.intelligence.title')}
                   </h3>
                 </div>
               </div>
             </div>
 
             <p className="relative mt-5 max-w-lg text-[13px] leading-relaxed text-white/55">
-              A multi-model ensemble that turns raw market data into explainable,
-              executable signals — not another dashboard of lagging indicators.
+              {t('landing.tech.intelligence.description')}
             </p>
 
             <div className="relative mt-8">
@@ -147,14 +137,14 @@ export function TechSecurity() {
                           <span className="mr-2 font-mono text-[9px] text-white/35">
                             {item.step}
                           </span>
-                          {item.title}
+                          {t(`landing.tech.intelligence.pipeline.${item.key}.title`)}
                         </p>
                         <span className="rounded-full border border-accent-primary/20 bg-accent-primary/[0.06] px-2 py-0.5 font-mono text-[9px] text-accent-primary/90">
-                          {item.chip}
+                          {t(`landing.tech.intelligence.pipeline.${item.key}.chip`)}
                         </span>
                       </div>
                       <p className="mt-1.5 text-[11.5px] leading-relaxed text-white/40">
-                        {item.description}
+                        {t(`landing.tech.intelligence.pipeline.${item.key}.description`)}
                       </p>
                     </div>
                   </li>
@@ -163,17 +153,13 @@ export function TechSecurity() {
             </div>
 
             <div className="relative mt-6 grid grid-cols-3 gap-2 border-t border-white/[0.06] pt-5">
-              {[
-                { label: 'Markets', value: '20+' },
-                { label: 'Signals / day', value: '1.2M' },
-                { label: 'Coverage', value: '24/7' },
-              ].map((stat) => (
-                <div key={stat.label}>
+              {INTELLIGENCE_STATS.map((stat) => (
+                <div key={stat.labelKey}>
                   <p className="font-mono text-[16px] font-medium text-text-primary sm:text-lg">
-                    {stat.value}
+                    {t(stat.valueKey)}
                   </p>
                   <p className="mt-0.5 text-[9px] uppercase tracking-[0.14em] text-white/40">
-                    {stat.label}
+                    {t(stat.labelKey)}
                   </p>
                 </div>
               ))}
@@ -197,14 +183,14 @@ export function TechSecurity() {
             <div className="relative flex items-start justify-between gap-4">
               <div>
                 <p className="font-display text-[9px] uppercase tracking-[0.24em] text-white/45">
-                  02 / Security
+                  {t('landing.tech.security.kicker')}
                 </p>
                 <div className="mt-4 flex items-center gap-3">
                   <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-up/20 bg-up/[0.06] text-up">
                     <ShieldCheck size={20} strokeWidth={1.6} />
                   </span>
                   <h3 className="text-2xl font-semibold tracking-[-0.025em] text-text-primary">
-                    Zero-Trust Architecture
+                    {t('landing.tech.security.title')}
                   </h3>
                 </div>
               </div>
@@ -219,22 +205,23 @@ export function TechSecurity() {
             </div>
 
             <p className="relative mt-5 max-w-lg text-[13px] leading-relaxed text-white/55">
-              No user, service, or network is implicitly trusted. Every request is
-              verified, scoped, and logged before it can touch a position.
+              {t('landing.tech.security.description')}
             </p>
 
             <div className="relative mt-8 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               {SECURITY_LAYERS.map((layer) => (
                 <div
-                  key={layer.title}
+                  key={layer.key}
                   className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3.5 transition-colors duration-300 hover:border-white/[0.12]"
                 >
                   <div className="flex items-center gap-2">
                     <layer.icon size={13} strokeWidth={1.8} className="text-accent-primary/80" />
-                    <p className="text-[11.5px] font-semibold text-text-primary">{layer.title}</p>
+                    <p className="text-[11.5px] font-semibold text-text-primary">
+                      {t(`landing.tech.security.layers.${layer.key}.title`)}
+                    </p>
                   </div>
                   <p className="mt-1.5 text-[11px] leading-relaxed text-white/50">
-                    {layer.description}
+                    {t(`landing.tech.security.layers.${layer.key}.description`)}
                   </p>
                 </div>
               ))}
@@ -242,15 +229,15 @@ export function TechSecurity() {
 
             <div className="relative mt-5 rounded-xl border border-white/[0.06] bg-[#0A0A0F]/60 px-4 py-3.5">
               <p className="text-[9px] uppercase tracking-[0.18em] text-white/35">
-                Trust boundary · every request
+                {t('landing.tech.security.boundary')}
               </p>
               <div className="mt-2.5 flex flex-wrap items-center gap-x-1.5 gap-y-1.5">
-                {['Request', 'Verify', 'Scope', 'Execute', 'Audit'].map((step, index, steps) => (
+                {['step1', 'step2', 'step3', 'step4', 'step5'].map((step, index, steps) => (
                   <span
                     key={step}
                     className="inline-flex items-center gap-1.5 text-[10px] text-white/45"
                   >
-                    {step}
+                    {t(`landing.tech.security.steps.${index}`)}
                     {index < steps.length - 1 && (
                       <ChevronRight size={9} className="text-accent-primary/50" />
                     )}
@@ -260,15 +247,13 @@ export function TechSecurity() {
             </div>
 
             <div className="relative mt-5 grid grid-cols-3 gap-2 border-t border-white/[0.06] pt-5">
-              {[
-                { label: 'At rest', value: 'AES-256' },
-                { label: 'Actions logged', value: '100%' },
-                { label: 'Monitoring', value: '24/7' },
-              ].map((stat) => (
-                <div key={stat.label}>
-                  <p className="font-mono text-[16px] font-medium text-text-primary">{stat.value}</p>
+              {SECURITY_STATS.map((stat) => (
+                <div key={stat.labelKey}>
+                  <p className="font-mono text-[16px] font-medium text-text-primary">
+                    {t(stat.valueKey)}
+                  </p>
                   <p className="mt-0.5 text-[9px] uppercase tracking-[0.14em] text-white/40">
-                    {stat.label}
+                    {t(stat.labelKey)}
                   </p>
                 </div>
               ))}
@@ -276,19 +261,19 @@ export function TechSecurity() {
 
             <div className="relative mt-5 border-t border-white/[0.06] pt-5">
               <div className="flex flex-wrap gap-2">
-                {COMPLIANCE.map((item) => (
+                {COMPLIANCE_KEYS.map((itemKey) => (
                   <span
-                    key={item}
+                    key={itemKey}
                     className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.025] px-2.5 py-1 text-[9px] uppercase tracking-[0.12em] text-white/45"
                   >
                     <FileCheck2 size={10} className="text-accent-primary/70" />
-                    {item}
+                    {t(itemKey)}
                   </span>
                 ))}
               </div>
               <p className="mt-4 flex items-center gap-2 text-[10px] text-white/40">
                 <Database size={11} />
-                Independent penetration testing · Quarterly access reviews
+                {t('landing.tech.security.pentest')}
               </p>
             </div>
           </motion.article>

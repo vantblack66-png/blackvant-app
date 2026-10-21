@@ -6,16 +6,19 @@ import {
   Fingerprint,
   ShieldCheck,
 } from 'lucide-react';
+import { useLangStore } from '../../store/useLangStore';
 import { DashboardMockup } from './DashboardMockup';
 import { fadeUp, staggerContainer, EASE } from './motion';
 
 const TRUST_POINTS = [
-  { icon: ShieldCheck, label: 'SOC 2 ready' },
-  { icon: Fingerprint, label: 'GDPR aligned' },
-  { icon: FileText, label: 'Auditable by design' },
+  { icon: ShieldCheck, labelKey: 'landing.hero.trust.soc2' },
+  { icon: Fingerprint, labelKey: 'landing.hero.trust.gdpr' },
+  { icon: FileText, labelKey: 'landing.hero.trust.auditable' },
 ];
 
 export function Hero() {
+  const { t } = useLangStore();
+
   return (
     <section id="platform" className="relative overflow-hidden">
       {/* Latar: grid halus + cahaya gold */}
@@ -40,7 +43,7 @@ export function Hero() {
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent-primary opacity-60" />
                   <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent-primary" />
                 </span>
-                Private beta · Institutional access
+                {t('landing.hero.badge')}
               </span>
             </motion.div>
 
@@ -48,9 +51,9 @@ export function Hero() {
               variants={fadeUp}
               className="mt-7 text-[2.7rem] font-semibold leading-[0.98] tracking-[-0.045em] text-text-primary sm:text-[3.6rem] lg:text-[3.9rem] xl:text-[4.35rem]"
             >
-              <span className="block">Signal, Not Noise.</span>
+              <span className="block">{t('landing.hero.titleLine1')}</span>
               <span className="text-gold-gradient mt-1 block pb-1">
-                The Future of AI Fintech.
+                {t('landing.hero.titleLine2')}
               </span>
             </motion.h1>
 
@@ -58,8 +61,7 @@ export function Hero() {
               variants={fadeUp}
               className="mt-7 max-w-xl text-pretty text-[15px] leading-relaxed text-white/55 sm:text-[16px]"
             >
-              BlackVant is an institutional-grade AI engine for real-time market
-              intelligence, predictive analytics, and automated trading.
+              {t('landing.hero.lead')}
             </motion.p>
 
             <motion.div variants={fadeUp} className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -67,7 +69,7 @@ export function Hero() {
                 href="#traction"
                 className="group inline-flex items-center justify-center gap-2 rounded-full bg-accent-primary px-6 py-3.5 text-sm font-semibold text-[#07070A] transition-all duration-300 hover:bg-accent-hover hover:shadow-[0_0_38px_-8px_rgba(255,184,0,0.65)]"
               >
-                Explore Pitch Deck
+                {t('landing.hero.ctaPrimary')}
                 <ArrowUpRight
                   size={16}
                   strokeWidth={2.2}
@@ -83,12 +85,12 @@ export function Hero() {
                   strokeWidth={1.8}
                   className="text-white/50 transition-colors group-hover:text-accent-primary"
                 />
-                Request Demo
+                {t('landing.hero.ctaSecondary')}
               </a>
             </motion.div>
 
             <motion.p variants={fadeUp} className="mt-4 text-[11px] text-white/40">
-              Deck shared under NDA · Investor replies within 48 hours
+              {t('landing.hero.note')}
             </motion.p>
 
             <motion.div
@@ -96,9 +98,9 @@ export function Hero() {
               className="mt-10 grid grid-cols-1 gap-3 border-t border-white/[0.07] pt-6 sm:grid-cols-3"
             >
               {TRUST_POINTS.map((point) => (
-                <div key={point.label} className="flex items-center gap-2">
+                <div key={point.labelKey} className="flex items-center gap-2">
                   <point.icon size={14} strokeWidth={1.6} className="shrink-0 text-accent-primary" />
-                  <span className="text-[11px] text-white/60">{point.label}</span>
+                  <span className="text-[11px] text-white/60">{t(point.labelKey)}</span>
                 </div>
               ))}
             </motion.div>

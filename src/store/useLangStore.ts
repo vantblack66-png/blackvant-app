@@ -37,7 +37,7 @@ const resolveKey = (lang: Language, keys: string[]): string | null => {
       return null;
     }
   }
-  return typeof value === 'string' ? value : null;
+  return typeof value === 'string' && value.trim().length > 0 ? value : null;
 };
 
 /** Gantikan {{nama}} dalam teks dengan nilai dari params */

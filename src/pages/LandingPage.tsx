@@ -8,6 +8,7 @@ import { Affiliate } from '../components/landing/Affiliate';
 import { InvestorForm } from '../components/landing/InvestorForm';
 import { LandingFooter } from '../components/landing/LandingFooter';
 import { useSeo } from '../hooks/useSeo';
+import { useLangStore } from '../store/useLangStore';
 
 /**
  * Landing page awam — `/`.
@@ -17,10 +18,11 @@ import { useSeo } from '../hooks/useSeo';
  * `src/components/landing/` supaya mudah diuji dan dikembangkan.
  */
 export const LandingPage: React.FC = () => {
+  const { t } = useLangStore();
+
   useSeo({
-    title: 'BlackVant — Signal, Not Noise. The Future of AI Fintech.',
-    description:
-      'BlackVant is an institutional-grade AI engine for real-time market intelligence, predictive analytics and automated trading. Explore the platform, technology and private round.',
+    title: t('landing.seo.title'),
+    description: t('landing.seo.description'),
     path: '/',
   });
 
@@ -31,7 +33,7 @@ export const LandingPage: React.FC = () => {
           href="#platform"
           className="sr-only z-[60] rounded-full bg-accent-primary px-4 py-2 text-sm font-semibold text-[#07070A] focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
         >
-          Skip to content
+          {t('landing.skipToContent')}
         </a>
 
         <LandingNav />

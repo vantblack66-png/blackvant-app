@@ -83,7 +83,7 @@ export function Affiliate() {
           >
             <Sparkles size={13} className="text-accent-primary" strokeWidth={1.8} />
             <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-accent-primary/90">
-              4-Tier Empire
+              {t('landing.affiliate.badge')}
             </span>
           </motion.div>
         </div>

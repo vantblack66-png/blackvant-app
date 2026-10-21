@@ -1,22 +1,31 @@
 import { ArrowUpRight, Mail } from 'lucide-react';
+import { useLangStore } from '../../store/useLangStore';
 
 const YEAR = new Date().getFullYear();
 
 const PRODUCT_LINKS = [
-  { label: 'Platform', href: '/#platform' },
-  { label: 'Traction', href: '/#traction' },
-  { label: 'Technology', href: '/#technology' },
-  { label: 'Investors', href: '/#investor' },
+  { labelKey: 'landing.footer.links.platform', href: '/#platform' },
+  { labelKey: 'landing.footer.links.traction', href: '/#traction' },
+  { labelKey: 'landing.footer.links.technology', href: '/#technology' },
+  { labelKey: 'landing.footer.links.investors', href: '/#investor' },
 ];
 
 const COMPANY_LINKS = [
-  { label: 'About us', href: '/about' },
-  { label: 'Request a demo', href: 'mailto:support@blackvant.space?subject=BlackVant%20demo%20request' },
-  { label: 'Investor relations', href: 'mailto:support@blackvant.space?subject=BlackVant%20investor%20enquiry' },
-  { label: 'Open terminal', href: '/app' },
+  { labelKey: 'landing.footer.links.aboutUs', href: '/about' },
+  {
+    labelKey: 'landing.footer.links.requestDemo',
+    href: 'mailto:support@blackvant.space?subject=BlackVant%20demo%20request',
+  },
+  {
+    labelKey: 'landing.footer.links.investorRelations',
+    href: 'mailto:support@blackvant.space?subject=BlackVant%20investor%20enquiry',
+  },
+  { labelKey: 'landing.footer.links.openTerminal', href: '/app' },
 ];
 
 export function LandingFooter() {
+  const { t } = useLangStore();
+
   return (
     <footer className="relative overflow-hidden border-t border-white/[0.06]">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
@@ -26,7 +35,7 @@ export function LandingFooter() {
       <div className="mx-auto max-w-7xl px-5 pt-16 sm:px-8 sm:pt-20">
         <div className="grid gap-10 md:grid-cols-[1.5fr_1fr_1fr] lg:gap-16">
           <div>
-            <a href="/" className="inline-flex items-center gap-2.5" aria-label="BlackVant home">
+            <a href="/" className="inline-flex items-center gap-2.5" aria-label={t('landing.nav.home')}>
               <img
                 src="/branding/logo-mark-160.webp"
                 alt=""
@@ -42,8 +51,7 @@ export function LandingFooter() {
             </a>
 
             <p className="mt-5 max-w-sm text-[13px] leading-relaxed text-white/50">
-              Institutional-grade AI for real-time market intelligence, predictive
-              analytics and automated execution.
+              {t('landing.footer.description')}
             </p>
 
             <a
@@ -60,23 +68,23 @@ export function LandingFooter() {
                 <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent-primary" />
               </span>
               <span className="text-[9px] uppercase tracking-[0.16em] text-white/45">
-                Private beta · Accepting strategic partners
+                {t('landing.footer.beta')}
               </span>
             </div>
           </div>
 
           <div>
             <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-white/40">
-              Platform
+              {t('landing.footer.platform')}
             </p>
             <ul className="mt-4 space-y-2.5">
               {PRODUCT_LINKS.map((link) => (
-                <li key={link.label}>
+                <li key={link.labelKey}>
                   <a
                     href={link.href}
                     className="text-[12px] text-white/55 transition-colors hover:text-text-primary"
                   >
-                    {link.label}
+                    {t(link.labelKey)}
                   </a>
                 </li>
               ))}
@@ -85,16 +93,16 @@ export function LandingFooter() {
 
           <div>
             <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-white/40">
-              Company
+              {t('landing.footer.company')}
             </p>
             <ul className="mt-4 space-y-2.5">
               {COMPANY_LINKS.map((link) => (
-                <li key={link.label}>
+                <li key={link.labelKey}>
                   <a
                     href={link.href}
                     className="inline-flex items-center gap-1 text-[12px] text-white/55 transition-colors hover:text-text-primary"
                   >
-                    {link.label}
+                    {t(link.labelKey)}
                     <ArrowUpRight size={11} className="text-white/20" />
                   </a>
                 </li>
@@ -106,33 +114,28 @@ export function LandingFooter() {
         <div id="disclaimer" className="mt-12 scroll-mt-24 border-t border-white/[0.06] pt-6">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
             <p className="max-w-3xl text-[10px] leading-relaxed text-white/40">
-              Risk disclosure: BlackVant provides market intelligence software, not
-              investment advice. Trading digital assets, commodities and derivatives
-              involves substantial risk of loss. Performance metrics shown are
-              illustrative, based on backtests, and are not a guarantee of future
-              results. Nothing on this page constitutes an offer to sell or a
-              solicitation to buy securities.
+              {t('landing.footer.riskDisclosure')}
             </p>
             <a
               href="#top"
               className="inline-flex shrink-0 items-center gap-1.5 text-[10px] uppercase tracking-[0.14em] text-white/40 transition-colors hover:text-accent-primary"
             >
-              Back to top
+              {t('landing.footer.backToTop')}
               <ArrowUpRight size={12} />
             </a>
           </div>
 
           <div className="mt-6 flex flex-col gap-3 border-t border-white/[0.05] pt-5 text-[10px] text-white/35 sm:flex-row sm:items-center sm:justify-between">
-            <p>© {YEAR} BlackVant. All rights reserved.</p>
+            <p>© {YEAR} BlackVant. {t('landing.footer.rights')}</p>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
               <a href="/privacy" className="transition-colors hover:text-white/60">
-                Privacy
+                {t('landing.footer.privacy')}
               </a>
               <a href="/terms" className="transition-colors hover:text-white/60">
-                Terms
+                {t('landing.footer.terms')}
               </a>
               <a href="#disclaimer" className="transition-colors hover:text-white/60">
-                Risk disclosure
+                {t('landing.footer.risk')}
               </a>
             </div>
           </div>

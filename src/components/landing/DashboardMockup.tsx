@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowUpRight, BrainCircuit, ShieldCheck, Zap } from 'lucide-react';
+import { useLangStore } from '../../store/useLangStore';
 import { EASE } from './motion';
 import { LiveHeroChart } from './LiveHeroChart';
 
@@ -9,6 +10,7 @@ import { LiveHeroChart } from './LiveHeroChart';
  * Semua angka adalah simulasi dan dilabel sedemikian.
  */
 export function DashboardMockup() {
+  const { t } = useLangStore();
   const [confidence, setConfidence] = useState(87.4);
 
   useEffect(() => {
@@ -51,12 +53,16 @@ export function DashboardMockup() {
               <ArrowUpRight size={14} strokeWidth={2} />
             </span>
             <div>
-              <p className="text-[9px] uppercase tracking-[0.16em] text-white/35">AI signal</p>
-              <p className="text-[11px] font-semibold text-text-primary">BUY · XAU/USD</p>
+              <p className="text-[9px] uppercase tracking-[0.16em] text-white/35">
+                {t('landing.dashboard.aiSignal')}
+              </p>
+              <p className="text-[11px] font-semibold text-text-primary">
+                {t('landing.dashboard.buy')} · {t('landing.dashboard.pair')}
+              </p>
             </div>
           </div>
           <div className="mt-2.5 flex items-center justify-between gap-6 border-t border-white/[0.06] pt-2">
-            <span className="text-[9px] text-white/35">Confidence</span>
+            <span className="text-[9px] text-white/35">{t('landing.dashboard.confidence')}</span>
             <span className="font-mono text-[10px] text-accent-primary">{confidenceLabel}</span>
           </div>
         </motion.div>
@@ -78,7 +84,9 @@ export function DashboardMockup() {
             <Zap size={13} strokeWidth={2} />
           </span>
           <div>
-            <p className="text-[9px] uppercase tracking-[0.16em] text-white/35">Execution</p>
+            <p className="text-[9px] uppercase tracking-[0.16em] text-white/35">
+              {t('landing.dashboard.execution')}
+            </p>
             <p className="font-mono text-[12px] font-semibold text-text-primary">
               42<span className="text-[9px] text-white/40">ms</span>
             </p>
@@ -105,7 +113,7 @@ export function DashboardMockup() {
 
           <div
             role="img"
-            aria-label="Illustrative BlackVant terminal showing a BUY signal for gold, 87.4 percent model confidence and 42 millisecond execution latency"
+            aria-label={t('landing.dashboard.ariaLabel')}
             className="overflow-hidden rounded-[20px] border border-white/[0.08] bg-[#09090E]"
           >
             {/* Bar tetingkap */}
@@ -117,15 +125,15 @@ export function DashboardMockup() {
                   <span className="h-1.5 w-1.5 rounded-full bg-white/15" />
                 </span>
                 <span className="ml-1 hidden font-display text-[9px] uppercase tracking-[0.2em] text-white/45 sm:inline">
-                  BlackVant / Neural Terminal
+                  {t('landing.dashboard.terminalFull')}
                 </span>
                 <span className="font-display text-[9px] uppercase tracking-[0.2em] text-white/45 sm:hidden">
-                  Neural Terminal
+                  {t('landing.dashboard.terminalShort')}
                 </span>
               </div>
               <span className="flex items-center gap-1.5 rounded-full border border-up/20 bg-up/[0.07] px-2 py-0.5 text-[8px] font-medium uppercase tracking-[0.16em] text-up">
                 <span className="h-1 w-1 animate-pulse-soft rounded-full bg-up" />
-                Live
+                {t('landing.dashboard.live')}
               </span>
             </div>
 
@@ -134,7 +142,7 @@ export function DashboardMockup() {
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="text-[9px] uppercase tracking-[0.18em] text-white/35">
-                    Portfolio intelligence
+                    {t('landing.dashboard.portfolio')}
                   </p>
                   <p className="mt-2 font-mono text-2xl font-semibold tracking-tight text-text-primary sm:text-[28px]">
                     $2,847,320
@@ -143,7 +151,7 @@ export function DashboardMockup() {
                 </div>
                 <div className="text-right">
                   <p className="font-mono text-[11px] font-medium text-up">+12.4%</p>
-                  <p className="mt-1 text-[9px] text-white/30">30d simulated</p>
+                  <p className="mt-1 text-[9px] text-white/30">{t('landing.dashboard.simulated')}</p>
                 </div>
               </div>
 
@@ -172,7 +180,7 @@ export function DashboardMockup() {
                   </div>
                   <span className="flex items-center gap-1.5 text-[9px] text-white/30">
                     <BrainCircuit size={11} className="text-accent-primary" />
-                    Neural engine v4.2
+                    {t('landing.dashboard.engine')}
                   </span>
                 </div>
               </div>
@@ -180,12 +188,27 @@ export function DashboardMockup() {
               {/* Metrik bawah */}
               <div className="mt-4 grid grid-cols-3 gap-1.5">
                 {[
-                  { label: 'Confidence', value: confidenceLabel, tone: 'text-accent-primary' },
-                  { label: 'Latency', value: '42ms', tone: 'text-text-primary' },
-                  { label: 'Risk', value: 'LOW', tone: 'text-up' },
+                  {
+                    key: 'confidence',
+                    label: t('landing.dashboard.confidence'),
+                    value: confidenceLabel,
+                    tone: 'text-accent-primary',
+                  },
+                  {
+                    key: 'latency',
+                    label: t('landing.dashboard.latency'),
+                    value: '42ms',
+                    tone: 'text-text-primary',
+                  },
+                  {
+                    key: 'risk',
+                    label: t('landing.dashboard.risk'),
+                    value: t('landing.dashboard.riskLow'),
+                    tone: 'text-up',
+                  },
                 ].map((metric) => (
                   <div
-                    key={metric.label}
+                    key={metric.key}
                     className="rounded-lg border border-white/[0.06] bg-white/[0.02] px-2.5 py-2"
                   >
                     <p className="text-[8px] uppercase tracking-[0.14em] text-white/30">
@@ -206,27 +229,27 @@ export function DashboardMockup() {
                   </span>
                   <div className="min-w-0">
                     <p className="truncate text-[10px] font-semibold text-text-primary">
-                      BUY · XAU/USD
+                      {t('landing.dashboard.buy')} · {t('landing.dashboard.pair')}
                     </p>
                     <p className="truncate text-[9px] text-white/35">
-                      Breakout confirmed · 1H
+                      {t('landing.dashboard.breakout')}
                     </p>
                   </div>
                 </div>
                 <div className="shrink-0 text-right">
                   <p className="font-mono text-[10px] text-up">+1.82%</p>
-                  <p className="text-[8px] text-white/30">target</p>
+                  <p className="text-[8px] text-white/30">{t('landing.dashboard.target')}</p>
                 </div>
               </div>
             </div>
 
             <div className="flex items-center justify-between border-t border-white/[0.06] px-4 py-2.5 sm:px-5">
               <span className="text-[8px] text-white/25">
-                Illustrative interface · Simulated figures
+                {t('landing.dashboard.illustrative')}
               </span>
               <span className="flex items-center gap-1 text-[8px] text-white/25">
                 <ShieldCheck size={9} />
-                Zero-trust
+                {t('landing.dashboard.zeroTrust')}
               </span>
             </div>
           </div>

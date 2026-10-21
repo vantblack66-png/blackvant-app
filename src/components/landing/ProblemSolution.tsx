@@ -6,50 +6,51 @@ import {
   TrendingUp,
   X,
 } from 'lucide-react';
+import { useLangStore } from '../../store/useLangStore';
 import { SectionHeading } from './SectionHeading';
 import { fadeUp, staggerContainer, VIEWPORT } from './motion';
 
 const COLUMNS = [
   {
-    tag: 'The problem',
+    tagKey: 'landing.problem.legacy.tag',
     icon: Clock3,
-    title: 'Legacy systems',
-    subtitle: 'Slow. Manual. Opaque.',
-    points: [
-      'Fragmented data across six or more terminals',
-      'Four to six hours of manual analysis every day',
-      'Lagging signals and emotionally driven execution',
-      'Black-box risk with no audit trail',
+    titleKey: 'landing.problem.legacy.title',
+    subtitleKey: 'landing.problem.legacy.subtitle',
+    pointKeys: [
+      'landing.problem.legacy.points.0',
+      'landing.problem.legacy.points.1',
+      'landing.problem.legacy.points.2',
+      'landing.problem.legacy.points.3',
     ],
-    footnote: 'The cost of inaction is alpha leakage.',
+    footnoteKey: 'landing.problem.legacy.footnote',
     tone: 'legacy' as const,
   },
   {
-    tag: 'The solution',
+    tagKey: 'landing.problem.solution.tag',
     icon: BrainCircuit,
-    title: 'BlackVant AI',
-    subtitle: 'Fast. Automated. Data-driven.',
-    points: [
-      'One unified intelligence layer across every market',
-      'Sub-50ms signal-to-execution infrastructure',
-      'Explainable predictions with confidence scoring',
-      'Deterministic risk guardrails on every order',
+    titleKey: 'landing.problem.solution.title',
+    subtitleKey: 'landing.problem.solution.subtitle',
+    pointKeys: [
+      'landing.problem.solution.points.0',
+      'landing.problem.solution.points.1',
+      'landing.problem.solution.points.2',
+      'landing.problem.solution.points.3',
     ],
-    footnote: 'From raw signal to execution in one loop.',
+    footnoteKey: 'landing.problem.solution.footnote',
     tone: 'gold' as const,
   },
   {
-    tag: 'The outcome',
+    tagKey: 'landing.problem.edge.tag',
     icon: TrendingUp,
-    title: 'A structural edge',
-    subtitle: 'Consistent. Measurable. Defensible.',
-    points: [
-      'Faster decisions with less cognitive overhead',
-      'Repeatable process instead of discretionary calls',
-      'Lower drawdown through systematic exposure',
-      '24/7 coverage across global market sessions',
+    titleKey: 'landing.problem.edge.title',
+    subtitleKey: 'landing.problem.edge.subtitle',
+    pointKeys: [
+      'landing.problem.edge.points.0',
+      'landing.problem.edge.points.1',
+      'landing.problem.edge.points.2',
+      'landing.problem.edge.points.3',
     ],
-    footnote: 'Built to compound across market cycles.',
+    footnoteKey: 'landing.problem.edge.footnote',
     tone: 'edge' as const,
   },
 ];
@@ -73,6 +74,8 @@ const TONE = {
 };
 
 export function ProblemSolution() {
+  const { t } = useLangStore();
+
   return (
     <section className="relative scroll-mt-24 border-t border-white/[0.06]">
       <div
@@ -83,9 +86,9 @@ export function ProblemSolution() {
       <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24 lg:py-28">
         <SectionHeading
           align="center"
-          eyebrow="Problem vs solution"
-          title="The market moved on. The tools didn't."
-          description="Institutional markets now move in milliseconds. Most workflows are still anchored to spreadsheets, chat rooms, and yesterday's data. BlackVant replaces that friction with one intelligent system."
+          eyebrow={t('landing.problem.eyebrow')}
+          title={t('landing.problem.title')}
+          description={t('landing.problem.description')}
         />
 
         <motion.div
@@ -99,7 +102,7 @@ export function ProblemSolution() {
             const tone = TONE[column.tone];
             return (
               <motion.article
-                key={column.title}
+                key={column.titleKey}
                 variants={fadeUp}
                 className={`relative flex flex-col overflow-hidden rounded-2xl border p-6 backdrop-blur-md sm:p-7 ${
                   column.tone === 'edge' ? 'md:col-span-2 lg:col-span-1' : ''
@@ -114,7 +117,7 @@ export function ProblemSolution() {
 
                 <div className="flex items-center justify-between gap-4">
                   <span className={`text-[9px] font-medium uppercase tracking-[0.22em] ${tone.tag}`}>
-                    {column.tag}
+                    {t(column.tagKey)}
                   </span>
                   <span
                     className={`flex h-9 w-9 items-center justify-center rounded-lg border ${tone.icon}`}
@@ -124,15 +127,17 @@ export function ProblemSolution() {
                 </div>
 
                 <h3 className="mt-7 text-xl font-semibold tracking-[-0.02em] text-text-primary sm:text-[22px]">
-                  {column.title}
+                  {t(column.titleKey)}
                 </h3>
-                <p className="mt-1.5 text-[12px] font-medium text-white/55">{column.subtitle}</p>
+                <p className="mt-1.5 text-[12px] font-medium text-white/55">
+                  {t(column.subtitleKey)}
+                </p>
 
                 <div className="my-5 h-px bg-white/[0.07]" />
 
                 <ul className="space-y-3.5">
-                  {column.points.map((point) => (
-                    <li key={point} className="flex items-start gap-2.5">
+                  {column.pointKeys.map((pointKey) => (
+                    <li key={pointKey} className="flex items-start gap-2.5">
                       {column.tone === 'legacy' ? (
                         <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-down/[0.08]">
                           <X size={10} strokeWidth={2.5} className="text-down/70" />
@@ -152,7 +157,9 @@ export function ProblemSolution() {
                           />
                         </span>
                       )}
-                      <span className="text-[12.5px] leading-relaxed text-white/55">{point}</span>
+                      <span className="text-[12.5px] leading-relaxed text-white/55">
+                        {t(pointKey)}
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -162,7 +169,7 @@ export function ProblemSolution() {
                     column.tone === 'gold' ? 'text-accent-primary/80' : 'text-white/40'
                   }`}
                 >
-                  {column.footnote}
+                  {t(column.footnoteKey)}
                 </p>
               </motion.article>
             );

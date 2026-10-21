@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
+import { useLangStore } from '../../store/useLangStore';
 
 /** Saiz viewBox — diskalakan oleh CSS, bukan piksel sebenar. */
 const WIDTH = 480;
@@ -88,6 +89,7 @@ function smoothPath(points: Point[]): string {
  * jadi peralihan pada titik reset kekal seamless.
  */
 export function LiveHeroChart() {
+  const { t } = useLangStore();
   const [chart, setChart] = useState<ChartState>(() => ({
     values: generateData(),
     cycle: 0,
@@ -126,7 +128,7 @@ export function LiveHeroChart() {
       className="h-36 w-full overflow-hidden sm:h-40"
       preserveAspectRatio="none"
       role="img"
-      aria-label="Live illustrative gold market chart with simulated price data"
+      aria-label={t('landing.dashboard.chartAria')}
     >
       <defs>
         <linearGradient id="live-hero-area" x1="0" y1="0" x2="0" y2="1">
