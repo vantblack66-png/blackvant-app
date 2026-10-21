@@ -118,6 +118,7 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
 
   const [apiKey, setApiKey] = useState('');
   const [secretKey, setSecretKey] = useState('');
+  const [showApiKey, setShowApiKey] = useState(false);
   const [showSecret, setShowSecret] = useState(false);
   const [error, setError] = useState<PanelError | null>(null);
   const [checkoutPending, setCheckoutPending] = useState(false);
@@ -217,6 +218,7 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
 
     setApiKey('');
     setSecretKey('');
+    setShowApiKey(false);
     setShowSecret(false);
   };
 
@@ -324,11 +326,25 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
   /* ══════════ Paywall — belum subscribe ══════════ */
   if (!entitlement.active) {
     return (
-      <div className="mt-6 overflow-hidden rounded-2xl border border-accent-primary/30 bg-[radial-gradient(120%_120%_at_15%_0%,rgba(255,184,0,0.12),rgba(24,26,32,0.4)_48%,rgba(7,7,10,0.2))]">
-        <div className="p-6 sm:p-8">
-          <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="relative mt-6 overflow-hidden rounded-2xl border border-accent-primary/25 bg-white/[0.025] shadow-[0_30px_90px_-40px_rgba(0,0,0,0.95)] backdrop-blur-2xl">
+        {/* Aura emas + garis halus atas untuk kedalaman glassmorphism */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-28 -top-32 h-80 w-80 rounded-full bg-accent-primary/[0.13] blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-32 -left-24 h-72 w-72 rounded-full bg-accent-primary/[0.06] blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent-primary/60 to-transparent"
+        />
+
+        <div className="relative p-6 sm:p-8">
+          <div className="grid gap-6 lg:grid-cols-[1.4fr_0.6fr] lg:items-center">
             <div className="max-w-xl">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-accent-primary/40 bg-accent-primary/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-accent-primary">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-accent-primary/40 bg-accent-primary/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-accent-primary">
                 <ShieldCheck size={12} strokeWidth={1.8} />
                 {t('realTrading.premium.badge')}
               </span>
@@ -338,75 +354,99 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
               <p className="mt-2 text-sm leading-relaxed text-text-secondary">
                 {t('realTrading.premium.description')}
               </p>
-            </div>
 
-            <div className="shrink-0 rounded-xl border border-accent-primary/25 bg-bg-base/70 px-4 py-3 text-right">
-              <p className="font-mono text-3xl font-semibold text-accent-primary">
-                {t('realTrading.premium.price')}
-              </p>
-              <p className="text-[11px] text-text-tertiary">{t('realTrading.premium.perMonth')}</p>
-              <p className="mt-1 text-[10px] text-text-tertiary">
-                {t('realTrading.premium.status')}:{' '}
-                <span className="font-semibold text-down">
-                  {t('realTrading.premium.inactive')}
-                </span>
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-6 grid gap-2.5 sm:grid-cols-3">
-            {(
-              [
-                ['premium.benefit1', Wallet],
-                ['premium.benefit2', TrendingUp],
-                ['premium.benefit3', ShieldCheck],
-              ] as const
-            ).map(([key, Icon]) => (
-              <div
-                key={key}
-                className="flex items-start gap-2 rounded-lg border border-white/10 bg-bg-base/60 px-3 py-2.5"
-              >
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-up/10 text-up">
-                  <Check size={12} strokeWidth={2.5} />
-                </span>
-                <span className="flex items-center gap-1.5 text-[11px] leading-snug text-text-secondary">
-                  <Icon size={13} strokeWidth={1.5} className="shrink-0 text-accent-primary" />
-                  {t(`realTrading.${key}`)}
-                </span>
+              <div className="mt-5 grid gap-2.5 sm:grid-cols-3">
+                {(
+                  [
+                    ['premium.benefit1', Wallet],
+                    ['premium.benefit2', TrendingUp],
+                    ['premium.benefit3', ShieldCheck],
+                  ] as const
+                ).map(([key, Icon]) => (
+                  <div
+                    key={key}
+                    className="flex items-start gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-3 backdrop-blur-md"
+                  >
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-up/10 text-up">
+                      <Check size={12} strokeWidth={2.5} />
+                    </span>
+                    <span className="flex items-start gap-1.5 text-[11px] leading-snug text-text-secondary">
+                      <Icon
+                        size={13}
+                        strokeWidth={1.5}
+                        className="mt-0.5 shrink-0 text-accent-primary"
+                      />
+                      {t(`realTrading.${key}`)}
+                    </span>
+                  </div>
+                ))}
               </div>
-            ))}
+            </div>
+
+            <div className="relative overflow-hidden rounded-2xl border border-accent-primary/30 bg-bg-base/70 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-xl">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-accent-primary/[0.08] to-transparent"
+              />
+              <div className="relative">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="font-mono text-[9px] uppercase tracking-[0.26em] text-text-tertiary">
+                    {t('realTrading.premium.status')}
+                  </p>
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full border border-accent-primary/25 bg-accent-primary/10 text-accent-primary">
+                    <CreditCard size={12} strokeWidth={1.8} />
+                  </span>
+                </div>
+
+                <p className="mt-4 flex items-end gap-1.5">
+                  <span className="font-mono text-4xl font-semibold tracking-tight text-accent-primary">
+                    {t('realTrading.premium.price')}
+                  </span>
+                  <span className="pb-1 text-[11px] text-text-tertiary">
+                    {t('realTrading.premium.perMonth')}
+                  </span>
+                </p>
+
+                <p className="mt-2 flex items-center gap-1.5 text-[10px] text-text-tertiary">
+                  <span className="h-1.5 w-1.5 rounded-full bg-down/80" />
+                  {t('realTrading.premium.inactive')}
+                </p>
+
+                <button
+                  type="button"
+                  onClick={() => void handleSubscribe()}
+                  disabled={checkoutPending}
+                  className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-accent-primary py-3 text-sm font-semibold text-bg-base shadow-[0_10px_30px_-12px_rgba(255,184,0,0.7)] transition-all hover:bg-accent-hover hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {checkoutPending ? (
+                    <Loader2 size={15} className="animate-spin" />
+                  ) : (
+                    <CreditCard size={15} strokeWidth={1.8} />
+                  )}
+                  {checkoutPending
+                    ? t('realTrading.premium.working')
+                    : t('realTrading.premium.subscribe')}
+                </button>
+
+                <p className="mt-3 text-[10px] leading-relaxed text-text-tertiary">
+                  {t('realTrading.premium.note')}
+                </p>
+
+                {checkoutError && (
+                  <p
+                    role="alert"
+                    className="mt-3 rounded-lg border border-down/30 bg-down/10 px-3 py-2 text-[11px] text-down"
+                  >
+                    {errorText(checkoutError)}
+                  </p>
+                )}
+              </div>
+            </div>
           </div>
 
-          <div className="mt-4">
+          <div className="mt-5">
             <ProfitShareNotice />
           </div>
-
-          <button
-            type="button"
-            onClick={() => void handleSubscribe()}
-            disabled={checkoutPending}
-            className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-accent-primary py-3 text-sm font-semibold text-bg-base transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:px-8"
-          >
-            {checkoutPending ? (
-              <Loader2 size={15} className="animate-spin" />
-            ) : (
-              <CreditCard size={15} strokeWidth={1.8} />
-            )}
-            {checkoutPending ? t('realTrading.premium.working') : t('realTrading.premium.subscribe')}
-          </button>
-
-          <p className="mt-3 text-[10px] leading-relaxed text-text-tertiary">
-            {t('realTrading.premium.note')}
-          </p>
-
-          {checkoutError && (
-            <p
-              role="alert"
-              className="mt-3 rounded-lg border border-down/30 bg-down/10 px-3 py-2 text-[11px] text-down"
-            >
-              {errorText(checkoutError)}
-            </p>
-          )}
 
           <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-white/10 pt-4">
             <span className="text-[11px] text-text-tertiary">
@@ -433,21 +473,37 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
       <div className="mt-6 grid gap-4 lg:grid-cols-[1.5fr_1fr]">
         <form
           onSubmit={(event) => void handleConnect(event)}
-          className="rounded-xl border border-white/10 bg-bg-panel/40 p-5 sm:p-6"
+          className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.025] p-5 shadow-[0_24px_70px_-40px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6"
         >
-          <div className="flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-accent-primary/25 bg-accent-primary/10 text-accent-primary">
-              <KeyRound size={17} strokeWidth={1.6} />
-            </span>
-            <div>
-              <h2 className="text-sm font-semibold text-text-primary">
-                {t('realTrading.connect.title')}
-              </h2>
-              <p className="mt-0.5 text-[11px] text-text-secondary">
-                {t('realTrading.connect.subtitle')}
-              </p>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-24 -top-28 h-64 w-64 rounded-full bg-accent-primary/[0.09] blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent-primary/40 to-transparent"
+          />
+
+          <div className="relative">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-accent-primary/25 bg-accent-primary/10 text-accent-primary">
+                  <KeyRound size={17} strokeWidth={1.6} />
+                </span>
+                <div>
+                  <h2 className="text-sm font-semibold text-text-primary">
+                    {t('realTrading.connect.title')}
+                  </h2>
+                  <p className="mt-0.5 text-[11px] text-text-secondary">
+                    {t('realTrading.connect.subtitle')}
+                  </p>
+                </div>
+              </div>
+              <span className="hidden shrink-0 items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.18em] text-text-tertiary sm:inline-flex">
+                <ShieldCheck size={10} className="text-up" />
+                Binance Spot
+              </span>
             </div>
-          </div>
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-up/20 bg-up/[0.04] px-3 py-2">
             <span className="text-[10px] uppercase tracking-wider text-text-tertiary">
@@ -470,12 +526,12 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
             </p>
           )}
 
-          <div className="mt-5 rounded-lg border border-down/40 bg-down/[0.08] p-3.5">
+          <div className="mt-5 rounded-xl border border-down/40 bg-down/[0.09] p-4 shadow-[inset_0_1px_0_rgba(246,70,93,0.15)]">
             <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-down">
               <AlertTriangle size={13} strokeWidth={2} />
               {t('realTrading.connect.warningTitle')}
             </p>
-            <p className="mt-1.5 text-sm font-bold text-down">
+            <p className="mt-1.5 text-sm font-extrabold text-down">
               {t('realTrading.connect.warning')}
             </p>
             <p className="mt-1 text-[11px] leading-relaxed text-text-secondary">
@@ -488,9 +544,9 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
               <span className="text-[11px] font-medium uppercase tracking-wider text-text-secondary">
                 {t('realTrading.connect.apiKey')}
               </span>
-              <div className="mt-1.5">
+              <div className="relative mt-1.5">
                 <input
-                  type="text"
+                  type={showApiKey ? 'text' : 'password'}
                   value={apiKey}
                   onChange={(event) => {
                     setApiKey(event.target.value);
@@ -500,8 +556,17 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
                   autoComplete="off"
                   autoCapitalize="off"
                   spellCheck={false}
-                  className="w-full rounded-lg border border-white/10 bg-bg-base px-3 py-2.5 font-mono text-sm text-text-primary placeholder:font-sans placeholder:text-text-tertiary focus:border-accent-primary/60 focus:outline-none"
+                  className="w-full rounded-lg border border-white/10 bg-bg-base/80 px-3 py-2.5 pr-11 font-mono text-sm text-text-primary placeholder:font-sans placeholder:text-text-tertiary focus:border-accent-primary/60 focus:outline-none"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowApiKey((value) => !value)}
+                  aria-label={t(showApiKey ? 'realTrading.connect.hide' : 'realTrading.connect.show')}
+                  title={t(showApiKey ? 'realTrading.connect.hide' : 'realTrading.connect.show')}
+                  className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-text-tertiary transition-colors hover:text-text-primary"
+                >
+                  {showApiKey ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
               </div>
             </label>
 
@@ -521,7 +586,7 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
                   autoComplete="new-password"
                   autoCapitalize="off"
                   spellCheck={false}
-                  className="w-full rounded-lg border border-white/10 bg-bg-base px-3 py-2.5 pr-11 font-mono text-sm text-text-primary placeholder:font-sans placeholder:text-text-tertiary focus:border-accent-primary/60 focus:outline-none"
+                  className="w-full rounded-lg border border-white/10 bg-bg-base/80 px-3 py-2.5 pr-11 font-mono text-sm text-text-primary placeholder:font-sans placeholder:text-text-tertiary focus:border-accent-primary/60 focus:outline-none"
                 />
                 <button
                   type="button"
@@ -552,7 +617,7 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
           <button
             type="submit"
             disabled={connecting || !apiKey.trim() || !secretKey.trim()}
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-accent-primary py-2.5 text-sm font-semibold text-bg-base transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-accent-primary py-2.5 text-sm font-semibold text-bg-base shadow-[0_10px_30px_-14px_rgba(255,184,0,0.8)] transition-all hover:bg-accent-hover hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {connecting ? (
               <Loader2 size={15} className="animate-spin" />
@@ -572,6 +637,7 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
               {t('realTrading.connect.sessionOnly')}
             </p>
           )}
+          </div>
         </form>
 
         <aside className="space-y-3">
@@ -627,56 +693,73 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
   /* ══════════ Exchange connected — meja dagangan ══════════ */
   return (
     <div className="mt-6 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-up/25 bg-up/[0.04] px-4 py-3">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-up/10 text-up">
-            <ShieldCheck size={16} strokeWidth={1.8} />
-          </span>
-          <div>
-            <p className="flex items-center gap-1.5 text-xs font-semibold text-text-primary">
-              <span className="h-1.5 w-1.5 rounded-full bg-up animate-pulse-soft motion-reduce:animate-none" />
-              {t('realTrading.connect.connected')}
-              {connection.mode === 'preview' && (
-                <span className="rounded-full border border-accent-primary/30 bg-accent-primary/10 px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wider text-accent-primary">
-                  Preview
+      <div className="relative overflow-hidden rounded-xl border border-up/25 bg-[linear-gradient(100deg,rgba(14,203,129,0.07),rgba(255,255,255,0.025))] px-4 py-3 shadow-[0_18px_50px_-36px_rgba(14,203,129,0.7)] backdrop-blur-xl">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-up/50 to-transparent"
+        />
+        <div className="relative flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-up/10 text-up">
+              <ShieldCheck size={16} strokeWidth={1.8} />
+            </span>
+            <div>
+              <p className="flex items-center gap-1.5 text-xs font-semibold text-text-primary">
+                <span className="h-1.5 w-1.5 rounded-full bg-up animate-pulse-soft motion-reduce:animate-none" />
+                {t('realTrading.connect.connected')}
+                {connection.mode === 'preview' && (
+                  <span className="rounded-full border border-accent-primary/30 bg-accent-primary/10 px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wider text-accent-primary">
+                    Preview
+                  </span>
+                )}
+              </p>
+              <div className="mt-1 flex flex-wrap items-center gap-1">
+                <span className="rounded border border-up/25 bg-up/10 px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-[0.14em] text-up">
+                  Read
                 </span>
-              )}
-            </p>
-            <p className="mt-0.5 font-mono text-[10px] text-text-tertiary">
-              {connection.apiKeyMasked}
-              {connection.connectedAt
-                ? ` · ${t('realTrading.connect.connectedAt', {
-                    date: new Date(connection.connectedAt).toLocaleString(locale, {
-                      day: '2-digit',
-                      month: 'short',
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    }),
-                  })}`
-                : ''}
-            </p>
+                <span className="rounded border border-up/25 bg-up/10 px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-[0.14em] text-up">
+                  Trade
+                </span>
+                <span className="rounded border border-white/10 bg-white/[0.03] px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-[0.14em] text-text-tertiary">
+                  Withdrawals off
+                </span>
+              </div>
+              <p className="mt-1 font-mono text-[10px] text-text-tertiary">
+                {connection.apiKeyMasked}
+                {connection.connectedAt
+                  ? ` · ${t('realTrading.connect.connectedAt', {
+                      date: new Date(connection.connectedAt).toLocaleString(locale, {
+                        day: '2-digit',
+                        month: 'short',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      }),
+                    })}`
+                  : ''}
+              </p>
+            </div>
           </div>
-        </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => void refreshAll()}
-            disabled={statusLoading}
-            className="inline-flex items-center gap-1.5 rounded-md border border-white/10 px-2.5 py-1.5 text-[11px] text-text-secondary transition-colors hover:bg-white/5 hover:text-text-primary disabled:opacity-60"
-          >
-            <RefreshCw size={12} className={statusLoading ? 'animate-spin' : ''} />
-            {t('realTrading.premium.refresh')}
-          </button>
-          <button
-            type="button"
-            onClick={() => void handleDisconnect()}
-            disabled={disconnecting}
-            className="inline-flex items-center gap-1.5 rounded-md border border-white/10 px-2.5 py-1.5 text-[11px] text-text-secondary transition-colors hover:border-down/30 hover:bg-down/10 hover:text-down disabled:opacity-60"
-          >
-            {disconnecting ? <Loader2 size={12} className="animate-spin" /> : <Unplug size={12} />}
-            {t('realTrading.connect.disconnect')}
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void refreshAll()}
+              disabled={statusLoading}
+              className="inline-flex items-center gap-1.5 rounded-md border border-white/10 px-2.5 py-1.5 text-[11px] text-text-secondary transition-colors hover:bg-white/5 hover:text-text-primary disabled:opacity-60"
+            >
+              <RefreshCw size={12} className={statusLoading ? 'animate-spin' : ''} />
+              {t('realTrading.premium.refresh')}
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleDisconnect()}
+              disabled={disconnecting}
+              className="inline-flex items-center gap-1.5 rounded-md border border-white/10 px-2.5 py-1.5 text-[11px] text-text-secondary transition-colors hover:border-down/30 hover:bg-down/10 hover:text-down disabled:opacity-60"
+            >
+              {disconnecting ? <Loader2 size={12} className="animate-spin" /> : <Unplug size={12} />}
+              {t('realTrading.connect.disconnect')}
+            </button>
+          </div>
         </div>
       </div>
 
