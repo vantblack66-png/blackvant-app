@@ -36,7 +36,7 @@ const ALLOWED_TARGETS: Record<WalletKey, readonly WalletKey[]> = {
   auto_trade_tracker: [],
 };
 
-const SOURCES: readonly WalletKey[] = ['vant_reserve', 'core_node', 'alpha_vault'];
+const SOURCES: readonly WalletKey[] = ['vant_reserve', 'alpha_vault'];
 
 const WALLETS: ReadonlyArray<{
   key: WalletKey;
@@ -48,7 +48,6 @@ const WALLETS: ReadonlyArray<{
   { key: 'core_node', icon: <Coins size={16} strokeWidth={1.5} />, unit: 'credit', accent: true },
   { key: 'alpha_vault', icon: <TrendingUp size={16} strokeWidth={1.5} />, unit: 'credit' },
   { key: 'settlement_vault', icon: <Landmark size={16} strokeWidth={1.5} />, unit: 'usd' },
-  { key: 'auto_trade_tracker', icon: <TrendingUp size={16} strokeWidth={1.5} />, unit: 'usd' },
 ];
 
 /** Baki wallet: tracker guna kolum auto_trade_tracker_usd. */
@@ -65,8 +64,8 @@ export const TreasuryPage: React.FC = () => {
   const { t } = useLangStore();
   const { treasury, ledger, loading, failed, transfer, refresh } = useTreasury(true);
 
-  const [from, setFrom] = useState<WalletKey>('core_node');
-  const [to, setTo] = useState<WalletKey>('alpha_vault');
+  const [from, setFrom] = useState<WalletKey>('vant_reserve');
+  const [to, setTo] = useState<WalletKey>('core_node');
   const [amount, setAmount] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState<Message | null>(null);
@@ -151,11 +150,6 @@ export const TreasuryPage: React.FC = () => {
     formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
-  const totalCredits = useMemo(
-    () => (treasury ? treasury.core_node + treasury.alpha_vault : 0),
-    [treasury],
-  );
-
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (submitting) return;
@@ -216,10 +210,10 @@ export const TreasuryPage: React.FC = () => {
 
       <main className="mx-auto max-w-5xl px-5 py-8 sm:py-10">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl text-text-primary">
-            {t('treasury.title')}
+          <h1 className="font-display text-3xl tracking-tight text-text-primary sm:text-4xl">
+            {t('treasury.overview.title')}
           </h1>
-          <p className="mt-1 text-sm text-text-secondary">{t('treasury.subtitle')}</p>
+          <p className="mt-2 max-w-xl text-sm text-text-secondary">{t('treasury.subtitle')}</p>
         </div>
 
         {(topupStatus === 'success' || paymentStatus === 'success') && (
@@ -251,30 +245,8 @@ export const TreasuryPage: React.FC = () => {
 
         {!loading && !failed && treasury && (
           <>
-            {/* Ringkasan dompet */}
-            <div className="mt-6 grid gap-3 rounded-xl border border-white/10 bg-bg-panel/40 px-5 py-4 sm:grid-cols-2">
-              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                <span className="text-[11px] uppercase tracking-wider text-text-secondary">
-                  {t('treasury.wallets.vant_reserve.name')}
-                </span>
-                <span className="font-mono text-2xl text-up tabular-nums">
-                  {formatCurrency(treasury.vant_reserve)}
-                </span>
-                <span className="text-[11px] text-text-tertiary">{t('treasury.unit.usd')}</span>
-              </div>
-              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 sm:justify-end">
-                <span className="text-[11px] uppercase tracking-wider text-text-secondary">
-                  {t('treasury.totalCredits')}
-                </span>
-                <span className="font-mono text-2xl text-accent-primary tabular-nums">
-                  {formatCredits(totalCredits, 'en')}
-                </span>
-                <span className="text-[11px] text-text-tertiary">{t('treasury.unit.credit')}</span>
-              </div>
-            </div>
-
-            {/* 4 dompet */}
-            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {/* 4 dompet utama */}
+            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {WALLETS.map((wallet) => {
                 const balance = walletBalance(treasury, wallet.key);
                 const value =
@@ -285,9 +257,9 @@ export const TreasuryPage: React.FC = () => {
                 return (
                   <div
                     key={wallet.key}
-                    className={`rounded-xl border p-4 ${
+                    className={`group flex h-full flex-col rounded-xl border p-4 transition-all duration-300 hover:border-accent-primary/50 hover:shadow-[0_0_38px_-20px_rgba(255,184,0,0.55)] ${
                       wallet.accent
-                        ? 'border-accent-primary/30 bg-accent-primary/[0.04]'
+                        ? 'border-accent-primary/35 bg-accent-primary/[0.05] shadow-[0_0_44px_-28px_rgba(255,184,0,0.6)]'
                         : 'border-white/10 bg-bg-panel/40'
                     }`}
                   >
@@ -324,80 +296,115 @@ export const TreasuryPage: React.FC = () => {
                     <p className="mt-1 text-[11px] leading-snug text-text-tertiary">
                       {t('treasury.wallets.' + wallet.key + '.desc')}
                     </p>
-                    {wallet.key === 'vant_reserve' && (
-                      <div className="mt-3 space-y-1.5">
+
+                    <div className="mt-auto pt-3">
+                      {wallet.key === 'vant_reserve' && (
+                        <div className="space-y-1.5">
+                          <p className="text-[10px] leading-snug text-text-tertiary">
+                            {t('treasury.wallets.vant_reserve.depositNote')}
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => setTopupOpen(true)}
+                            className="w-full rounded-md border border-accent-primary/40 bg-accent-primary/10 px-2 py-1.5 text-[10px] font-semibold text-accent-primary transition-colors hover:bg-accent-primary/15"
+                          >
+                            + {t('treasury.topup.cta')}
+                          </button>
+
+                          <div className="grid grid-cols-2 gap-1.5">
+                            <button
+                              type="button"
+                              disabled={balance <= 0}
+                              onClick={() => startTransfer('vant_reserve', 'core_node')}
+                              className="rounded-md border border-white/10 px-2 py-1.5 text-[10px] text-text-secondary transition-colors hover:border-accent-primary/40 hover:text-accent-primary disabled:cursor-not-allowed disabled:opacity-40"
+                            >
+                              → {t('treasury.transfer.quickCore')}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={balance <= 0}
+                              onClick={() => startTransfer('vant_reserve', 'alpha_vault')}
+                              className="rounded-md border border-white/10 px-2 py-1.5 text-[10px] text-text-secondary transition-colors hover:border-accent-primary/40 hover:text-accent-primary disabled:cursor-not-allowed disabled:opacity-40"
+                            >
+                              → {t('treasury.transfer.quickAlpha')}
+                            </button>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-1.5 text-[9px] leading-tight text-text-tertiary">
+                            <span>{t('treasury.transfer.minCoreShort')}</span>
+                            <span>{t('treasury.transfer.minAlphaShort')}</span>
+                          </div>
+                        </div>
+                      )}
+                      {wallet.key === 'core_node' && (
                         <p className="text-[10px] leading-snug text-text-tertiary">
-                          {t('treasury.wallets.vant_reserve.depositNote')}
+                          {t('treasury.wallets.core_node.note')}
                         </p>
-                        <button
-                          type="button"
-                          onClick={() => setTopupOpen(true)}
-                          className="w-full rounded-md border border-accent-primary/40 bg-accent-primary/10 px-2 py-1.5 text-[10px] font-semibold text-accent-primary transition-colors hover:bg-accent-primary/15"
-                        >
-                          + {t('treasury.topup.cta')}
-                        </button>
-
-                        <div className="grid grid-cols-2 gap-1.5">
+                      )}
+                      {wallet.key === 'settlement_vault' && (
+                        <p className="text-[10px] leading-snug text-text-tertiary">
+                          {t('treasury.wallets.settlement_vault.note')}
+                        </p>
+                      )}
+                      {wallet.key === 'alpha_vault' && (
+                        <div className="space-y-1.5">
+                          <a
+                            href="/alpha-vault"
+                            className="block w-full rounded-md border border-accent-primary/30 bg-accent-primary/10 px-2 py-1.5 text-center text-[10px] font-medium text-accent-primary transition-colors hover:bg-accent-primary/15"
+                          >
+                            {t('alphaVault.open')}
+                          </a>
                           <button
                             type="button"
                             disabled={balance <= 0}
-                            onClick={() => startTransfer('vant_reserve', 'core_node')}
-                            className="rounded-md border border-white/10 px-2 py-1.5 text-[10px] text-text-secondary transition-colors hover:border-accent-primary/40 hover:text-accent-primary disabled:cursor-not-allowed disabled:opacity-40"
+                            onClick={() => startTransfer('alpha_vault', 'vant_reserve')}
+                            className="w-full rounded-md border border-white/10 px-2 py-1.5 text-[10px] text-text-secondary transition-colors hover:border-accent-primary/40 hover:text-accent-primary disabled:cursor-not-allowed disabled:opacity-40"
                           >
-                            → {t('treasury.transfer.quickCore')}
-                          </button>
-                          <button
-                            type="button"
-                            disabled={balance <= 0}
-                            onClick={() => startTransfer('vant_reserve', 'alpha_vault')}
-                            className="rounded-md border border-white/10 px-2 py-1.5 text-[10px] text-text-secondary transition-colors hover:border-accent-primary/40 hover:text-accent-primary disabled:cursor-not-allowed disabled:opacity-40"
-                          >
-                            → {t('treasury.transfer.quickAlpha')}
+                            → {t('treasury.transfer.withdraw')}
                           </button>
                         </div>
-
-                        <div className="grid grid-cols-2 gap-1.5 text-[9px] leading-tight text-text-tertiary">
-                          <span>{t('treasury.transfer.minCoreShort')}</span>
-                          <span>{t('treasury.transfer.minAlphaShort')}</span>
-                        </div>
-                      </div>
-                    )}
-                    {wallet.key === 'core_node' && (
-                      <p className="mt-3 text-[10px] leading-snug text-text-tertiary">
-                        {t('treasury.wallets.core_node.note')}
-                      </p>
-                    )}
-                    {(wallet.key === 'settlement_vault' || wallet.key === 'auto_trade_tracker') && (
-                      <p className="mt-3 text-[10px] leading-snug text-text-tertiary">
-                        {t('treasury.wallets.' + wallet.key + '.note')}
-                      </p>
-                    )}
-                    {wallet.key === 'alpha_vault' && (
-                      <div className="mt-3 space-y-1.5">
-                        <a
-                          href="/alpha-vault"
-                          className="block w-full rounded-md border border-accent-primary/30 bg-accent-primary/10 px-2 py-1.5 text-center text-[10px] font-medium text-accent-primary transition-colors hover:bg-accent-primary/15"
-                        >
-                          {t('alphaVault.open')}
-                        </a>
-                        <button
-                          type="button"
-                          disabled={balance <= 0}
-                          onClick={() => startTransfer('alpha_vault', 'vant_reserve')}
-                          className="w-full rounded-md border border-white/10 px-2 py-1.5 text-[10px] text-text-secondary transition-colors hover:border-accent-primary/40 hover:text-accent-primary disabled:cursor-not-allowed disabled:opacity-40"
-                        >
-                          → {t('treasury.transfer.withdraw')}
-                        </button>
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </div>
                 );
               })}
             </div>
 
-            <div className="mt-6 grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
+            {/* Auto-Trade Tracker — kad ke-5 dengan rekaan berbeza */}
+            <div className="mt-4 flex flex-col gap-3 rounded-xl border border-dashed border-accent-primary/30 bg-[linear-gradient(100deg,rgba(255,184,0,0.07),rgba(24,26,32,0.35)_45%,rgba(24,26,32,0.2))] p-4 transition-colors hover:border-accent-primary/60 hover:shadow-[0_0_36px_-22px_rgba(255,184,0,0.5)] sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+              <div className="flex min-w-0 items-start gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-dashed border-accent-primary/35 bg-bg-base text-accent-primary">
+                  <TrendingUp size={16} strokeWidth={1.5} />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[11px] uppercase tracking-wider text-text-secondary">
+                    {t('treasury.wallets.auto_trade_tracker.name')}
+                  </p>
+                  <p className="mt-1 text-[11px] leading-snug text-text-tertiary">
+                    {t('treasury.wallets.auto_trade_tracker.desc')}
+                  </p>
+                </div>
+              </div>
+
+              <div className="shrink-0 pl-12 sm:pl-0 sm:text-right">
+                <p className="font-mono text-xl text-text-primary tabular-nums">
+                  {formatCurrency(treasury.auto_trade_tracker_usd)}{' '}
+                  <span className="rounded border border-accent-primary/25 bg-accent-primary/10 px-1.5 py-0.5 text-[9px] font-sans font-medium uppercase tracking-wider text-accent-primary">
+                    {t('treasury.unit.usd')}
+                  </span>
+                </p>
+                <p className="mt-1 text-[10px] leading-snug text-text-tertiary">
+                  {t('treasury.wallets.auto_trade_tracker.note')}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-6 grid items-start gap-4 lg:grid-cols-2">
               {/* Pindahan */}
-              <div ref={formRef} className="rounded-xl border border-white/10 bg-bg-panel/40 p-5">
+              <div
+                ref={formRef}
+                className="rounded-xl border border-white/10 bg-bg-panel/40 p-5 transition-colors hover:border-accent-primary/30"
+              >
                 <div className="flex items-center gap-2">
                   <ArrowRightLeft size={16} strokeWidth={1.5} className="text-accent-primary" />
                   <h2 className="text-sm font-semibold text-text-primary">
@@ -489,7 +496,7 @@ export const TreasuryPage: React.FC = () => {
 
                   <p className="mt-1.5 text-[11px] text-text-tertiary">
                     {targets.length === 0
-                      ? t('treasury.wallets.core_node.note')
+                      ? t('treasury.transfer.noTarget')
                       : isUsdSource
                         ? t('treasury.transfer.availableUsd', {
                             value: formatCurrency(available),
@@ -563,18 +570,25 @@ export const TreasuryPage: React.FC = () => {
               </div>
 
               {/* Ledger */}
-              <div className="rounded-xl border border-white/10 bg-bg-panel/40 p-5">
-                <div className="flex items-center gap-2">
-                  <History size={16} strokeWidth={1.5} className="text-text-secondary" />
-                  <h2 className="text-sm font-semibold text-text-primary">
-                    {t('treasury.ledger.title')}
-                  </h2>
+              <div className="rounded-xl border border-white/10 bg-bg-panel/40 p-5 transition-colors hover:border-accent-primary/30">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <History size={16} strokeWidth={1.5} className="text-text-secondary" />
+                    <h2 className="text-sm font-semibold text-text-primary">
+                      {t('treasury.ledger.title')}
+                    </h2>
+                  </div>
+                  {ledger.length > 0 && (
+                    <span className="rounded-full border border-white/10 px-2 py-0.5 font-mono text-[9px] tabular-nums text-text-tertiary">
+                      {ledger.length}
+                    </span>
+                  )}
                 </div>
 
                 {ledger.length === 0 ? (
                   <p className="mt-6 text-xs text-text-tertiary">{t('treasury.ledger.empty')}</p>
                 ) : (
-                  <ul className="mt-3 divide-y divide-white/5">
+                  <ul className="mt-3 max-h-96 divide-y divide-white/5 overflow-y-auto pr-1">
                     {ledger.map((row) => {
                       const positive = row.amount >= 0;
                       const isMoney =

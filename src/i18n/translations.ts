@@ -193,6 +193,7 @@ const en = {
     // Treasury (4 wallets)
     treasury: {
       title: 'Treasury',
+      overview: { title: 'Treasury Overview' },
       subtitle: 'Four wallets. One ledger.',
       back: 'Back to dashboard',
       loading: 'Loading wallets...',

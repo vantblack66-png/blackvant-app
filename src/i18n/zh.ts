@@ -153,6 +153,7 @@ export const zhOverrides: Record<string, unknown> = {
   },
   treasury: {
     title: '资金库',
+    overview: { title: '资金库概览' },
     subtitle: '四个钱包，一本账本。',
     back: '返回仪表板',
     loading: '加载钱包...',
@@ -203,7 +204,16 @@ export const zhOverrides: Record<string, unknown> = {
         note: '核心节点积分仅用于 AI。',
       },
       alpha_vault: { name: 'Alpha 金库', desc: '分配用于自动交易' },
-      settlement_vault: { name: '结算金库', desc: '现金佣金（USD）' },
+      settlement_vault: {
+        name: '结算金库',
+        desc: '现金佣金（USD）',
+        note: '联盟佣金。自动交易盈亏单独记录。',
+      },
+      auto_trade_tracker: {
+        name: '自动交易追踪器',
+        desc: '不可提现的自动交易盈亏（USD）',
+        note: '仅供追踪——自动交易盈亏无法从此金库提现。',
+      },
     },
     transfer: {
       title: '转移资金与积分',
@@ -258,6 +268,7 @@ export const zhOverrides: Record<string, unknown> = {
         transfer_out: '转出',
         topup: '充值',
         commission: '佣金',
+        auto_trade_profit: '自动交易盈亏（追踪）',
         adjustment: '调整',
       },
     },

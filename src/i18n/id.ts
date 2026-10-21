@@ -193,6 +193,7 @@ export const id = {
     // Treasury (4 dompet)
     treasury: {
       title: 'Treasury',
+      overview: { title: 'Ringkasan Treasury' },
       subtitle: 'Empat dompet. Satu buku catatan.',
       back: 'Kembali ke dasbor',
       loading: 'Memuat dompet...',
@@ -239,7 +240,8 @@ export const id = {
         },
         core_node: { name: 'Core Node', desc: 'Kredit utama & bonus sambutan', note: 'Kredit Core Node hanya untuk penggunaan AI.' },
         alpha_vault: { name: 'Alpha Vault', desc: 'Dialokasikan untuk auto-trade' },
-        settlement_vault: { name: 'Settlement Vault', desc: 'Komisi tunai (USD)' }
+        settlement_vault: { name: 'Settlement Vault', desc: 'Komisi tunai (USD)', note: 'Komisi afiliasi. P&L Auto-Trade dijejaki secara berasingan.' },
+        auto_trade_tracker: { name: 'Auto-Trade Tracker', desc: 'P&L Auto-Trade tidak boleh dikeluarkan (USD)', note: 'Hanya tracker — P&L Auto-Trade tidak boleh dikeluarkan dari vault ini.' }
       },
       transfer: {
         title: 'Pindahkan dana & kredit',

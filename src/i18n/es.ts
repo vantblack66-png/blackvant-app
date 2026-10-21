@@ -153,6 +153,7 @@ export const esOverrides: Record<string, unknown> = {
   },
   treasury: {
     title: 'Tesorería',
+    overview: { title: 'Resumen de Tesorería' },
     subtitle: 'Cuatro carteras. Un libro mayor.',
     back: 'Volver al panel',
     loading: 'Cargando carteras...',
@@ -203,7 +204,16 @@ export const esOverrides: Record<string, unknown> = {
         note: 'Los créditos del Nodo Central son solo para IA.',
       },
       alpha_vault: { name: 'Bóveda Alpha', desc: 'Asignada para auto-trading' },
-      settlement_vault: { name: 'Bóveda de Liquidación', desc: 'Comisiones en efectivo (USD)' },
+      settlement_vault: {
+        name: 'Bóveda de Liquidación',
+        desc: 'Comisiones en efectivo (USD)',
+        note: 'Comisiones de afiliados. El P&L de Auto-Trading se registra por separado.',
+      },
+      auto_trade_tracker: {
+        name: 'Rastreador de Auto-Trading',
+        desc: 'P&L de Auto-Trading no retirable (USD)',
+        note: 'Solo seguimiento — el P&L de Auto-Trading no se puede retirar de esta bóveda.',
+      },
     },
     transfer: {
       title: 'Transferir fondos y créditos',
@@ -258,6 +268,7 @@ export const esOverrides: Record<string, unknown> = {
         transfer_out: 'Transferencia saliente',
         topup: 'Recarga',
         commission: 'Comisión',
+        auto_trade_profit: 'P&L de auto-trading (seguimiento)',
         adjustment: 'Ajuste',
       },
     },
