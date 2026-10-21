@@ -23,6 +23,7 @@ import type { AssetSymbol } from '../../types/market';
 import {
   getSubscriptionCheckoutUrl,
   hasRealTradingBackend,
+  payAutoTradeFees,
   REAL_TRADE_FEE_CREDITS,
   type AutoTradePosition,
   type RealTradingErrorCode,
@@ -127,6 +128,9 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
   const [stopping, setStopping] = useState(false);
   const [stoppingId, setStoppingId] = useState<string | null>(null);
   const [disconnecting, setDisconnecting] = useState(false);
+  const [feePaying, setFeePaying] = useState(false);
+  const [feeError, setFeeError] = useState<'insufficient_vant_reserve' | 'unknown' | null>(null);
+  const [feePaid, setFeePaid] = useState(0);
 
   const [strategy, setStrategy] = useState<'safe_haven' | 'momentum_scalper' | 'degen_alpha'>(
     'safe_haven',
@@ -300,6 +304,25 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
       });
       refreshTreasury();
     }
+  };
+
+  const handlePayFee = async () => {
+    if (feePaying) return;
+    setFeePaying(true);
+    setFeeError(null);
+    setFeePaid(0);
+
+    const result = await payAutoTradeFees();
+    setFeePaying(false);
+
+    if (result.error) {
+      setFeeError(result.error);
+      return;
+    }
+
+    setFeePaid(result.payment?.paidUsd ?? 0);
+    await refreshAll();
+    refreshTreasury();
   };
 
   const formatDuration = (startIso: string): string => {
@@ -884,10 +907,64 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
             {t('alphaVault.status')}
           </p>
           <p className="mt-1 text-sm text-text-primary">
-            {hasPosition ? t('realTrading.dashboard.running') : t('realTrading.dashboard.idle')}
+            {(status?.unpaidFeeUsd ?? 0) > 0
+              ? t('realTrading.dashboard.tradingPaused')
+              : hasPosition
+                ? t('realTrading.dashboard.running')
+                : t('realTrading.dashboard.idle')}
           </p>
         </div>
       </div>
+
+      {(status?.unpaidFeeUsd ?? 0) > 0 && (
+        <div className="rounded-xl border border-down/40 bg-down/[0.08] p-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-down">
+                <AlertTriangle size={13} strokeWidth={2} />
+                {t('realTrading.dashboard.unpaidFeeTitle')}
+              </p>
+              <p className="mt-1 font-mono text-2xl font-extrabold text-down">
+                ${formatPrice(status?.unpaidFeeUsd ?? 0)}
+              </p>
+              <p className="mt-1 text-[11px] leading-relaxed text-text-secondary">
+                {t('realTrading.dashboard.unpaidFeeNote')}
+              </p>
+              <p className="mt-1 text-[10px] text-text-tertiary">
+                {t('realTrading.dashboard.vantReserve', {
+                  value: `$${formatPrice(status?.vantReserve ?? 0)}`,
+                })}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handlePayFee}
+              disabled={
+                feePaying || (status?.vantReserve ?? 0) < (status?.unpaidFeeUsd ?? 0)
+              }
+              className="flex shrink-0 items-center justify-center gap-2 rounded-lg bg-accent-primary px-3.5 py-2 text-xs font-semibold text-bg-base transition-all hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {feePaying ? <Loader2 size={14} className="animate-spin" /> : <CreditCard size={14} />}
+              {feePaying ? t('realTrading.dashboard.paying') : t('realTrading.dashboard.payFee')}
+            </button>
+          </div>
+          {feeError && (
+            <p role="alert" className="mt-2 text-[10px] text-down">
+              {t(`realTrading.errors.${feeError}`)}
+            </p>
+          )}
+          {!feeError && (status?.vantReserve ?? 0) < (status?.unpaidFeeUsd ?? 0) && (
+            <p className="mt-2 text-[10px] text-down">
+              {t('realTrading.errors.insufficient_vant_reserve')}
+            </p>
+          )}
+          {feePaid > 0 && (
+            <p className="mt-2 text-[10px] text-up">
+              {t('realTrading.dashboard.feePaid', { value: `$${formatPrice(feePaid)}` })}
+            </p>
+          )}
+        </div>
+      )}
 
       <div className="flex items-start gap-2 rounded-xl border border-accent-primary/25 bg-accent-primary/[0.05] px-4 py-3">
         <ShieldCheck size={15} className="mt-0.5 shrink-0 text-accent-primary" />

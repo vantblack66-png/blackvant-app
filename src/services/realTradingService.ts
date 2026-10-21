@@ -87,6 +87,12 @@ export interface AutoTradeStatus {
   alphaVault: number;
   creditsPerSignal: number;
   openPositions: number;
+  /** Performance fee 30% yang belum dikutip (receivable). */
+  unpaidFeeUsd: number;
+  /** Dompet tunai USD yang platform pegang — sumber bayaran fee. */
+  vantReserve: number;
+  /** false apabila fee tertunggak: signal BUY baharu akan ditolak. */
+  canOpenTrade: boolean;
 }
 
 export interface AutoTradePosition {
@@ -236,7 +242,51 @@ export async function fetchAutoTradeStatus(): Promise<AutoTradeStatus | null> {
     alphaVault: toNumber(pick('out_alpha_vault', 'alpha_vault')),
     creditsPerSignal: toNumber(pick('out_credits_per_signal', 'credits_per_signal')) || REAL_TRADE_FEE_CREDITS,
     openPositions: toNumber(pick('out_open_positions', 'open_positions')),
+    unpaidFeeUsd: toNumber(pick('out_unpaid_fee_usd', 'unpaid_fee_usd')),
+    vantReserve: toNumber(pick('out_vant_reserve', 'vant_reserve')),
+    canOpenTrade: pick('out_can_open_trade', 'can_open_trade') !== false,
   };
+}
+
+export interface AutoTradeFeePayment {
+  paidUsd: number;
+  vantReserve: number;
+  unpaidFeeUsd: number;
+}
+
+/**
+ * Bayar semua performance fee tertunggak dari VANT Reserve.
+ * Tiada partial payment: jika baki tidak cukup, RPC menolak keseluruhan.
+ */
+export async function payAutoTradeFees(): Promise<{
+  payment?: AutoTradeFeePayment;
+  error?: 'insufficient_vant_reserve' | 'unknown';
+}> {
+  if (!supabase) return { error: 'unknown' };
+
+  try {
+    const { data, error } = await supabase.rpc('pay_auto_trade_fees');
+    if (error) {
+      return {
+        error: `${error.message ?? ''}`.includes('insufficient_vant_reserve')
+          ? 'insufficient_vant_reserve'
+          : 'unknown',
+      };
+    }
+
+    const row = (Array.isArray(data) ? data[0] : data) as Record<string, unknown> | null;
+    if (!row) return { error: 'unknown' };
+
+    return {
+      payment: {
+        paidUsd: toNumber(row.out_paid_usd),
+        vantReserve: toNumber(row.out_vant_reserve),
+        unpaidFeeUsd: toNumber(row.out_unpaid_fee_usd),
+      },
+    };
+  } catch {
+    return { error: 'unknown' };
+  }
 }
 
 /** Posisi spot terbuka (RLS: hanya milik pengguna sendiri). */

@@ -90,9 +90,10 @@ Frontend **tidak pernah** memegang secret. Ia hanya:
 | `auto_trade_charge_signal(...)` | `service_role` | Semak akses + baki, potong tepat **5** kredit, tulis ledger |
 | `auto_trade_refund_signal(...)` | `service_role` | Pulangkan 5 kredit jika Binance menolak |
 | `auto_trade_open_position(...)` | `service_role` | Rekod posisi selepas fill |
-| `auto_trade_close_position(...)` | `service_role` sahaja | Kira P&L bersih daripada harga fill Binance, fee 30% ke platform + trader share 70% |
+| `auto_trade_close_position(...)` | `service_role` sahaja | Kira P&L bersih daripada harga fill Binance, fee 30% jadi receivable + trader share 70% |
 | `auto_trade_fail_signal(...)` | `service_role` | Tanda gagal dengan kod selamat |
-| `get_auto_trade_status()` | `authenticated` | Status langganan/kunci/baki/posisi |
+| `get_auto_trade_status()` | `authenticated` | Status langganan/kunci/baki/posisi + unpaid fee + can_open_trade |
+| `pay_auto_trade_fees()` | `authenticated` | Bayar semua fee tertunggak dari VANT Reserve (tiada partial) |
 | `save_binance_api_key(...)` | `service_role` | Simpan ciphertext + audit |
 | `revoke_binance_api_key(...)` | `service_role` | Null-kan ciphertext, set `revoked_at` |
 | `get_binance_api_key(...)` | `service_role` | Baca ciphertext untuk worker |
@@ -356,7 +357,7 @@ Contoh mudah:
 | P&L kasar | 100.00 USD |
 | Fee entry + exit Binance | 0 (contoh dipermudah) |
 | P&L bersih | **100.00 USD** |
-| Performance fee 30% | **30.00 USD** → `platform_settlement_vault` |
+| Performance fee 30% | **30.00 USD** → receivable `auto_trade_fee_charges` (`unpaid`) |
 | Trader share 70% | **70.00 USD** → `treasury.settlement_vault` pengguna |
 
 Dalam amalan, P&L bersih = P&L kasar − fee entry/exit Binance. Fee 30% dikira
@@ -366,14 +367,26 @@ trader share dikreditkan.
 RPC `auto_trade_close_position` menyimpan:
 - `performance_fee_usd` (30%)
 - `trader_share_usd` (70%)
-- baki platform dan baki `treasury.settlement_vault` pengguna
+- baki platform (cash) dan baki `treasury.settlement_vault` pengguna
 
 serta menulis:
-- `platform_ledger` jenis `performance_fee` ke `platform_settlement_vault`
+- `auto_trade_fee_charges` — satu baris `unpaid` untuk fee 30% (receivable)
+- `platform_ledger` jenis `performance_fee` (accrual, bukan cash)
 - `ledger` pengguna jenis `auto_trade_profit` ke `settlement_vault`
 
+**PENTING:** `platform_settlement_vault` **tidak** dinaikkan semasa posisi
+ditutup. Duit masih di Binance (kunci NO WITHDRAW), jadi fee belum dikutip.
+Vault hanya naik apabila user membayar melalui RPC `pay_auto_trade_fees()`,
+yang mendebit `treasury.vant_reserve` (dompet USD yang platform pegang).
+
+Selagi ada baris `auto_trade_fee_charges` berstatus `unpaid` untuk user itu,
+`auto_trade_charge_signal()` menolak signal **BUY** dengan
+`unpaid_auto_trade_fee` (worker memetakannya ke HTTP 402). Signal **SELL**
+tidak disekat supaya posisi sedia ada sentiasa boleh ditutup.
+
 Jika P&L bersih ≤ 0, fee = 0, trader share = 0, dan tiada baris ledger ditulis.
-Double-close tidak mengira dua kali: `already_closed=true` dan UNIQUE index
+Double-close tidak mengira dua kali: `already_closed=true`, UNIQUE
+`auto_trade_fee_charges.position_id`, dan UNIQUE index
 `platform_ledger_one_fee_per_position` menjadi pertahanan terakhir.
 
 Jika mana-mana komisen Binance tidak dapat ditukar kepada USD (aset komisen
@@ -382,15 +395,13 @@ share **0** — sistem tidak menganggar. `feeIncomplete` dipulangkan untuk audit
 
 **Nota perakaunan penting:** profit sebenar kekal di akaun Binance pengguna
 (kunci NO WITHDRAW). Kredit `treasury.settlement_vault` ialah rekod dalaman/
-liabiliti platform dan **tidak** memindahkan USD dari Binance. `settlement_vault`
-tidak boleh dipindahkan ke wallet lain melalui UI semasa; rekonsiliasi/manual
-settlement diperlukan sebelum pembayaran keluar. Jangan anggap kredit ini sebagai
-bukti dana telah berpindah dari Binance.
+liabiliti platform dan **tidak** memindahkan USD dari Binance. Fee 30% ialah
+receivable sehingga dibayar dari VANT Reserve; jangan anggap ia cash.
 
-**Status UI (21 Okt 2026):** UI Real Trading memaparkan profit share 70/30.
-Backend kini melaksanakan 30% fee + 70% trader share ke `settlement_vault`.
-UI masih menyebut fee "deducted from Alpha Vault credit balance"; teks itu perlu
-dikemas kini kerana backend tidak mendebit `treasury.alpha_vault`.
+**Status UI:** UI Real Trading memaparkan profit share 70/30, jumlah
+"Unpaid performance fee", baki VANT Reserve, dan butang **Pay from VANT Reserve**
+yang memanggil `pay_auto_trade_fees()`. Jika baki tidak cukup, butang dimatikan
+dan trading kekal pause.
 
 ---
 
@@ -531,8 +542,10 @@ GRANT kunci (klien ditolak), revoke, dan audit tanpa ciphertext.
 ## 9. Batasan & kerja susulan
 
 1. **Fee 30% tidak boleh dikutip secara automatik** daripada Binance tanpa
-   kebenaran Withdraw. Ia direkod dalam `platform_settlement_vault`; kutipan
-   perlu melalui invois/top-up/manual. Trader share 70% dicatat ke
+   kebenaran Withdraw. Ia direkod sebagai receivable (`auto_trade_fee_charges`)
+   dan hanya menjadi cash apabila user membayar dari VANT Reserve melalui
+   `pay_auto_trade_fees()`. Selagi belum dibayar, signal BUY ditolak; SELL
+   dibenarkan supaya posisi boleh ditutup. Trader share 70% dicatat ke
    `treasury.settlement_vault` sebagai rekod dalaman, bukan pemindahan USD.
 2. **Spot sahaja.** Tiada short/futures. `SELL` hanya menutup posisi `BUY`.
 3. **Satu posisi per simbol.** Signal BUY kedua untuk simbol sama ditolak dan

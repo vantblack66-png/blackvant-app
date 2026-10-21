@@ -55,7 +55,12 @@ function mapDbError(err) {
 
   const map = {
     auto_trade_access_required: [403, 'Langganan auto-trade $19/bulan diperlukan.'],
+    unpaid_auto_trade_fee: [
+      402,
+      'Performance fee tertunggak. Selesaikan bayaran sebelum membuka posisi baharu.',
+    ],
     insufficient_alpha_vault: [402, 'Baki Alpha Vault tidak mencukupi (5 kredit diperlukan).'],
+    insufficient_vant_reserve: [402, 'Baki VANT Reserve tidak mencukupi untuk performance fee.'],
     signal_already_refunded: [409, 'Signal ini sudah direfund. Guna signal_id baharu.'],
     signal_owner_mismatch: [403, 'Signal ini milik pengguna lain.'],
     position_already_open: [409, 'Sudah ada posisi terbuka untuk simbol ini.'],
@@ -235,6 +240,9 @@ export async function readUserStatus(env, token, fetchImpl) {
       alphaVault: Number(row.out_alpha_vault ?? 0),
       creditsPerSignal: Number(row.out_credits_per_signal ?? 5),
       openPositions: Number(row.out_open_positions ?? 0),
+      unpaidFeeUsd: Number(row.out_unpaid_fee_usd ?? 0),
+      vantReserve: Number(row.out_vant_reserve ?? 0),
+      canOpenTrade: row.out_can_open_trade !== false,
     };
   } catch (err) {
     throw mapDbError(err);

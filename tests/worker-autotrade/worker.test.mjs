@@ -613,6 +613,30 @@ test('POST /signal: kredit tidak cukup → 402, tiada order', async () => {
   assert.equal(calls.filter((c) => c.url.includes('api.binance.com/api/v3/order')).length, 0);
 });
 
+test('POST /signal: fee tertunggak → 402, tiada order Binance', async () => {
+  const key = await seededKey();
+  const { fetchImpl, calls } = makeFetch({
+    rpc: {
+      get_binance_api_key: () => [key],
+      auto_trade_charge_signal: () => ({
+        __status: 400,
+        body: { code: 'P0001', message: 'unpaid_auto_trade_fee' },
+      }),
+    },
+  });
+
+  const raw = JSON.stringify(BUY_SIGNAL);
+  const headers = await signedHeaders(raw);
+  const res = await makeApp(fetchImpl).fetch(
+    new Request('https://auto.test/signal', { method: 'POST', headers, body: raw }),
+    ENV,
+  );
+
+  assert.equal(res.status, 402);
+  assert.equal((await res.json()).error, 'unpaid_auto_trade_fee');
+  assert.equal(calls.filter((c) => c.url.includes('api.binance.com/api/v3/order')).length, 0);
+});
+
 test('POST /signal: BUY berjaya, caj 5, order MARKET quoteOrderQty', async () => {
   const key = await seededKey();
   const { fetchImpl, calls } = makeFetch({

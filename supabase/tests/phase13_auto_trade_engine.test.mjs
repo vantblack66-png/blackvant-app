@@ -26,6 +26,9 @@ const GATE_MIGRATION = fileURLToPath(
 const PROFIT_MIGRATION = fileURLToPath(
   new URL('../migrations/20261020250000_autotrade_profit_split_70_30.sql', import.meta.url),
 );
+const FEE_MIGRATION = fileURLToPath(
+  new URL('../migrations/20261021120000_autotrade_fee_receivable.sql', import.meta.url),
+);
 
 const db = new PGlite();
 const results = [];
@@ -80,7 +83,7 @@ await db.exec(`
 
   create table public.treasury (
     user_id uuid primary key references public.profiles(id),
-    vant_reserve integer not null default 0,
+    vant_reserve numeric(20,2) not null default 0,
     core_node integer not null default 0,
     alpha_vault integer not null default 0,
     settlement_vault numeric not null default 0,
@@ -102,9 +105,10 @@ try {
   await db.exec(fs.readFileSync(MIGRATION, 'utf8'));
   await db.exec(fs.readFileSync(GATE_MIGRATION, 'utf8'));
   await db.exec(fs.readFileSync(PROFIT_MIGRATION, 'utf8'));
-  check('migrasi Fasa 13 + gate + profit split apply', true);
+  await db.exec(fs.readFileSync(FEE_MIGRATION, 'utf8'));
+  check('migrasi Fasa 13 + gate + profit split + fee receivable apply', true);
 } catch (err) {
-  check('migrasi Fasa 13 + gate + profit split apply', false, err.message.split('\n')[0]);
+  check('migrasi Fasa 13 + gate + profit split + fee receivable apply', false, err.message.split('\n')[0]);
   console.error(err);
   process.exit(1);
 }
@@ -120,9 +124,10 @@ await db.exec(`grant all on all sequences in schema public to service_role`);
 try {
   await db.exec(fs.readFileSync(GATE_MIGRATION, 'utf8'));
   await db.exec(fs.readFileSync(PROFIT_MIGRATION, 'utf8'));
-  check('migrasi gate + profit idempotent (run kedua)', true);
+  await db.exec(fs.readFileSync(FEE_MIGRATION, 'utf8'));
+  check('migrasi gate + profit + fee idempotent (run kedua)', true);
 } catch (err) {
-  check('migrasi gate + profit idempotent (run kedua)', false, err.message.split('\n')[0]);
+  check('migrasi gate + profit + fee idempotent (run kedua)', false, err.message.split('\n')[0]);
   process.exit(1);
 }
 
@@ -339,9 +344,16 @@ check('P&L: gross 20', Number(cr.out_gross_pnl_usd) === 20);
 check('P&L: net 19.5 (tolak fee entry+exit)', Number(cr.out_net_pnl_usd) === 19.5);
 check('fee: 30% daripada net = 5.85', Number(cr.out_performance_fee_usd) === 5.85);
 check('trader: 70% daripada net = 13.65', Number(cr.out_trader_share_usd) === 13.65);
-check('vault platform: baki 5.85', Number(cr.out_platform_balance_usd) === 5.85);
+check('vault platform: tiada cash lagi (fee belum dibayar)', Number(cr.out_platform_balance_usd) === 0);
 check('vault trader: baki 13.65', Number(cr.out_trader_balance_usd) === 13.65);
 check('tutup: status closed', cr.out_status === 'closed');
+
+const feeReceivable = await db.query(
+  `select amount_usd, status from public.auto_trade_fee_charges where position_id=$1`,
+  [pos1],
+);
+check('fee: receivable 5.85 direkod', Number(feeReceivable.rows[0]?.amount_usd) === 5.85);
+check('fee: status unpaid', feeReceivable.rows[0]?.status === 'unpaid');
 
 const posRow = await db.query(
   `select fee_rate, trader_share_usd from public.auto_trade_positions where id=$1`,
@@ -363,7 +375,7 @@ check(
 
 const close1b = await close(pos1);
 check('tutup: idempotent', close1b.rows[0].out_already_closed === true);
-check('tutup: fee tidak berganda', Number(close1b.rows[0].out_platform_balance_usd) === 5.85);
+check('tutup: fee tidak berganda', Number(close1b.rows[0].out_platform_balance_usd) === 0);
 check('tutup: trader share tidak berganda', Number(close1b.rows[0].out_trader_balance_usd) === 13.65);
 
 await asService();
@@ -375,6 +387,44 @@ check(
   'tutup: hanya satu profit ledger',
   (await num(`select count(*) from public.ledger where type='auto_trade_profit'`)) === 1,
 );
+
+// ── 6b. Fee tertunggak: gate trading + bayar dari VANT Reserve ───────────────
+await asService();
+await expectError(
+  'gate: BUY disekat semasa fee tertunggak',
+  `select * from public.auto_trade_charge_signal($1,'SIGNAL-BLOCKED','radar','BUY','ETHUSDT','{}'::jsonb)`,
+  [U1],
+  'unpaid_auto_trade_fee',
+);
+
+await db.query(`update public.treasury set vant_reserve = 10 where user_id=$1`, [U1]);
+
+await asUser(U1);
+const pay = await db.query(`select * from public.pay_auto_trade_fees()`);
+check('bayar: 5.85 dari VANT Reserve', Number(pay.rows[0].out_paid_usd) === 5.85);
+check('bayar: baki VANT Reserve 4.15', Number(pay.rows[0].out_vant_reserve) === 4.15);
+check('bayar: tiada fee tertunggak', Number(pay.rows[0].out_unpaid_fee_usd) === 0);
+
+await asService();
+check(
+  'bayar: platform vault terima cash 5.85',
+  (await num(`select balance_usd from public.platform_settlement_vault where id='blackvant'`)) === 5.85,
+);
+check(
+  'bayar: charge jadi settled',
+  (await num(`select count(*) from public.auto_trade_fee_charges where status='settled'`)) === 1,
+);
+check(
+  'bayar: ledger VANT Reserve -5.85',
+  (await num(
+    `select count(*) from public.ledger where wallet='vant_reserve' and type='adjustment' and amount=-5.85`,
+  )) === 1,
+);
+
+const afterPay = await charge('SIGNAL-AFTER-PAY');
+check('gate: BUY dibenarkan selepas bayar', Number(afterPay.rows[0].out_balance_after) === 10);
+const refundAfterPay = await refund('SIGNAL-AFTER-PAY', 'test_cleanup');
+check('gate: refund pulihkan baki 15', Number(refundAfterPay.rows[0].out_balance_after) === 15);
 const closedRow = await db.query(`select * from public.get_position($1)`, [pos1]);
 check('get_position: pulangkan net P&L', Number(closedRow.rows[0].out_net_pnl_usd) === 19.5);
 check('get_position: pulangkan fee', Number(closedRow.rows[0].out_performance_fee_usd) === 5.85);
@@ -512,6 +562,9 @@ await expectError(
 const status2 = await db.query(`select * from public.get_auto_trade_status()`);
 check('status: key_connected true', status2.rows[0].out_key_connected === true);
 check('status: hint dipaparkan', status2.rows[0].out_key_hint === 'abcd');
+check('status: unpaid fee 0 selepas bayar', Number(status2.rows[0].out_unpaid_fee_usd) === 0);
+check('status: can_open_trade true', status2.rows[0].out_can_open_trade === true);
+check('status: VANT Reserve 4.15', Number(status2.rows[0].out_vant_reserve) === 4.15);
 
 const ownPositions = await db.query(`select count(*)::int as n from public.auto_trade_positions`);
 check('RLS: U1 nampak 3 posisi sendiri', Number(ownPositions.rows[0].n) === 3);
