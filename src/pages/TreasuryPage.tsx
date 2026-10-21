@@ -54,7 +54,7 @@ const WALLETS: ReadonlyArray<{
  * Baki hanya dibaca; semua perubahan melalui RPC treasury_transfer.
  */
 export const TreasuryPage: React.FC = () => {
-  const { t, language } = useLangStore();
+  const { t } = useLangStore();
   const { treasury, ledger, loading, failed, transfer, refresh } = useTreasury(true);
 
   const [from, setFrom] = useState<WalletKey>('core_node');
@@ -92,7 +92,7 @@ export const TreasuryPage: React.FC = () => {
     return () => clearTimeout(timer);
   }, [toast]);
 
-  const locale = language === 'id' ? 'id-ID' : 'en-US';
+  const locale = 'en-US';
   const available = treasury ? treasury[from] : 0;
   const targets = ALLOWED_TARGETS[from];
   const isUsdSource = from === 'vant_reserve';
@@ -259,7 +259,7 @@ export const TreasuryPage: React.FC = () => {
                   {t('treasury.totalCredits')}
                 </span>
                 <span className="font-mono text-2xl text-accent-primary tabular-nums">
-                  {formatCredits(totalCredits, language)}
+                  {formatCredits(totalCredits, 'en')}
                 </span>
                 <span className="text-[11px] text-text-tertiary">{t('treasury.unit.credit')}</span>
               </div>
@@ -272,7 +272,7 @@ export const TreasuryPage: React.FC = () => {
                 const value =
                   wallet.unit === 'usd'
                     ? formatCurrency(balance)
-                    : formatCredits(balance, language);
+                    : formatCredits(balance, 'en');
 
                 return (
                   <div
@@ -482,7 +482,7 @@ export const TreasuryPage: React.FC = () => {
                             value: formatCurrency(available),
                           })
                         : t('treasury.transfer.available', {
-                            value: formatCredits(available, language),
+                            value: formatCredits(available, 'en'),
                           })}
                   </p>
 
@@ -506,7 +506,7 @@ export const TreasuryPage: React.FC = () => {
                         to === 'core_node'
                           ? 'treasury.transfer.receiveCore'
                           : 'treasury.transfer.receiveAlpha',
-                        { credits: formatCredits(estimatedCredits, language) },
+                        { credits: formatCredits(estimatedCredits, 'en') },
                       )}
                     </p>
                   )}
@@ -568,7 +568,7 @@ export const TreasuryPage: React.FC = () => {
                         row.wallet === 'settlement_vault' || row.wallet === 'vant_reserve';
                       const display = isMoney
                         ? formatCurrency(Math.abs(row.amount))
-                        : formatCredits(Math.abs(row.amount), language);
+                        : formatCredits(Math.abs(row.amount), 'en');
 
                       return (
                         <li key={row.id} className="flex items-center justify-between gap-3 py-2.5">

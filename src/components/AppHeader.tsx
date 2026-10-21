@@ -2,7 +2,6 @@ import React from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useLangStore } from '../store/useLangStore';
 import { UserMenu } from './UserMenu';
-import { LanguageMenu } from './LanguageMenu';
 
 interface AppHeaderProps {
   /** Label breadcrumb (cth: Treasury / Alpha Vault) */
@@ -54,7 +53,6 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ title, backTo = '/app', ba
         </div>
 
         <div className="flex shrink-0 items-center gap-3">
-          <LanguageMenu />
           <UserMenu />
         </div>
       </div>

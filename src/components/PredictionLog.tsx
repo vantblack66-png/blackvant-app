@@ -3,18 +3,18 @@ import { useLangStore } from '../store/useLangStore';
 import { useMarketStore } from '../store/useMarketStore';
 
 export const PredictionLog: React.FC = () => {
-  const { t, language } = useLangStore();
+  const { t } = useLangStore();
   const predictions = useMarketStore((s) => s.predictions);
 
   const formatTime = (timestamp: number): string => {
     return new Date(timestamp * 1000).toLocaleTimeString(
-      language === 'id' ? 'id-ID' : 'en-US', 
+      'en-US',
       { hour: '2-digit', minute: '2-digit' }
     );
   };
 
   const formatPrice = (price: number): string => {
-    return new Intl.NumberFormat(language === 'id' ? 'id-ID' : 'en-US', {
+    return new Intl.NumberFormat('en-US', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     }).format(price);

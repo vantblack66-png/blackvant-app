@@ -80,7 +80,7 @@ const MetricItem: React.FC<MetricItemProps> = ({
 );
 
 export const MetricsTable: React.FC = () => {
-  const { t, language } = useLangStore();
+  const { t } = useLangStore();
   // Langgan hanya candle aset AKTIF sahaja
   const activeSymbol = useMarketStore((s) => s.activeSymbol);
   const activeCandles = useMarketStore((s) => s.candles[s.activeSymbol]);
@@ -113,7 +113,7 @@ export const MetricsTable: React.FC = () => {
   }, [activeSymbol, metrics, currentCandles, latestPrice]);
 
   const formatNumber = (value: number, decimals: number = 2): string => {
-    return new Intl.NumberFormat(language === 'id' ? 'id-ID' : 'en-US', {
+    return new Intl.NumberFormat('en-US', {
       minimumFractionDigits: decimals,
       maximumFractionDigits: decimals,
     }).format(value);

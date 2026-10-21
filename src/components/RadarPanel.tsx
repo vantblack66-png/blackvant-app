@@ -14,7 +14,7 @@ const PRIORITY_BADGE: Record<AlertPriority, string> = {
 };
 
 export const RadarPanel: React.FC = () => {
-  const { t, language } = useLangStore();
+  const { t } = useLangStore();
   const alerts = useRadarStore((s) => s.alerts);
   const isScanning = useRadarStore((s) => s.isScanning);
   const toggleScanning = useRadarStore((s) => s.toggleScanning);
@@ -34,12 +34,6 @@ export const RadarPanel: React.FC = () => {
 
   const formatTimeAgo = (timestamp: number): string => {
     const diff = Math.floor(Date.now() / 1000) - timestamp;
-    if (language === 'id') {
-      if (diff < 60) return 'Baru sahaja';
-      if (diff < 3600) return `${Math.floor(diff / 60)} min lalu`;
-      if (diff < 86400) return `${Math.floor(diff / 3600)} jam lalu`;
-      return `${Math.floor(diff / 86400)} hari lalu`;
-    }
     if (diff < 60) return 'Just now';
     if (diff < 3600) return `${Math.floor(diff / 60)} min ago`;
     if (diff < 86400) return `${Math.floor(diff / 3600)} h ago`;

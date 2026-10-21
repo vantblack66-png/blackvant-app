@@ -4,7 +4,6 @@ import { ArrowLeft, Eye, EyeOff, Loader2, Lock, Mail } from 'lucide-react';
 import { useAuthStore } from '../store/useAuthStore';
 import { useLangStore } from '../store/useLangStore';
 import { useSeo } from '../hooks/useSeo';
-import { LanguageMenu } from './LanguageMenu';
 
 type Mode = 'login' | 'signup' | 'reset' | 'newpass';
 
@@ -17,7 +16,7 @@ function isRecoveryLink(): boolean {
 
 /**
  * Skrin log masuk / daftar / reset kata laluan.
- * Semua teks melalui t() — 4 bahasa.
+ * Semua teks melalui t() — English sahaja untuk fasa pelancaran.
  */
 export const AuthScreen: React.FC = () => {
   const { t } = useLangStore();
@@ -102,11 +101,6 @@ export const AuthScreen: React.FC = () => {
       />
 
       <div className="relative w-full max-w-md">
-        {/* Toggle bahasa */}
-        <div className="flex justify-end mb-3">
-          <LanguageMenu />
-        </div>
-
         <div className="rounded-2xl border border-white/10 bg-bg-panel/80 backdrop-blur p-6 sm:p-8">
           {/* Jenama */}
           <div className="flex flex-col items-center text-center gap-3 mb-6">

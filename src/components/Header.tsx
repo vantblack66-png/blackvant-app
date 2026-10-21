@@ -5,7 +5,6 @@ import { useMarketStore } from '../store/useMarketStore';
 import { LivePrice } from './LivePrice';
 import { LiveClock } from './LiveClock';
 import { UserMenu } from './UserMenu';
-import { LanguageMenu } from './LanguageMenu';
 import type { Timeframe } from '../types/market';
 
 interface HeaderProps {
@@ -97,9 +96,6 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
 
       {/* ══ Kanan ══ */}
       <div className="flex items-center gap-2 md:gap-3 shrink-0">
-        {/* Dropdown bahasa (4 pilihan) */}
-        <LanguageMenu />
-
         {/* Ikon — desktop sahaja */}
         <button className="hidden md:block p-2 text-text-secondary hover:text-text-primary hover:bg-bg-hover rounded-md transition-colors">
           <Search size={16} strokeWidth={1.5} />

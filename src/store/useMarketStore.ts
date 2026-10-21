@@ -155,7 +155,7 @@ const dummyAISignals: Record<AssetSymbol, AISignal> = {
     confidence: 0.82, 
     score: 75, 
     sentiment: 'bullish',
-    summary: 'Trend bullish kuat dengan momentum positif',
+    summary: 'Strong bullish trend with positive momentum',
     updatedAt: Math.floor(Date.now() / 1000)
   },
   'XAGUSD': { 
@@ -164,7 +164,7 @@ const dummyAISignals: Record<AssetSymbol, AISignal> = {
     confidence: 0.65, 
     score: 15, 
     sentiment: 'neutral',
-    summary: 'Market sideways dengan volatilitas rendah',
+    summary: 'Sideways market with low volatility',
     updatedAt: Math.floor(Date.now() / 1000)
   },
   'XPTUSD': { 
@@ -173,7 +173,7 @@ const dummyAISignals: Record<AssetSymbol, AISignal> = {
     confidence: 0.58, 
     score: 12, 
     sentiment: 'neutral',
-    summary: 'Logam industri diniagakan dalam julat sempit',
+    summary: 'Industrial metals trading in a narrow range',
     updatedAt: Math.floor(Date.now() / 1000)
   },
   'XPDUSD': { 
@@ -182,7 +182,7 @@ const dummyAISignals: Record<AssetSymbol, AISignal> = {
     confidence: 0.62, 
     score: -28, 
     sentiment: 'bearish',
-    summary: 'Tekanan jual di bawah MA20',
+    summary: 'Selling pressure below MA20',
     updatedAt: Math.floor(Date.now() / 1000)
   },
   'COPPERUSD': { 
@@ -191,7 +191,7 @@ const dummyAISignals: Record<AssetSymbol, AISignal> = {
     confidence: 0.67, 
     score: 36, 
     sentiment: 'bullish',
-    summary: 'Permintaan kukuh menyokong kenaikan',
+    summary: 'Strong demand supports the upside',
     updatedAt: Math.floor(Date.now() / 1000)
   },
   'WTIUSD': { 
@@ -200,7 +200,7 @@ const dummyAISignals: Record<AssetSymbol, AISignal> = {
     confidence: 0.54, 
     score: -8, 
     sentiment: 'neutral',
-    summary: 'Harga minyak stabil sekitar paras semasa',
+    summary: 'Oil prices stable around current levels',
     updatedAt: Math.floor(Date.now() / 1000)
   },
   'BRENTUSD': { 
@@ -209,7 +209,7 @@ const dummyAISignals: Record<AssetSymbol, AISignal> = {
     confidence: 0.56, 
     score: 6, 
     sentiment: 'neutral',
-    summary: 'Brent bergerak sisi menanti catalyst',
+    summary: 'Brent moves sideways awaiting a catalyst',
     updatedAt: Math.floor(Date.now() / 1000)
   },
   'NATGASUSD': { 
@@ -218,7 +218,7 @@ const dummyAISignals: Record<AssetSymbol, AISignal> = {
     confidence: 0.6, 
     score: -32, 
     sentiment: 'bearish',
-    summary: 'Bekalan tinggi menekan harga gas',
+    summary: 'High supply weighs on gas prices',
     updatedAt: Math.floor(Date.now() / 1000)
   },
   'USDBRLUSD': { 
@@ -227,7 +227,7 @@ const dummyAISignals: Record<AssetSymbol, AISignal> = {
     confidence: 0.52, 
     score: 4, 
     sentiment: 'neutral',
-    summary: 'Pasangan mata uang bergerak dalam kisaran sempit',
+    summary: 'Currency pair trades in a tight range',
     updatedAt: Math.floor(Date.now() / 1000)
   },
   'SPYUSD': { 
@@ -236,7 +236,7 @@ const dummyAISignals: Record<AssetSymbol, AISignal> = {
     confidence: 0.66, 
     score: 34, 
     sentiment: 'bullish',
-    summary: 'Indeks menguat di atas rata-rata bergerak',
+    summary: 'Index strengthens above its moving averages',
     updatedAt: Math.floor(Date.now() / 1000)
   },
   'QQQUSD': { 
@@ -245,7 +245,7 @@ const dummyAISignals: Record<AssetSymbol, AISignal> = {
     confidence: 0.63, 
     score: 30, 
     sentiment: 'bullish',
-    summary: 'Sektor teknologi memimpin kenaikan',
+    summary: 'Technology sector leads the advance',
     updatedAt: Math.floor(Date.now() / 1000)
   },
   'NVDAUSD': { 
@@ -254,7 +254,7 @@ const dummyAISignals: Record<AssetSymbol, AISignal> = {
     confidence: 0.69, 
     score: 41, 
     sentiment: 'bullish',
-    summary: 'Momentum kuat dengan volume tinggi',
+    summary: 'Strong momentum with high volume',
     updatedAt: Math.floor(Date.now() / 1000)
   },
   'BTCUSD': { 
@@ -263,7 +263,7 @@ const dummyAISignals: Record<AssetSymbol, AISignal> = {
     confidence: 0.91, 
     score: 85, 
     sentiment: 'bullish',
-    summary: 'Breakout pattern dengan volume tinggi',
+    summary: 'Breakout pattern with high volume',
     updatedAt: Math.floor(Date.now() / 1000)
   },
   'ETHUSD': { 
@@ -272,7 +272,7 @@ const dummyAISignals: Record<AssetSymbol, AISignal> = {
     confidence: 0.74, 
     score: -60, 
     sentiment: 'bearish',
-    summary: 'Resistance kuat dengan momentum bearish',
+    summary: 'Strong resistance with bearish momentum',
     updatedAt: Math.floor(Date.now() / 1000)
   },
   'SOLUSD': { 
@@ -281,7 +281,7 @@ const dummyAISignals: Record<AssetSymbol, AISignal> = {
     confidence: 0.68, 
     score: 42, 
     sentiment: 'bullish',
-    summary: 'Momentum naik dengan sokongan MA20',
+    summary: 'Upside momentum supported by MA20',
     updatedAt: Math.floor(Date.now() / 1000)
   },
   'BNBUSD': { 
@@ -290,7 +290,7 @@ const dummyAISignals: Record<AssetSymbol, AISignal> = {
     confidence: 0.55, 
     score: 10, 
     sentiment: 'neutral',
-    summary: 'Konsolidasi pada zon sokongan',
+    summary: 'Consolidation at support',
     updatedAt: Math.floor(Date.now() / 1000)
   },
   'XRPUSD': { 
@@ -299,7 +299,7 @@ const dummyAISignals: Record<AssetSymbol, AISignal> = {
     confidence: 0.61, 
     score: -35, 
     sentiment: 'bearish',
-    summary: 'Tekanan jual di kawasan resistance',
+    summary: 'Selling pressure at resistance',
     updatedAt: Math.floor(Date.now() / 1000)
   },
   'ADAUSD': { 
@@ -308,7 +308,7 @@ const dummyAISignals: Record<AssetSymbol, AISignal> = {
     confidence: 0.5, 
     score: 5, 
     sentiment: 'neutral',
-    summary: 'Pasaran sisi tanpa arah jelas',
+    summary: 'Sideways market with no clear direction',
     updatedAt: Math.floor(Date.now() / 1000)
   },
   'DOGEUSD': { 
@@ -317,7 +317,7 @@ const dummyAISignals: Record<AssetSymbol, AISignal> = {
     confidence: 0.66, 
     score: 38, 
     sentiment: 'bullish',
-    summary: 'Kenaikan dipacu volume sederhana',
+    summary: 'Advance driven by moderate volume',
     updatedAt: Math.floor(Date.now() / 1000)
   },
   'LINKUSD': { 
@@ -326,72 +326,72 @@ const dummyAISignals: Record<AssetSymbol, AISignal> = {
     confidence: 0.64, 
     score: 30, 
     sentiment: 'bullish',
-    summary: 'Trend naik mampan di atas MA20',
+    summary: 'Sustained uptrend above MA20',
     updatedAt: Math.floor(Date.now() / 1000)
   },
   'AVAXUSD': {
     symbol: 'AVAXUSD', direction: 'BUY', confidence: 0.67, score: 34, sentiment: 'bullish',
-    summary: 'Momentum positif dengan sokongan volume',
+    summary: 'Positive momentum with volume support',
     updatedAt: Math.floor(Date.now() / 1000)
   },
   'DOTUSD': {
     symbol: 'DOTUSD', direction: 'NEUTRAL', confidence: 0.54, score: 8, sentiment: 'neutral',
-    summary: 'Konsolidasi dalam julat sempit',
+    summary: 'Consolidation within a narrow range',
     updatedAt: Math.floor(Date.now() / 1000)
   },
   'TRXUSD': {
     symbol: 'TRXUSD', direction: 'BUY', confidence: 0.6, score: 22, sentiment: 'bullish',
-    summary: 'Aliran naik perlahan di atas MA20',
+    summary: 'Slow upward drift above MA20',
     updatedAt: Math.floor(Date.now() / 1000)
   },
   'LTCUSD': {
     symbol: 'LTCUSD', direction: 'NEUTRAL', confidence: 0.53, score: 6, sentiment: 'neutral',
-    summary: 'Harga stabil menanti pengesahan arah',
+    summary: 'Price stable while awaiting directional confirmation',
     updatedAt: Math.floor(Date.now() / 1000)
   },
   'BCHUSD': {
     symbol: 'BCHUSD', direction: 'BUY', confidence: 0.62, score: 26, sentiment: 'bullish',
-    summary: 'Sokongan kukuh pada zon MA50',
+    summary: 'Strong support at the MA50 zone',
     updatedAt: Math.floor(Date.now() / 1000)
   },
   'NEARUSD': {
     symbol: 'NEARUSD', direction: 'NEUTRAL', confidence: 0.51, score: 4, sentiment: 'neutral',
-    summary: 'Pasaran sisi tanpa momentum jelas',
+    summary: 'Sideways market with no clear momentum',
     updatedAt: Math.floor(Date.now() / 1000)
   },
   'APTUSD': {
     symbol: 'APTUSD', direction: 'SELL', confidence: 0.58, score: -24, sentiment: 'bearish',
-    summary: 'Tekanan jual di bawah MA20',
+    summary: 'Selling pressure below MA20',
     updatedAt: Math.floor(Date.now() / 1000)
   },
   'SUIUSD': {
     symbol: 'SUIUSD', direction: 'BUY', confidence: 0.65, score: 31, sentiment: 'bullish',
-    summary: 'Breakout kecil dengan volume meningkat',
+    summary: 'Minor breakout with rising volume',
     updatedAt: Math.floor(Date.now() / 1000)
   },
   'ARBUSD': {
     symbol: 'ARBUSD', direction: 'NEUTRAL', confidence: 0.5, score: 2, sentiment: 'neutral',
-    summary: 'Konsolidasi selepas pergerakan sebelumnya',
+    summary: 'Consolidation after the previous move',
     updatedAt: Math.floor(Date.now() / 1000)
   },
   'OPUSD': {
     symbol: 'OPUSD', direction: 'SELL', confidence: 0.56, score: -18, sentiment: 'bearish',
-    summary: 'Kehilangan momentum di zon resistance',
+    summary: 'Losing momentum at resistance',
     updatedAt: Math.floor(Date.now() / 1000)
   },
   'ATOMUSD': {
     symbol: 'ATOMUSD', direction: 'BUY', confidence: 0.59, score: 21, sentiment: 'bullish',
-    summary: 'Trend naik sederhana di atas MA20',
+    summary: 'Moderate uptrend above MA20',
     updatedAt: Math.floor(Date.now() / 1000)
   },
   'INJUSD': {
     symbol: 'INJUSD', direction: 'BUY', confidence: 0.68, score: 36, sentiment: 'bullish',
-    summary: 'Momentum kukuh dengan MA tersusun naik',
+    summary: 'Strong momentum with bullish MA alignment',
     updatedAt: Math.floor(Date.now() / 1000)
   },
   'PEPEUSD': {
     symbol: 'PEPEUSD', direction: 'NEUTRAL', confidence: 0.52, score: 9, sentiment: 'neutral',
-    summary: 'Konsolidasi dengan volume tinggi',
+    summary: 'Consolidation with high volume',
     updatedAt: Math.floor(Date.now() / 1000)
   }
 };

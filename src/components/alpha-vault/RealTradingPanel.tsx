@@ -96,7 +96,7 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
   priceFor,
   refreshTreasury,
 }) => {
-  const { t, language } = useLangStore();
+  const { t } = useLangStore();
   const user = useAuthStore((state) => state.user);
   const {
     entitlement,
@@ -134,8 +134,8 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
   const [asset, setAsset] = useState<AssetSymbol>('BTCUSD');
   const [amount, setAmount] = useState('');
 
-  const locale = language === 'id' ? 'id-ID' : 'en-US';
-  const formatCredits = (value: number): string => formatCreditsUtil(value, language);
+  const locale = 'en-US';
+  const formatCredits = (value: number): string => formatCreditsUtil(value, 'en');
   const formatPrice = (value: number): string =>
     value.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 

@@ -205,7 +205,7 @@ export async function streamChatCompletion({
     throw new ChatRequestError('http', `DeepSeek HTTP ${res.status}: ${text.slice(0, 200)}`, res.status);
   }
   if (!res.body) {
-    throw new Error('DeepSeek: respons tidak mempunyai body (stream)');
+    throw new Error('DeepSeek: response has no body (stream)');
   }
 
   const reader = res.body.getReader();

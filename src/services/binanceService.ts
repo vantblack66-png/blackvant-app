@@ -136,7 +136,7 @@ export async function fetchKlines(
   }
 
   console.error('[Binance] REST gagal sepenuhnya:', lastError);
-  throw lastError instanceof Error ? lastError : new Error('Binance REST gagal');
+  throw lastError instanceof Error ? lastError : new Error('Binance REST failed');
 }
 
 /**
@@ -160,13 +160,13 @@ export async function fetchTickerPrice(symbol: AssetSymbol): Promise<number> {
       const data = (await res.json()) as { price?: string };
       const price = Number(data.price ?? 0);
       if (price > 0) return price;
-      throw new Error('Harga tidak sah');
+      throw new Error('Invalid price');
     } catch (err) {
       lastError = err;
     }
   }
 
-  throw lastError instanceof Error ? lastError : new Error('Binance ticker gagal');
+  throw lastError instanceof Error ? lastError : new Error('Binance ticker failed');
 }
 
 /**

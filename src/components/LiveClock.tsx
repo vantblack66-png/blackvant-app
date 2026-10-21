@@ -1,12 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { useLangStore } from '../store/useLangStore';
 
 interface LiveClockProps {
   lastUpdated?: number;
 }
 
 export const LiveClock: React.FC<LiveClockProps> = ({ lastUpdated }) => {
-  const { language } = useLangStore();
   const [currentTime, setCurrentTime] = useState<string>('');
   const [secondsAgo, setSecondsAgo] = useState<number>(0);
 
@@ -14,10 +12,10 @@ export const LiveClock: React.FC<LiveClockProps> = ({ lastUpdated }) => {
     const updateTime = () => {
       const now = new Date();
       
-      // Format waktu sesuai locale
+      // English-only launch — format masa sentiasa en-US
       const timeFormatter = new Intl.DateTimeFormat(
-        language === 'id' ? 'id-ID' : 'en-US', 
-        { 
+        'en-US',
+        {
           hour: '2-digit', 
           minute: '2-digit', 
           second: '2-digit',
@@ -39,7 +37,7 @@ export const LiveClock: React.FC<LiveClockProps> = ({ lastUpdated }) => {
     const interval = setInterval(updateTime, 1000);
 
     return () => clearInterval(interval);
-  }, [language, lastUpdated]);
+  }, [lastUpdated]);
 
   return (
     <div className="flex items-center space-x-3 text-sm">

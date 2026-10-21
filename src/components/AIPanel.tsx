@@ -8,7 +8,7 @@ import type { Candle } from '../types/market';
 const EMPTY_CANDLES: Candle[] = [];
 
 export const AIPanel: React.FC = () => {
-  const { t, language } = useLangStore();
+  const { t } = useLangStore();
   // Langgan hanya candle aset AKTIF sahaja
   const activeCandles = useMarketStore((s) => s.candles[s.activeSymbol]);
 
@@ -36,19 +36,12 @@ export const AIPanel: React.FC = () => {
   const formatRelativeTime = (timestamp: number): string => {
     const diffInSeconds = Math.floor(Date.now() / 1000) - timestamp;
     
-    if (language === 'id') {
-      if (diffInSeconds < 60) return 'Beberapa detik lalu';
-      if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)} menit lalu`;
-      if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)} jam lalu`;
-      return `${Math.floor(diffInSeconds / 86400)} hari lalu`;
-    } else {
-      const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
-      
-      if (diffInSeconds < 60) return rtf.format(-Math.floor(diffInSeconds / 1), 'second');
-      if (diffInSeconds < 3600) return rtf.format(-Math.floor(diffInSeconds / 60), 'minute');
-      if (diffInSeconds < 86400) return rtf.format(-Math.floor(diffInSeconds / 3600), 'hour');
-      return rtf.format(-Math.floor(diffInSeconds / 86400), 'day');
-    }
+    const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+
+    if (diffInSeconds < 60) return rtf.format(-Math.floor(diffInSeconds / 1), 'second');
+    if (diffInSeconds < 3600) return rtf.format(-Math.floor(diffInSeconds / 60), 'minute');
+    if (diffInSeconds < 86400) return rtf.format(-Math.floor(diffInSeconds / 3600), 'hour');
+    return rtf.format(-Math.floor(diffInSeconds / 86400), 'day');
   };
 
   if (!signal) {

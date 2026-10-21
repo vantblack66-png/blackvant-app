@@ -95,7 +95,7 @@ export function useChat(): UseChatResult {
         return;
       }
 
-      const msg = err instanceof Error ? err.message : 'Ralat tidak diketahui';
+      const msg = err instanceof Error ? err.message : 'Unknown error';
 
       if (controller.signal.aborted) {
         updateMessage(assistantId, { streaming: false });

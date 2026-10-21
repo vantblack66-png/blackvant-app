@@ -5,7 +5,7 @@ import { useNewsStore } from '../store/useNewsStore';
 import { useMarketStore } from '../store/useMarketStore';
 
 export const NewsPanel: React.FC = () => {
-  const { t, language } = useLangStore();
+  const { t } = useLangStore();
   const { newsItems, isLoading, lastUpdated, error, fetchNews } = useNewsStore();
   const activeSymbol = useMarketStore((s) => s.activeSymbol);
 
@@ -19,12 +19,6 @@ export const NewsPanel: React.FC = () => {
   const formatTimeAgo = (timestamp: number): string => {
     const diffInSeconds = Math.floor(Date.now() / 1000) - timestamp;
 
-    if (language === 'id') {
-      if (diffInSeconds < 60) return 'Baru saja';
-      if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)} ${t('news.minutesAgo')}`;
-      if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)} ${t('news.hoursAgo')}`;
-      return `${Math.floor(diffInSeconds / 86400)} ${t('news.daysAgo')}`;
-    }
     if (diffInSeconds < 60) return 'Just now';
     if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)} ${t('news.minutesAgo')}`;
     if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)} ${t('news.hoursAgo')}`;

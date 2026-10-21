@@ -69,7 +69,7 @@ export async function fetchMetalSpot(symbol: AssetSymbol): Promise<MetalSpot | n
     const res = await fetchWithTimeout(`https://api.gold-api.com/price/${code}`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = (await res.json()) as { price?: number };
-    if (!data.price || !Number.isFinite(data.price)) throw new Error('harga tidak sah');
+    if (!data.price || !Number.isFinite(data.price)) throw new Error('Invalid price');
     console.log(`[Metal] ${symbol} spot = ${data.price} (gold-api.com)`);
     return { symbol, price: data.price, source: 'gold-api.com', at: Math.floor(Date.now() / 1000) };
   } catch (err) {
@@ -82,7 +82,7 @@ export async function fetchMetalSpot(symbol: AssetSymbol): Promise<MetalSpot | n
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = (await res.json()) as Array<Record<string, number>>;
     const price = data?.[0]?.[code.toLowerCase()];
-    if (!price || !Number.isFinite(price)) throw new Error('harga tidak sah');
+    if (!price || !Number.isFinite(price)) throw new Error('Invalid price');
     console.log(`[Metal] ${symbol} spot = ${price} (metals.live)`);
     return { symbol, price, source: 'metals.live', at: Math.floor(Date.now() / 1000) };
   } catch (err) {

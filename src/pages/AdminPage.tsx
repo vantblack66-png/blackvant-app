@@ -19,10 +19,8 @@ import {
 } from 'lucide-react';
 import { useAdminAccess } from '../hooks/useAdminAccess';
 import { useSeo } from '../hooks/useSeo';
-import { useLangStore } from '../store/useLangStore';
 import { AuthScreen } from '../components/AuthScreen';
 import LoadingScreen from '../components/LoadingScreen';
-import { LanguageMenu } from '../components/LanguageMenu';
 import { UserMenu } from '../components/UserMenu';
 import {
   AdminApiError,
@@ -118,7 +116,6 @@ function AccessDenied({ disabled }: { disabled: boolean }) {
 /* -------------------------------------------------------------------------- */
 
 const AdminConsole: React.FC = () => {
-  const { language } = useLangStore();
 
   const [query, setQuery] = useState('');
   const [searched, setSearched] = useState(false);
@@ -307,7 +304,6 @@ const AdminConsole: React.FC = () => {
               <ShieldCheck size={13} className="text-accent-primary" />
               Admin
             </span>
-            <LanguageMenu />
             <UserMenu />
           </div>
         </div>
@@ -567,7 +563,7 @@ const AdminConsole: React.FC = () => {
                         >
                           {isUsd
                             ? formatCurrency(selected.balances[item.key])
-                            : formatCredits(selected.balances[item.key], language)}
+                            : formatCredits(selected.balances[item.key], 'en')}
                         </p>
                         <p className="mt-0.5 text-[10px] text-text-tertiary">
                           {isUsd ? 'USD available' : 'credits available'}
@@ -582,7 +578,7 @@ const AdminConsole: React.FC = () => {
                     Total credit exposure
                   </span>
                   <span className="font-mono text-sm tabular-nums text-accent-primary">
-                    {formatCredits(totalCredits, language)}
+                    {formatCredits(totalCredits, 'en')}
                     <span className="ml-1 text-[10px] text-text-tertiary">credits</span>
                   </span>
                 </div>

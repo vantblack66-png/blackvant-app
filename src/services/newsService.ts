@@ -106,7 +106,7 @@ async function fetchRssText(rssUrl: string): Promise<string> {
   const data = (await res.json()) as { contents?: string };
   const contents = data.contents ?? '';
   if (!contents.includes('<item') && !contents.includes('<rss')) {
-    throw new Error('proxy: bukan RSS / kosong');
+    throw new Error('proxy: not RSS / empty');
   }
   return contents;
 }
@@ -124,7 +124,7 @@ async function fetchSource(
       console.log(`[News] ${source}: ${items.length} item`);
       return items;
     }
-    throw new Error('RSS kosong / tidak sah');
+    throw new Error('Empty / invalid RSS');
   } catch (err) {
     console.warn(`[News] gagal ${source}:`, err);
     return [];

@@ -20,7 +20,7 @@ type AlphaVaultTab = 'simulation' | 'real';
  * P&L langsung dari WebSocket Binance; entry/exit dari REST.
  */
 export const AlphaVaultPage: React.FC = () => {
-  const { t, language } = useLangStore();
+  const { t } = useLangStore();
 
   // Pastikan data Binance hidup walaupun dibuka terus (bukan melalui dashboard)
   useBinanceData();
@@ -55,7 +55,7 @@ export const AlphaVaultPage: React.FC = () => {
   const displayPrice = priceFor(displayAsset);
 
   const alphaBalance = treasury?.alpha_vault ?? 0;
-  const locale = language === 'id' ? 'id-ID' : 'en-US';
+  const locale = 'en-US';
 
   const pnl = useMemo(() => {
     if (!bot || displayPrice <= 0) return 0;
@@ -80,7 +80,7 @@ export const AlphaVaultPage: React.FC = () => {
     return () => clearInterval(timer);
   }, [bot, updatePnl]);
 
-  const formatCredits = (value: number): string => formatCreditsUtil(value, language);
+  const formatCredits = (value: number): string => formatCreditsUtil(value, 'en');
   const formatPrice = (value: number): string =>
     value.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 

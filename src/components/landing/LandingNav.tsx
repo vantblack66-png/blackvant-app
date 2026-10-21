@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useLangStore } from '../../store/useLangStore';
-import { LanguageMenu } from '../LanguageMenu';
 
 const NAV_LINKS = [
   { labelKey: 'landing.nav.platform', href: '/#platform' },
@@ -77,7 +76,6 @@ export function LandingNav() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          <LanguageMenu />
           {!authenticated && (
             <a
               href="/login"

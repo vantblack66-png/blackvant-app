@@ -4,7 +4,6 @@ import { useLangStore } from '../store/useLangStore';
 import { useSeo } from '../hooks/useSeo';
 
 type Kind = 'privacy' | 'terms';
-type Lang = 'en' | 'ms';
 
 interface Section {
   heading: string;
@@ -20,9 +19,8 @@ interface Doc {
 
 const CONTACT = 'support@blackvant.space';
 
-const DOCS: Record<Kind, Record<Lang, Doc>> = {
+const DOCS: Record<Kind, Doc> = {
   privacy: {
-    en: {
       title: 'Privacy Policy',
       updated: 'Last updated: 19 October 2026',
       intro:
@@ -76,64 +74,8 @@ const DOCS: Record<Kind, Record<Lang, Doc>> = {
           body: [`Questions about this policy: ${CONTACT}.`],
         },
       ],
-    },
-    ms: {
-      title: 'Dasar Privasi',
-      updated: 'Dikemas kini: 19 Oktober 2026',
-      intro:
-        'BlackVant (“kami”) menyediakan papan pemuka analisis pasaran untuk emas, perak dan kripto. Dasar ini menerangkan data yang kami kumpul, sebabnya, dan pilihan anda.',
-      sections: [
-        {
-          heading: '1. Maklumat yang kami kumpul',
-          body: [
-            'Data akaun: alamat e-mel, kata laluan (disimpan sebagai hash oleh penyedia pengesahan — kami tidak dapat melihatnya), dan tarikh pendaftaran.',
-            'Data penggunaan: kod rujukan, baki kredit, mesej sembang AI yang anda hantar, dan amaran yang anda tetapkan.',
-            'Data teknikal: alamat IP, jenis pelayar dan peranti, serta halaman yang dilawati — dikumpul oleh penyedia hosting dan analitik untuk keselamatan dan prestasi.',
-            'Data pembayaran: jika anda membeli kredit, pemproses pembayaran mengendalikan transaksi. Kami hanya menerima status, jumlah dan rujukan pembayaran — bukan nombor kad atau kunci dompet.',
-          ],
-        },
-        {
-          heading: '2. Cara kami menggunakannya',
-          body: [
-            'Untuk mencipta dan melindungi akaun anda, menyediakan papan pemuka, analisis AI dan amaran, memproses pembelian kredit, menghalang penyalahgunaan, dan menjawab permintaan sokongan.',
-            'Kami tidak menjual data peribadi anda dan tidak menggunakan mesej anda untuk melatih model pihak ketiga melebihi keperluan menjawab permintaan tersebut.',
-          ],
-        },
-        {
-          heading: '3. Penyedia perkhidmatan',
-          body: [
-            'Supabase (pengesahan dan pangkalan data), Cloudflare (hosting, keselamatan, analitik), pemproses pembayaran (pembayaran kripto), dan penyedia inferens AI (memproses prom sembang). Data pasaran diambil daripada bursa awam dan tidak dikaitkan dengan identiti anda.',
-          ],
-        },
-        {
-          heading: '4. Kuki dan storan setempat',
-          body: [
-            'Kami menyimpan token sesi supaya anda kekal log masuk, pilihan bahasa, dan kod jemputan jika anda datang melalui pautan rujukan. Kami tidak menggunakan kuki pengiklanan.',
-          ],
-        },
-        {
-          heading: '5. Penyimpanan dan hak anda',
-          body: [
-            'Data akaun disimpan selagi akaun aktif. Anda boleh meminta akses, pembetulan, eksport atau pemadaman data pada bila-bila masa melalui e-mel.',
-            'Pemadaman akaun akan membuang profil dan sejarah sembang anda; rekod pembayaran mungkin dikekalkan jika dikehendaki oleh undang-undang.',
-          ],
-        },
-        {
-          heading: '6. Keselamatan dan had umur',
-          body: [
-            'Data dihantar melalui HTTPS dan akses dihadkan oleh peraturan keselamatan peringkat baris. Tiada sistem yang 100% selamat, tetapi langkah ini kami ambil serius.',
-            'Perkhidmatan ini untuk pengguna berumur 18 tahun ke atas.',
-          ],
-        },
-        {
-          heading: '7. Hubungi',
-          body: [`Soalan mengenai dasar ini: ${CONTACT}.`],
-        },
-      ],
-    },
   },
   terms: {
-    en: {
       title: 'Terms of Service',
       updated: 'Last updated: 19 October 2026',
       intro:
@@ -192,67 +134,6 @@ const DOCS: Record<Kind, Record<Lang, Doc>> = {
           body: [`Questions about these terms: ${CONTACT}.`],
         },
       ],
-    },
-    ms: {
-      title: 'Terma Perkhidmatan',
-      updated: 'Dikemas kini: 19 Oktober 2026',
-      intro:
-        'Dengan mencipta akaun BlackVant, anda bersetuju dengan terma ini. Jika anda tidak bersetuju, sila jangan gunakan perkhidmatan ini.',
-      sections: [
-        {
-          heading: '1. Apa itu BlackVant',
-          body: [
-            'BlackVant ialah alat analisis dan maklumat. Ia memaparkan data pasaran, penunjuk teknikal, amaran pola dan ulasan yang dijana AI.',
-            'BlackVant bukan broker, bursa, pengurus dana atau penasihat kewangan. Tiada apa-apa dalam aplikasi ini merupakan nasihat kewangan, pelaburan atau cukai, dan tiada output patut dianggap sebagai saranan untuk membeli atau menjual mana-mana aset.',
-          ],
-        },
-        {
-          heading: '2. Kelayakan dan akaun anda',
-          body: [
-            'Anda mesti berumur 18 tahun ke atas dan berupaya memasuki perjanjian yang mengikat. Rahsiakan kata laluan anda; anda bertanggungjawab atas aktiviti di bawah akaun anda.',
-            'Berikan maklumat yang tepat dan jangan cipta akaun untuk menyalahgunakan kredit percuma, rujukan atau sistem automatik.',
-          ],
-        },
-        {
-          heading: '3. Data, kelewatan dan ketepatan',
-          body: [
-            'Data pasaran diambil daripada suapan pihak ketiga yang awam dan mungkin lewat, tidak lengkap atau tidak tersedia sementara. Penunjuk dikira daripada data tersebut dan boleh tersilap.',
-            'Anda sepenuhnya bertanggungjawab atas keputusan dagangan anda dan kesannya.',
-          ],
-        },
-        {
-          heading: '4. Kredit dan pembayaran',
-          body: [
-            'Kredit percuma dan berbayar ialah lesen untuk menggunakan ciri AI dalam BlackVant. Ia tiada nilai tunai, tidak boleh dipindah milik, dan digunakan apabila anda menggunakan perkhidmatan.',
-            'Pembayaran kripto adalah muktamad. Bayaran balik hanya diberikan jika dikehendaki undang-undang atau jika kami gagal menyampaikan kredit yang dibeli.',
-          ],
-        },
-        {
-          heading: '5. Penggunaan yang dibenarkan',
-          body: [
-            'Jangan mengikis, menjual semula atau mengedar semula perkhidmatan atau datanya, cuba memintas had kredit atau pengesahan, atau menggunakan perkhidmatan untuk aktiviti haram.',
-            'Kami boleh menggantung atau menamatkan akaun yang melanggar peraturan ini.',
-          ],
-        },
-        {
-          heading: '6. Ketersediaan dan perubahan',
-          body: [
-            'Perkhidmatan disediakan “sebagaimana adanya” dan boleh berubah, dijeda atau dihentikan, termasuk ciri yang dilabel beta atau akses awal. Kami menyasarkan ketersediaan tinggi tetapi tidak menjamin perkhidmatan tanpa gangguan.',
-            'Kami boleh mengemas kini terma ini; perubahan penting akan diumumkan dalam aplikasi. Penggunaan berterusan bermakna anda menerima terma yang dikemas kini.',
-          ],
-        },
-        {
-          heading: '7. Liabiliti',
-          body: [
-            'Setakat maksimum yang dibenarkan undang-undang, BlackVant tidak bertanggungjawab atas kerugian dagangan, kehilangan keuntungan, atau kerosakan tidak langsung yang berpunca daripada penggunaan perkhidmatan. Jumlah liabiliti kami terhad kepada amaun yang anda bayar kepada kami dalam tiga bulan sebelumnya.',
-          ],
-        },
-        {
-          heading: '8. Hubungi',
-          body: [`Soalan mengenai terma ini: ${CONTACT}.`],
-        },
-      ],
-    },
   },
 };
 
@@ -261,9 +142,8 @@ interface LegalPageProps {
 }
 
 export const LegalPage: React.FC<LegalPageProps> = ({ kind }) => {
-  const { t, language } = useLangStore();
-  const lang: Lang = language === 'id' ? 'ms' : 'en';
-  const doc = DOCS[kind][lang];
+  const { t } = useLangStore();
+  const doc = DOCS[kind];
 
   useSeo({
     title: `BlackVant — ${doc.title}`,
