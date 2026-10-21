@@ -8,7 +8,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 
-export type WalletKey = 'vant_reserve' | 'core_node' | 'alpha_vault' | 'settlement_vault';
+export type WalletKey =
+  | 'vant_reserve'
+  | 'core_node'
+  | 'alpha_vault'
+  | 'settlement_vault'
+  | 'auto_trade_tracker';
 
 export interface TreasuryRow {
   user_id: string;
@@ -16,6 +21,7 @@ export interface TreasuryRow {
   core_node: number;
   alpha_vault: number;
   settlement_vault: number;
+  auto_trade_tracker_usd: number;
   updated_at: string;
 }
 
@@ -64,6 +70,7 @@ function normalizeTreasury(row: Partial<TreasuryRow> | null): TreasuryRow | null
     core_node: toNumber(row.core_node),
     alpha_vault: toNumber(row.alpha_vault),
     settlement_vault: Number(toNumber(row.settlement_vault).toFixed(2)),
+    auto_trade_tracker_usd: Number(toNumber(row.auto_trade_tracker_usd).toFixed(2)),
     updated_at: String(row.updated_at ?? ''),
   };
 }

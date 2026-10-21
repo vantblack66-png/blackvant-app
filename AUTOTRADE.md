@@ -352,9 +352,10 @@ Founder menetapkan: **Trader 70%, BlackVant 30%**, dikenakan hanya atas
 keuntungan baharu melebihi paras tertinggi (high-water mark).
 
 Model:
-- `settlement_vault` = **tracker P&L Auto-Trade** (USD, non-withdrawable).
+- `auto_trade_tracker_usd` = **tracker P&L Auto-Trade** (USD, non-withdrawable).
   Ia merekod 100% P&L bersih setiap posisi (untung atau rugi) supaya user
   nampak prestasi sebenar di Binance. Ia bukan wallet boleh keluar.
+  `settlement_vault` kini hanya untuk komisen Affiliate — tidak bercampur.
 - Fee 30% direkod sebagai **receivable** (`auto_trade_fee_charges`, status
   `unpaid`) dan dibayar dari **VANT Reserve**. `platform_settlement_vault`
   hanya naik bila user benar-benar membayar.
@@ -366,7 +367,7 @@ Contoh (tanpa fee exchange):
 | Langkah | Nilai |
 |---|---|
 | P&L bersih posisi | +100.00 |
-| Tracker `settlement_vault` | +100.00 |
+| Tracker `auto_trade_tracker_usd` | +100.00 |
 | HWM lama | 0 |
 | Performance fee 30% | 30.00 (receivable, unpaid) |
 | Net user | 70.00 |
@@ -382,7 +383,7 @@ High-water mark:
 - `auto_trade_fee_charges` (fee > 0, unique per position)
 - `platform_ledger` jenis `performance_fee` (accrual, bukan cash)
 - `ledger` pengguna: `auto_trade_profit` (untung) atau `adjustment` (rugi)
-  ke `settlement_vault`
+  ke `auto_trade_tracker`
 - `auto_trade_accounts` (realized P&L + HWM)
 
 Auto-settle:
@@ -542,8 +543,9 @@ GRANT kunci (klien ditolak), revoke, dan audit tanpa ciphertext.
    kebenaran Withdraw. Ia direkod sebagai receivable (`auto_trade_fee_charges`)
    dan menjadi cash apabila user top-up VANT Reserve (trigger auto-settle) atau
    melalui `pay_auto_trade_fees()`. Selagi belum dibayar, signal BUY ditolak;
-   SELL dibenarkan supaya posisi boleh ditutup. `settlement_vault` ialah tracker
-   P&L non-withdrawable, bukan pemindahan USD.
+   SELL dibenarkan supaya posisi boleh ditutup. `auto_trade_tracker_usd` ialah tracker
+   P&L non-withdrawable, bukan pemindahan USD; `settlement_vault` kekal untuk
+   komisen Affiliate.
 2. **Spot sahaja.** Tiada short/futures. `SELL` hanya menutup posisi `BUY`.
 3. **Satu posisi per simbol.** Signal BUY kedua untuk simbol sama ditolak dan
    5 kredit direfund.

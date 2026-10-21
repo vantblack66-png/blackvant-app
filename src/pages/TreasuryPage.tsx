@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { useLangStore } from '../store/useLangStore';
 import { useTreasury } from '../hooks/useTreasury';
-import type { LedgerRow, TreasuryErrorCode, WalletKey } from '../hooks/useTreasury';
+import type { LedgerRow, TreasuryErrorCode, TreasuryRow, WalletKey } from '../hooks/useTreasury';
 import { formatCredits, formatCurrency } from '../utils/format';
 import { AppHeader } from '../components/AppHeader';
 import { TopUpModal } from '../components/TopUpModal';
@@ -33,6 +33,7 @@ const ALLOWED_TARGETS: Record<WalletKey, readonly WalletKey[]> = {
   core_node: [],
   alpha_vault: ['vant_reserve'],
   settlement_vault: [],
+  auto_trade_tracker: [],
 };
 
 const SOURCES: readonly WalletKey[] = ['vant_reserve', 'core_node', 'alpha_vault'];
@@ -47,7 +48,14 @@ const WALLETS: ReadonlyArray<{
   { key: 'core_node', icon: <Coins size={16} strokeWidth={1.5} />, unit: 'credit', accent: true },
   { key: 'alpha_vault', icon: <TrendingUp size={16} strokeWidth={1.5} />, unit: 'credit' },
   { key: 'settlement_vault', icon: <Landmark size={16} strokeWidth={1.5} />, unit: 'usd' },
+  { key: 'auto_trade_tracker', icon: <TrendingUp size={16} strokeWidth={1.5} />, unit: 'usd' },
 ];
+
+/** Baki wallet: tracker guna kolum auto_trade_tracker_usd. */
+function walletBalance(row: TreasuryRow, key: WalletKey): number {
+  if (key === 'auto_trade_tracker') return row.auto_trade_tracker_usd;
+  return row[key];
+}
 
 /**
  * Halaman Treasury (protected /treasury).
@@ -93,7 +101,7 @@ export const TreasuryPage: React.FC = () => {
   }, [toast]);
 
   const locale = 'en-US';
-  const available = treasury ? treasury[from] : 0;
+  const available = treasury ? walletBalance(treasury, from) : 0;
   const targets = ALLOWED_TARGETS[from];
   const isUsdSource = from === 'vant_reserve';
   const numericAmount = Number(amount);
@@ -268,7 +276,7 @@ export const TreasuryPage: React.FC = () => {
             {/* 4 dompet */}
             <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {WALLETS.map((wallet) => {
-                const balance = treasury[wallet.key];
+                const balance = walletBalance(treasury, wallet.key);
                 const value =
                   wallet.unit === 'usd'
                     ? formatCurrency(balance)
@@ -359,9 +367,9 @@ export const TreasuryPage: React.FC = () => {
                         {t('treasury.wallets.core_node.note')}
                       </p>
                     )}
-                    {wallet.key === 'settlement_vault' && (
+                    {(wallet.key === 'settlement_vault' || wallet.key === 'auto_trade_tracker') && (
                       <p className="mt-3 text-[10px] leading-snug text-text-tertiary">
-                        {t('treasury.wallets.settlement_vault.note')}
+                        {t('treasury.wallets.' + wallet.key + '.note')}
                       </p>
                     )}
                     {wallet.key === 'alpha_vault' && (
@@ -570,7 +578,9 @@ export const TreasuryPage: React.FC = () => {
                     {ledger.map((row) => {
                       const positive = row.amount >= 0;
                       const isMoney =
-                        row.wallet === 'settlement_vault' || row.wallet === 'vant_reserve';
+                        row.wallet === 'settlement_vault' ||
+                        row.wallet === 'auto_trade_tracker' ||
+                        row.wallet === 'vant_reserve';
                       const display = isMoney
                         ? formatCurrency(Math.abs(row.amount))
                         : formatCredits(Math.abs(row.amount), 'en');

@@ -93,7 +93,9 @@ export interface AutoTradeStatus {
   vantReserve: number;
   /** false apabila fee tertunggak: signal BUY baharu akan ditolak. */
   canOpenTrade: boolean;
-  /** Tracker P&L Auto-Trade (USD). NON-WITHDRAWABLE. */
+  /** Tracker P&L Auto-Trade (USD). NON-WITHDRAWABLE, berasingan daripada affiliate. */
+  autoTradeTrackerUsd: number;
+  /** Wallet komisen Affiliate (USD) — bukan P&L Auto-Trade. */
   settlementVault: number;
   /** Realized P&L kumulatif (boleh negatif). */
   realizedPnlUsd: number;
@@ -252,6 +254,10 @@ export async function fetchAutoTradeStatus(): Promise<AutoTradeStatus | null> {
     vantReserve: toNumber(pick('out_vant_reserve', 'vant_reserve')),
     canOpenTrade: pick('out_can_open_trade', 'can_open_trade') !== false,
     settlementVault: toNumber(pick('out_settlement_vault', 'settlement_vault')),
+    autoTradeTrackerUsd: toNumber(
+      pick('out_auto_trade_tracker_usd', 'auto_trade_tracker_usd') ??
+        pick('out_settlement_vault', 'settlement_vault'),
+    ),
     realizedPnlUsd: toNumber(pick('out_realized_pnl_usd', 'realized_pnl_usd')),
     highWaterMarkUsd: toNumber(pick('out_high_water_mark_usd', 'high_water_mark_usd')),
   };

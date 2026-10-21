@@ -239,7 +239,8 @@ const en = {
         },
         core_node: { name: 'Core Node', desc: 'Main credits & welcome bonus', note: 'Core Node credits are for AI usage only.' },
         alpha_vault: { name: 'Alpha Vault', desc: 'Allocated for auto-trade' },
-        settlement_vault: { name: 'Auto-Trade Tracker', desc: 'Non-withdrawable P&L tracker (USD)', note: 'Tracker only — Auto-Trade profit share cannot be withdrawn from this vault.' }
+        settlement_vault: { name: 'Settlement Vault', desc: 'Affiliate cash commissions (USD)', note: 'Affiliate commissions. Auto-Trade P&L is tracked separately.' },
+        auto_trade_tracker: { name: 'Auto-Trade Tracker', desc: 'Non-withdrawable Auto-Trade P&L (USD)', note: 'Tracker only — Auto-Trade P&L cannot be withdrawn from this vault.' }
       },
       transfer: {
         title: 'Transfer funds & credits',
@@ -294,7 +295,7 @@ const en = {
           transfer_out: 'Transfer out',
           topup: 'Top-up',
           commission: 'Commission',
-          auto_trade_profit: 'Auto-trade profit (70%)',
+          auto_trade_profit: 'Auto-trade P&L (tracker)',
           adjustment: 'Adjustment'
         }
       },

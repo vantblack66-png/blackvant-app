@@ -32,6 +32,9 @@ const FEE_MIGRATION = fileURLToPath(
 const HWM_MIGRATION = fileURLToPath(
   new URL('../migrations/20261021150000_autotrade_hwm_fee_fix.sql', import.meta.url),
 );
+const TRACKER_MIGRATION = fileURLToPath(
+  new URL('../migrations/20261021180000_autotrade_tracker_split.sql', import.meta.url),
+);
 
 const db = new PGlite();
 const results = [];
@@ -110,9 +113,10 @@ try {
   await db.exec(fs.readFileSync(PROFIT_MIGRATION, 'utf8'));
   await db.exec(fs.readFileSync(FEE_MIGRATION, 'utf8'));
   await db.exec(fs.readFileSync(HWM_MIGRATION, 'utf8'));
-  check('migrasi Fasa 13 + gate + profit split + fee + HWM apply', true);
+  await db.exec(fs.readFileSync(TRACKER_MIGRATION, 'utf8'));
+  check('migrasi Fasa 13 + gate + profit split + fee + HWM + tracker apply', true);
 } catch (err) {
-  check('migrasi Fasa 13 + gate + profit split + fee + HWM apply', false, err.message.split('\n')[0]);
+  check('migrasi Fasa 13 + gate + profit split + fee + HWM + tracker apply', false, err.message.split('\n')[0]);
   console.error(err);
   process.exit(1);
 }
@@ -130,9 +134,10 @@ try {
   await db.exec(fs.readFileSync(PROFIT_MIGRATION, 'utf8'));
   await db.exec(fs.readFileSync(FEE_MIGRATION, 'utf8'));
   await db.exec(fs.readFileSync(HWM_MIGRATION, 'utf8'));
-  check('migrasi gate + profit + fee + HWM idempotent (run kedua)', true);
+  await db.exec(fs.readFileSync(TRACKER_MIGRATION, 'utf8'));
+  check('migrasi gate + profit + fee + HWM + tracker idempotent (run kedua)', true);
 } catch (err) {
-  check('migrasi gate + profit + fee + HWM idempotent (run kedua)', false, err.message.split('\n')[0]);
+  check('migrasi gate + profit + fee + HWM + tracker idempotent (run kedua)', false, err.message.split('\n')[0]);
   process.exit(1);
 }
 
@@ -372,10 +377,14 @@ const profitLedger = await db.query(
 );
 check('profit ledger: satu baris ditulis', profitLedger.rows.length === 1);
 check(
-  'profit ledger: settlement_vault 19.50',
-  profitLedger.rows[0]?.wallet === 'settlement_vault' &&
+  'profit ledger: auto_trade_tracker 19.50',
+  profitLedger.rows[0]?.wallet === 'auto_trade_tracker' &&
     Number(profitLedger.rows[0]?.amount) === 19.5,
   `${profitLedger.rows[0]?.wallet}/${profitLedger.rows[0]?.amount}`,
+);
+check(
+  'tracker berasingan: settlement_vault kekal 0',
+  Number(await num(`select settlement_vault from public.treasury where user_id=$1`, [U1])) === 0,
 );
 
 const close1b = await close(pos1);
@@ -577,7 +586,8 @@ check('status: hint dipaparkan', status2.rows[0].out_key_hint === 'abcd');
 check('status: unpaid fee 0 selepas bayar', Number(status2.rows[0].out_unpaid_fee_usd) === 0);
 check('status: can_open_trade true', status2.rows[0].out_can_open_trade === true);
 check('status: VANT Reserve 4.15', Number(status2.rows[0].out_vant_reserve) === 4.15);
-check('status: tracker 18.90', Number(status2.rows[0].out_settlement_vault) === 18.9);
+check('status: tracker 18.90', Number(status2.rows[0].out_auto_trade_tracker_usd) === 18.9);
+check('status: settlement_vault (affiliate) 0', Number(status2.rows[0].out_settlement_vault) === 0);
 check('status: HWM 19.50', Number(status2.rows[0].out_high_water_mark_usd) === 19.5);
 
 const ownPositions = await db.query(`select count(*)::int as n from public.auto_trade_positions`);
@@ -682,8 +692,8 @@ check('U3 recovery: fee 0 (kembali ke HWM)', Number(u3c3.rows[0].out_performance
 
 await asUser(U3);
 const u3status = await db.query(`select * from public.get_auto_trade_status()`);
-check('U3 status: tracker 9.79', Math.abs(Number(u3status.rows[0].out_settlement_vault) - 9.79) < 1e-6,
-  String(u3status.rows[0].out_settlement_vault));
+check('U3 status: tracker 9.79', Math.abs(Number(u3status.rows[0].out_auto_trade_tracker_usd) - 9.79) < 1e-6,
+  String(u3status.rows[0].out_auto_trade_tracker_usd));
 check('U3 status: HWM 9.79', Math.abs(Number(u3status.rows[0].out_high_water_mark_usd) - 9.79) < 1e-6,
   String(u3status.rows[0].out_high_water_mark_usd));
 check('U3 status: can_open_trade true', u3status.rows[0].out_can_open_trade === true);

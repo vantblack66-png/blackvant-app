@@ -928,18 +928,18 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
         <div className="text-right">
           <p
             className={`font-mono text-sm tabular-nums ${
-              (status?.settlementVault ?? 0) >= 0 ? 'text-up' : 'text-down'
+              (status?.autoTradeTrackerUsd ?? 0) >= 0 ? 'text-up' : 'text-down'
             }`}
           >
-            {(status?.settlementVault ?? 0) < 0 ? '-' : ''}$
-            {formatPrice(Math.abs(status?.settlementVault ?? 0))}
+            {(status?.autoTradeTrackerUsd ?? 0) < 0 ? '-' : ''}$
+            {formatPrice(Math.abs(status?.autoTradeTrackerUsd ?? 0))}
           </p>
           <p className="text-[9px] text-text-tertiary">
             {t('realTrading.dashboard.netAfterFee', {
               value: `${
-                (status?.settlementVault ?? 0) - (status?.unpaidFeeUsd ?? 0) < 0 ? '-' : ''
+                (status?.autoTradeTrackerUsd ?? 0) - (status?.unpaidFeeUsd ?? 0) < 0 ? '-' : ''
               }$${formatPrice(
-                Math.abs((status?.settlementVault ?? 0) - (status?.unpaidFeeUsd ?? 0)),
+                Math.abs((status?.autoTradeTrackerUsd ?? 0) - (status?.unpaidFeeUsd ?? 0)),
               )}`,
             })}
           </p>
