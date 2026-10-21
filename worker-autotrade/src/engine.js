@@ -244,6 +244,7 @@ export async function readUserStatus(env, token, fetchImpl) {
       vantReserve: Number(row.out_vant_reserve ?? 0),
       canOpenTrade: row.out_can_open_trade !== false,
       settlementVault: Number(row.out_settlement_vault ?? 0),
+      autoTradeTrackerUsd: Number(row.out_auto_trade_tracker_usd ?? 0),
       realizedPnlUsd: Number(row.out_realized_pnl_usd ?? 0),
       highWaterMarkUsd: Number(row.out_high_water_mark_usd ?? 0),
     };
