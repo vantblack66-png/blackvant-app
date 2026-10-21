@@ -454,6 +454,7 @@ const en = {
         profitTracker: 'Auto-Trade profit tracker',
         trackerNote: 'Non-withdrawable · tracks real P&L in Binance',
         highWaterMark: 'High-water mark: {{value}}',
+        netAfterFee: 'Net after unpaid fee: {{value}}',
         unpaidFeeTitle: 'Unpaid performance fee',
         unpaidFeeNote: 'New trades are paused until this fee is settled. Open positions can still be closed normally.',
         vantReserve: 'VANT Reserve: {{value}}',

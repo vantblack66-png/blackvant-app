@@ -931,7 +931,17 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
               (status?.settlementVault ?? 0) >= 0 ? 'text-up' : 'text-down'
             }`}
           >
-            ${formatPrice(status?.settlementVault ?? 0)}
+            {(status?.settlementVault ?? 0) < 0 ? '-' : ''}$
+            {formatPrice(Math.abs(status?.settlementVault ?? 0))}
+          </p>
+          <p className="text-[9px] text-text-tertiary">
+            {t('realTrading.dashboard.netAfterFee', {
+              value: `${
+                (status?.settlementVault ?? 0) - (status?.unpaidFeeUsd ?? 0) < 0 ? '-' : ''
+              }$${formatPrice(
+                Math.abs((status?.settlementVault ?? 0) - (status?.unpaidFeeUsd ?? 0)),
+              )}`,
+            })}
           </p>
           <p className="text-[9px] text-text-tertiary">
             {t('realTrading.dashboard.highWaterMark', {
