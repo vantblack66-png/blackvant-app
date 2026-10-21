@@ -1,9 +1,0 @@
-# BlackVant — robots.txt
-User-agent: *
-Allow: /
-Disallow: /app
-Disallow: /treasury
-Disallow: /alpha-vault
-Disallow: /login
-
-Sitemap: https://blackvant.space/sitemap.xml
