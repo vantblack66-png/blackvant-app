@@ -346,64 +346,61 @@ Bayaran kedua yang sah menyambung dari tarikh luput sedia ada (bukan dari `now()
 
 ---
 
-## 5. Kiraan kredit & profit split 70/30
+## 5. Kiraan kredit, high-water mark & performance fee
 
-Founder menetapkan pembahagian keuntungan: **Trader 70%, BlackVant 30%**.
+Founder menetapkan: **Trader 70%, BlackVant 30%**, dikenakan hanya atas
+keuntungan baharu melebihi paras tertinggi (high-water mark).
 
-Contoh mudah:
+Model:
+- `settlement_vault` = **tracker P&L Auto-Trade** (USD, non-withdrawable).
+  Ia merekod 100% P&L bersih setiap posisi (untung atau rugi) supaya user
+  nampak prestasi sebenar di Binance. Ia bukan wallet boleh keluar.
+- Fee 30% direkod sebagai **receivable** (`auto_trade_fee_charges`, status
+  `unpaid`) dan dibayar dari **VANT Reserve**. `platform_settlement_vault`
+  hanya naik bila user benar-benar membayar.
+- `auto_trade_accounts` menyimpan `realized_pnl_usd` (kumulatif) dan
+  `high_water_mark_usd`. Fee = 30% x max(0, equity_baru - HWM). Pulih dari
+  kerugian / break-even tidak dicaj.
 
+Contoh (tanpa fee exchange):
 | Langkah | Nilai |
 |---|---|
-| P&L kasar | 100.00 USD |
-| Fee entry + exit Binance | 0 (contoh dipermudah) |
-| P&L bersih | **100.00 USD** |
-| Performance fee 30% | **30.00 USD** → receivable `auto_trade_fee_charges` (`unpaid`) |
-| Trader share 70% | **70.00 USD** → `treasury.settlement_vault` pengguna |
+| P&L bersih posisi | +100.00 |
+| Tracker `settlement_vault` | +100.00 |
+| HWM lama | 0 |
+| Performance fee 30% | 30.00 (receivable, unpaid) |
+| Net user | 70.00 |
+| VANT Reserve | -30.00 bila top-up/settle |
 
-Dalam amalan, P&L bersih = P&L kasar − fee entry/exit Binance. Fee 30% dikira
-atas P&L **bersih positif** sahaja; jika rugi atau seri, fee = 0 dan tiada
-trader share dikreditkan.
+High-water mark:
+- Trade +100 -> equity 100, HWM 100, fee 30.
+- Trade -100 -> equity 0, HWM kekal 100, fee 0.
+- Trade +100 -> equity 100, HWM 100, fee 0 (pulih, bukan untung baharu).
+- Trade +50 -> equity 150, HWM 150, fee 15.
 
-RPC `auto_trade_close_position` menyimpan:
-- `performance_fee_usd` (30%)
-- `trader_share_usd` (70%)
-- baki platform (cash) dan baki `treasury.settlement_vault` pengguna
-
-serta menulis:
-- `auto_trade_fee_charges` — satu baris `unpaid` untuk fee 30% (receivable)
+`auto_trade_close_position` menulis:
+- `auto_trade_fee_charges` (fee > 0, unique per position)
 - `platform_ledger` jenis `performance_fee` (accrual, bukan cash)
-- `ledger` pengguna jenis `auto_trade_profit` ke `settlement_vault`
+- `ledger` pengguna: `auto_trade_profit` (untung) atau `adjustment` (rugi)
+  ke `settlement_vault`
+- `auto_trade_accounts` (realized P&L + HWM)
 
-**PENTING:** `platform_settlement_vault` **tidak** dinaikkan semasa posisi
-ditutup. Duit masih di Binance (kunci NO WITHDRAW), jadi fee belum dikutip.
-Vault hanya naik apabila user membayar melalui RPC `pay_auto_trade_fees()`,
-yang mendebit `treasury.vant_reserve` (dompet USD yang platform pegang).
+Auto-settle:
+- Trigger `treasury_auto_settle_fees` pada `treasury.vant_reserve`: bila
+  baki naik (top-up Dodo/NOWPayments/admin) dan baki >= jumlah fee `unpaid`,
+  sistem potong fee, tandakan `settled`, dan kredit platform vault.
+  All-or-nothing; top-up separuh tidak mengurangkan hutang.
+- RPC `pay_auto_trade_fees()` kekal untuk bayaran manual dari baki sedia ada.
 
-Selagi ada baris `auto_trade_fee_charges` berstatus `unpaid` untuk user itu,
-`auto_trade_charge_signal()` menolak signal **BUY** dengan
-`unpaid_auto_trade_fee` (worker memetakannya ke HTTP 402). Signal **SELL**
-tidak disekat supaya posisi sedia ada sentiasa boleh ditutup.
+Gate:
+- Selagi ada fee `unpaid`, `auto_trade_charge_signal()` menolak signal **BUY**
+  (`unpaid_auto_trade_fee` -> HTTP 402). **SELL** dibenarkan supaya posisi
+  sedia ada boleh ditutup. Close manual tidak terjejas.
 
-Jika P&L bersih ≤ 0, fee = 0, trader share = 0, dan tiada baris ledger ditulis.
-Double-close tidak mengira dua kali: `already_closed=true`, UNIQUE
-`auto_trade_fee_charges.position_id`, dan UNIQUE index
-`platform_ledger_one_fee_per_position` menjadi pertahanan terakhir.
-
-Jika mana-mana komisen Binance tidak dapat ditukar kepada USD (aset komisen
-eksotik), `fee_incomplete=true` disimpan. Dalam keadaan itu fee **0** dan trader
-share **0** — sistem tidak menganggar. `feeIncomplete` dipulangkan untuk audit.
-
-**Nota perakaunan penting:** profit sebenar kekal di akaun Binance pengguna
-(kunci NO WITHDRAW). Kredit `treasury.settlement_vault` ialah rekod dalaman/
-liabiliti platform dan **tidak** memindahkan USD dari Binance. Fee 30% ialah
-receivable sehingga dibayar dari VANT Reserve; jangan anggap ia cash.
-
-**Status UI:** UI Real Trading memaparkan profit share 70/30, jumlah
-"Unpaid performance fee", baki VANT Reserve, dan butang **Pay from VANT Reserve**
-yang memanggil `pay_auto_trade_fees()`. Jika baki tidak cukup, butang dimatikan
-dan trading kekal pause.
-
----
+fee_incomplete:
+- Jika komisen Binance tidak dapat ditukar kepada USD, fee exchange
+  dianggarkan pada kadar entry (fallback 0.10% taker) dan `fee_estimated=true`.
+  Fee 30% tetap dikira atas P&L bersih positif — tidak lagi terkunci pada 0.
 
 ## 6. Model keselamatan
 
@@ -543,10 +540,10 @@ GRANT kunci (klien ditolak), revoke, dan audit tanpa ciphertext.
 
 1. **Fee 30% tidak boleh dikutip secara automatik** daripada Binance tanpa
    kebenaran Withdraw. Ia direkod sebagai receivable (`auto_trade_fee_charges`)
-   dan hanya menjadi cash apabila user membayar dari VANT Reserve melalui
-   `pay_auto_trade_fees()`. Selagi belum dibayar, signal BUY ditolak; SELL
-   dibenarkan supaya posisi boleh ditutup. Trader share 70% dicatat ke
-   `treasury.settlement_vault` sebagai rekod dalaman, bukan pemindahan USD.
+   dan menjadi cash apabila user top-up VANT Reserve (trigger auto-settle) atau
+   melalui `pay_auto_trade_fees()`. Selagi belum dibayar, signal BUY ditolak;
+   SELL dibenarkan supaya posisi boleh ditutup. `settlement_vault` ialah tracker
+   P&L non-withdrawable, bukan pemindahan USD.
 2. **Spot sahaja.** Tiada short/futures. `SELL` hanya menutup posisi `BUY`.
 3. **Satu posisi per simbol.** Signal BUY kedua untuk simbol sama ditolak dan
    5 kredit direfund.

@@ -29,6 +29,9 @@ const PROFIT_MIGRATION = fileURLToPath(
 const FEE_MIGRATION = fileURLToPath(
   new URL('../migrations/20261021120000_autotrade_fee_receivable.sql', import.meta.url),
 );
+const HWM_MIGRATION = fileURLToPath(
+  new URL('../migrations/20261021150000_autotrade_hwm_fee_fix.sql', import.meta.url),
+);
 
 const db = new PGlite();
 const results = [];
@@ -106,9 +109,10 @@ try {
   await db.exec(fs.readFileSync(GATE_MIGRATION, 'utf8'));
   await db.exec(fs.readFileSync(PROFIT_MIGRATION, 'utf8'));
   await db.exec(fs.readFileSync(FEE_MIGRATION, 'utf8'));
-  check('migrasi Fasa 13 + gate + profit split + fee receivable apply', true);
+  await db.exec(fs.readFileSync(HWM_MIGRATION, 'utf8'));
+  check('migrasi Fasa 13 + gate + profit split + fee + HWM apply', true);
 } catch (err) {
-  check('migrasi Fasa 13 + gate + profit split + fee receivable apply', false, err.message.split('\n')[0]);
+  check('migrasi Fasa 13 + gate + profit split + fee + HWM apply', false, err.message.split('\n')[0]);
   console.error(err);
   process.exit(1);
 }
@@ -125,9 +129,10 @@ try {
   await db.exec(fs.readFileSync(GATE_MIGRATION, 'utf8'));
   await db.exec(fs.readFileSync(PROFIT_MIGRATION, 'utf8'));
   await db.exec(fs.readFileSync(FEE_MIGRATION, 'utf8'));
-  check('migrasi gate + profit + fee idempotent (run kedua)', true);
+  await db.exec(fs.readFileSync(HWM_MIGRATION, 'utf8'));
+  check('migrasi gate + profit + fee + HWM idempotent (run kedua)', true);
 } catch (err) {
-  check('migrasi gate + profit + fee idempotent (run kedua)', false, err.message.split('\n')[0]);
+  check('migrasi gate + profit + fee + HWM idempotent (run kedua)', false, err.message.split('\n')[0]);
   process.exit(1);
 }
 
@@ -345,7 +350,7 @@ check('P&L: net 19.5 (tolak fee entry+exit)', Number(cr.out_net_pnl_usd) === 19.
 check('fee: 30% daripada net = 5.85', Number(cr.out_performance_fee_usd) === 5.85);
 check('trader: 70% daripada net = 13.65', Number(cr.out_trader_share_usd) === 13.65);
 check('vault platform: tiada cash lagi (fee belum dibayar)', Number(cr.out_platform_balance_usd) === 0);
-check('vault trader: baki 13.65', Number(cr.out_trader_balance_usd) === 13.65);
+check('vault trader: tracker 19.50 (100% net)', Number(cr.out_trader_balance_usd) === 19.5);
 check('tutup: status closed', cr.out_status === 'closed');
 
 const feeReceivable = await db.query(
@@ -367,16 +372,16 @@ const profitLedger = await db.query(
 );
 check('profit ledger: satu baris ditulis', profitLedger.rows.length === 1);
 check(
-  'profit ledger: settlement_vault 13.65',
+  'profit ledger: settlement_vault 19.50',
   profitLedger.rows[0]?.wallet === 'settlement_vault' &&
-    Number(profitLedger.rows[0]?.amount) === 13.65,
+    Number(profitLedger.rows[0]?.amount) === 19.5,
   `${profitLedger.rows[0]?.wallet}/${profitLedger.rows[0]?.amount}`,
 );
 
 const close1b = await close(pos1);
 check('tutup: idempotent', close1b.rows[0].out_already_closed === true);
 check('tutup: fee tidak berganda', Number(close1b.rows[0].out_platform_balance_usd) === 0);
-check('tutup: trader share tidak berganda', Number(close1b.rows[0].out_trader_balance_usd) === 13.65);
+check('tutup: trader share tidak berganda', Number(close1b.rows[0].out_trader_balance_usd) === 19.5);
 
 await asService();
 check(
@@ -397,30 +402,33 @@ await expectError(
   'unpaid_auto_trade_fee',
 );
 
+// Top-up VANT Reserve -> trigger auto-settle hutang fee (all-or-nothing).
 await db.query(`update public.treasury set vant_reserve = 10 where user_id=$1`, [U1]);
-
-await asUser(U1);
-const pay = await db.query(`select * from public.pay_auto_trade_fees()`);
-check('bayar: 5.85 dari VANT Reserve', Number(pay.rows[0].out_paid_usd) === 5.85);
-check('bayar: baki VANT Reserve 4.15', Number(pay.rows[0].out_vant_reserve) === 4.15);
-check('bayar: tiada fee tertunggak', Number(pay.rows[0].out_unpaid_fee_usd) === 0);
-
-await asService();
 check(
-  'bayar: platform vault terima cash 5.85',
+  'auto-settle: platform vault terima cash 5.85',
   (await num(`select balance_usd from public.platform_settlement_vault where id='blackvant'`)) === 5.85,
 );
 check(
-  'bayar: charge jadi settled',
+  'auto-settle: charge jadi settled',
   (await num(`select count(*) from public.auto_trade_fee_charges where status='settled'`)) === 1,
 );
 check(
-  'bayar: ledger VANT Reserve -5.85',
+  'auto-settle: baki VANT Reserve 4.15',
+  (await num(`select vant_reserve from public.treasury where user_id=$1`, [U1])) === 4.15,
+);
+check(
+  'auto-settle: ledger VANT Reserve -5.85',
   (await num(
     `select count(*) from public.ledger where wallet='vant_reserve' and type='adjustment' and amount=-5.85`,
   )) === 1,
 );
 
+await asUser(U1);
+const pay = await db.query(`select * from public.pay_auto_trade_fees()`);
+check('bayar manual: tiada baki (auto-settle sudah jalan)', Number(pay.rows[0].out_paid_usd) === 0);
+check('bayar manual: VANT Reserve 4.15', Number(pay.rows[0].out_vant_reserve) === 4.15);
+
+await asService();
 const afterPay = await charge('SIGNAL-AFTER-PAY');
 check('gate: BUY dibenarkan selepas bayar', Number(afterPay.rows[0].out_balance_after) === 10);
 const refundAfterPay = await refund('SIGNAL-AFTER-PAY', 'test_cleanup');
@@ -438,7 +446,7 @@ check('rugi: net -10', Number(close2.rows[0].out_net_pnl_usd) === -10);
 check('rugi: fee 0', Number(close2.rows[0].out_performance_fee_usd) === 0);
 check('rugi: trader share 0', Number(close2.rows[0].out_trader_share_usd) === 0);
 check('rugi: vault platform kekal 5.85', Number(close2.rows[0].out_platform_balance_usd) === 5.85);
-check('rugi: vault trader kekal 13.65', Number(close2.rows[0].out_trader_balance_usd) === 13.65);
+check('rugi: tracker 9.50 (19.50 - 10)', Number(close2.rows[0].out_trader_balance_usd) === 9.5);
 
 // ── 8. Harga tidak sah (NaN) ─────────────────────────────────────────────────
 await expectError(
@@ -478,12 +486,16 @@ const close3 = await close(p3.rows[0].out_position_id, {
   feeIncomplete: true,
 });
 check('fee tidak lengkap: gross 10', Number(close3.rows[0].out_gross_pnl_usd) === 10);
-check('fee tidak lengkap: net 9.5', Number(close3.rows[0].out_net_pnl_usd) === 9.5);
-check('fee tidak lengkap: performance fee 0', Number(close3.rows[0].out_performance_fee_usd) === 0);
-check('fee tidak lengkap: trader share 0', Number(close3.rows[0].out_trader_share_usd) === 0);
+check('fee tidak lengkap: net 9.4 (fee dianggarkan)', Number(close3.rows[0].out_net_pnl_usd) === 9.4);
+check('fee tidak lengkap: performance fee 0 (bawah HWM)', Number(close3.rows[0].out_performance_fee_usd) === 0);
+check('fee tidak lengkap: trader share 9.4 (tiada fee)', Number(close3.rows[0].out_trader_share_usd) === 9.4);
 check('fee tidak lengkap: flag true', close3.rows[0].out_fee_incomplete === true);
+const estRow = await db.query(`select fee_estimated from public.auto_trade_positions where id=$1`, [
+  p3.rows[0].out_position_id,
+]);
+check('fee tidak lengkap: fee_estimated true', estRow.rows[0]?.fee_estimated === true);
 check('fee tidak lengkap: vault platform kekal 5.85', Number(close3.rows[0].out_platform_balance_usd) === 5.85);
-check('fee tidak lengkap: vault trader kekal 13.65', Number(close3.rows[0].out_trader_balance_usd) === 13.65);
+check('fee tidak lengkap: tracker 18.90', Number(close3.rows[0].out_trader_balance_usd) === 18.9);
 
 // Luput langganan
 await db.query(`update public.profiles set subscription_expires_at = now() - interval '1 day' where id=$1`, [U1]);
@@ -565,6 +577,8 @@ check('status: hint dipaparkan', status2.rows[0].out_key_hint === 'abcd');
 check('status: unpaid fee 0 selepas bayar', Number(status2.rows[0].out_unpaid_fee_usd) === 0);
 check('status: can_open_trade true', status2.rows[0].out_can_open_trade === true);
 check('status: VANT Reserve 4.15', Number(status2.rows[0].out_vant_reserve) === 4.15);
+check('status: tracker 18.90', Number(status2.rows[0].out_settlement_vault) === 18.9);
+check('status: HWM 19.50', Number(status2.rows[0].out_high_water_mark_usd) === 19.5);
 
 const ownPositions = await db.query(`select count(*)::int as n from public.auto_trade_positions`);
 check('RLS: U1 nampak 3 posisi sendiri', Number(ownPositions.rows[0].n) === 3);
@@ -603,6 +617,76 @@ check(
     `select count(*) from public.auto_trade_security_log where metadata::text like '%AAAA%'`,
   )) === 0,
 );
+
+// ── 13. HWM + fee_incomplete: akaun baru tanpa sejarah ─────────────────────
+const U3 = '33333333-3333-3333-3333-333333333333';
+await reset();
+await db.query(`insert into public.profiles (id, email, display_name) values ($1,'u3@bv.test','U3')`, [U3]);
+await db.query(`insert into public.treasury (user_id, alpha_vault) values ($1, 30)`, [U3]);
+await db.query(
+  `update public.profiles set has_auto_trade_access=true, subscription_expires_at=now()+interval '30 days' where id=$1`,
+  [U3],
+);
+
+await asService();
+await charge('SIGNAL-U3-1', U3);
+const u3p1 = await open('SIGNAL-U3-1', {
+  userId: U3, entry: 100, qty: 1, fee: 0, orderId: 'ORDER-U3-1', feeIncomplete: true,
+});
+const u3c1 = await close(u3p1.rows[0].out_position_id, {
+  userId: U3, exit: 110, fee: 0, reason: 'ai_take_profit', feeIncomplete: true,
+});
+check(
+  'U3 fee fix: net 9.79 (fee exchange dianggarkan)',
+  Math.abs(Number(u3c1.rows[0].out_net_pnl_usd) - 9.79) < 1e-6,
+  String(u3c1.rows[0].out_net_pnl_usd),
+);
+check('U3 fee fix: fee 2.94 (bukan 0)', Number(u3c1.rows[0].out_performance_fee_usd) === 2.94);
+check('U3 fee fix: charge 2.94 direkod', Number(await num(
+  `select amount_usd from public.auto_trade_fee_charges where position_id=$1`,
+  [u3p1.rows[0].out_position_id],
+)) === 2.94);
+
+// Top-up selesaikan hutang U3 (trigger auto-settle).
+await db.query(`update public.treasury set vant_reserve = 5 where user_id=$1`, [U3]);
+check('U3 auto-settle: hutang 0', (await num(
+  `select count(*) from public.auto_trade_fee_charges where user_id=$1 and status='unpaid'`, [U3],
+)) === 0);
+
+// Rugi 10: HWM kekal 9.79, tiada fee.
+await charge('SIGNAL-U3-2', U3);
+const u3p2 = await open('SIGNAL-U3-2', {
+  userId: U3, entry: 100, qty: 1, fee: 0, orderId: 'ORDER-U3-2',
+});
+const u3c2 = await close(u3p2.rows[0].out_position_id, {
+  userId: U3, exit: 90, fee: 0, reason: 'ai_take_profit',
+});
+check('U3 rugi: fee 0', Number(u3c2.rows[0].out_performance_fee_usd) === 0);
+check(
+  'U3 rugi: equity -0.21',
+  Math.abs(Number(await num(
+    `select realized_pnl_usd from public.auto_trade_accounts where user_id=$1`, [U3],
+  )) + 0.21) < 1e-6,
+);
+
+// Pulih ke 9.79 (sama dengan HWM): tiada fee.
+await charge('SIGNAL-U3-3', U3);
+const u3p3 = await open('SIGNAL-U3-3', {
+  userId: U3, entry: 100, qty: 1, fee: 0, orderId: 'ORDER-U3-3',
+});
+const u3c3 = await close(u3p3.rows[0].out_position_id, {
+  userId: U3, exit: 110, fee: 0, reason: 'ai_take_profit',
+});
+check('U3 recovery: net 10', Number(u3c3.rows[0].out_net_pnl_usd) === 10);
+check('U3 recovery: fee 0 (kembali ke HWM)', Number(u3c3.rows[0].out_performance_fee_usd) === 0);
+
+await asUser(U3);
+const u3status = await db.query(`select * from public.get_auto_trade_status()`);
+check('U3 status: tracker 9.79', Math.abs(Number(u3status.rows[0].out_settlement_vault) - 9.79) < 1e-6,
+  String(u3status.rows[0].out_settlement_vault));
+check('U3 status: HWM 9.79', Math.abs(Number(u3status.rows[0].out_high_water_mark_usd) - 9.79) < 1e-6,
+  String(u3status.rows[0].out_high_water_mark_usd));
+check('U3 status: can_open_trade true', u3status.rows[0].out_can_open_trade === true);
 
 // ── Ringkasan ───────────────────────────────────────────────────────────────
 const passed = results.filter((r) => r.ok).length;

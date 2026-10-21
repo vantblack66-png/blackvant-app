@@ -239,7 +239,7 @@ const en = {
         },
         core_node: { name: 'Core Node', desc: 'Main credits & welcome bonus', note: 'Core Node credits are for AI usage only.' },
         alpha_vault: { name: 'Alpha Vault', desc: 'Allocated for auto-trade' },
-        settlement_vault: { name: 'Settlement Vault', desc: 'Cash commissions (USD)' }
+        settlement_vault: { name: 'Auto-Trade Tracker', desc: 'Non-withdrawable P&L tracker (USD)', note: 'Tracker only — Auto-Trade profit share cannot be withdrawn from this vault.' }
       },
       transfer: {
         title: 'Transfer funds & credits',
@@ -448,9 +448,12 @@ const en = {
         available: 'Available: {{value}} credits',
         waitingTitle: 'Waiting for the next signal',
         waitingBody: 'The bot is scanning the market. Live positions appear here when a Radar signal is executed.',
-        profitShare: 'Profit Share: You keep 70% of your profits. BlackVant takes 30% as a performance fee.',
+        profitShare: 'Profit Share: You keep 70% of new profits above your high-water mark. BlackVant takes 30% as a performance fee.',
         performanceFeeTitle: 'Performance fee — 30%',
-        performanceFeeNote: 'The 30% performance fee is charged on net profit and settled from your VANT Reserve. 70% of profit is credited to your Settlement Vault; the actual USD stays in Binance. New trades are paused while a fee is unpaid.',
+        performanceFeeNote: 'The 30% performance fee is charged only when Auto-Trade equity reaches a new high-water mark, and is settled from your VANT Reserve. Your Settlement Vault is a non-withdrawable tracker of real P&L in Binance.',
+        profitTracker: 'Auto-Trade profit tracker',
+        trackerNote: 'Non-withdrawable · tracks real P&L in Binance',
+        highWaterMark: 'High-water mark: {{value}}',
         unpaidFeeTitle: 'Unpaid performance fee',
         unpaidFeeNote: 'New trades are paused until this fee is settled. Open positions can still be closed normally.',
         vantReserve: 'VANT Reserve: {{value}}',

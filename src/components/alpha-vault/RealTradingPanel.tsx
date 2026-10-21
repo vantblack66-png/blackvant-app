@@ -916,6 +916,31 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
         </div>
       </div>
 
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-lg border border-white/10 bg-bg-base px-3 py-2">
+        <div className="min-w-0">
+          <p className="text-[10px] uppercase tracking-wider text-text-tertiary">
+            {t('realTrading.dashboard.profitTracker')}
+          </p>
+          <p className="text-[9px] leading-snug text-text-tertiary">
+            {t('realTrading.dashboard.trackerNote')}
+          </p>
+        </div>
+        <div className="text-right">
+          <p
+            className={`font-mono text-sm tabular-nums ${
+              (status?.settlementVault ?? 0) >= 0 ? 'text-up' : 'text-down'
+            }`}
+          >
+            ${formatPrice(status?.settlementVault ?? 0)}
+          </p>
+          <p className="text-[9px] text-text-tertiary">
+            {t('realTrading.dashboard.highWaterMark', {
+              value: `$${formatPrice(status?.highWaterMarkUsd ?? 0)}`,
+            })}
+          </p>
+        </div>
+      </div>
+
       {(status?.unpaidFeeUsd ?? 0) > 0 && (
         <div className="rounded-xl border border-down/40 bg-down/[0.08] p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">

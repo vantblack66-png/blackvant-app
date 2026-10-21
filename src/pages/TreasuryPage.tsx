@@ -359,6 +359,11 @@ export const TreasuryPage: React.FC = () => {
                         {t('treasury.wallets.core_node.note')}
                       </p>
                     )}
+                    {wallet.key === 'settlement_vault' && (
+                      <p className="mt-3 text-[10px] leading-snug text-text-tertiary">
+                        {t('treasury.wallets.settlement_vault.note')}
+                      </p>
+                    )}
                     {wallet.key === 'alpha_vault' && (
                       <div className="mt-3 space-y-1.5">
                         <a
