@@ -1,9 +1,9 @@
-# Forex (Twelve Data) — 7 Pasangan Major
+# Forex (Twelve Data) — 8 Pasangan Major
 
 **Status:** Siap · **Pemilik:** Backend · **Kemaskini:** 22 Oktober 2026
 
 Binance tidak menyediakan pasangan Forex. BlackVant mengambil data chart & harga
-live untuk 7 pasangan major daripada **Twelve Data**, melalui proxy pelayan supaya
+live untuk 8 pasangan major daripada **Twelve Data**, melalui proxy pelayan supaya
 API key tidak pernah masuk bundle browser.
 
 | Simbol platform | Pasangan Twelve Data |
@@ -15,6 +15,7 @@ API key tidak pernah masuk bundle browser.
 | `USDCAD` | `USD/CAD` |
 | `USDCHF` | `USD/CHF` |
 | `NZDUSD` | `NZD/USD` |
+| `GBPJPY` | `GBP/JPY` |
 
 ---
 
@@ -36,10 +37,11 @@ sebarang `VITE_*` key; ia hanya memanggil proxy.
 | Fail | Peranan |
 |---|---|
 | `src/services/twelveDataService.ts` | Fetch OHLC + harga, tukar ke `Candle`, had kredit & cache |
-| `src/hooks/useForexData.ts` | Isi store: candle pasangan aktif, bootstrap 7 pasangan, poll harga |
+| `src/hooks/useForexData.ts` | Isi store: candle pasangan aktif, bootstrap 7 pasangan lain, poll harga |
 | `functions/api/forex/[[path]].js` | Pages Function proxy (production) |
 | `vite.config.ts` | Proxy dev/preview `/api/forex` → Twelve Data |
-| `supabase/migrations/20261022120000_active_bots_asset_forex7.sql` | `active_bots.asset` terima 7 simbol |
+| `supabase/migrations/20261022120000_active_bots_asset_forex7.sql` | `active_bots.asset` terima 7 simbol Forex pertama |
+| `supabase/migrations/20261022130000_active_bots_asset_tonusd_gbpjpy.sql` | Tambah `GBPJPY` (dan `TONUSD`) — 42 pasaran |
 | `worker-autotrade/src/binance.js` | Tolak Forex sebelum order/caj (real auto-trade) |
 
 ---
@@ -118,7 +120,7 @@ const candles = await fetchForexCandles('EURUSD', '1h', { outputSize: 500 });
 // Harga live satu pasangan (1 kredit, cache 30s)
 const price = await fetchForexPrice('EURUSD');
 
-// Semua 7 pasangan dalam SATU permintaan (7 kredit, cache 60s)
+// Semua 8 pasangan dalam SATU permintaan (8 kredit, cache 60s)
 const prices = await fetchForexPrices(); // { EURUSD: 1.12, ... }
 ```
 
@@ -126,7 +128,7 @@ Ralat sentiasa `ForexDataError` dengan `code`:
 
 | `code` | Maksud |
 |---|---|
-| `invalid_symbol` | Bukan salah satu daripada 7 pasangan |
+| `invalid_symbol` | Bukan salah satu daripada 8 pasangan |
 | `not_configured` | `TWELVE_DATA_API_KEY` tiada di pelayan |
 | `unauthorized` | Key salah / tamat |
 | `rate_limited` | Had kredit Twelve Data dicapai |
@@ -152,8 +154,8 @@ Kos biasa semasa membuka dashboard:
 | Operasi | Kredit |
 |---|---|
 | Candle pasangan aktif | 1 |
-| Bootstrap 6 pasangan lain (sekali per timeframe/sesi) | 6 |
-| Poll harga 7 pasangan (setiap 75s) | 7 |
+| Bootstrap 7 pasangan lain (sekali per timeframe/sesi) | 7 |
+| Poll harga 8 pasangan (setiap 75s) | 8 |
 
 Bootstrap hanya berlaku sekali per timeframe dalam satu sesi; seterusnya cache
 dan candle sedia ada digunakan.
@@ -168,8 +170,10 @@ dan candle sedia ada digunakan.
 | Sumber harga | Twelve Data | Binance sahaja |
 | Order | Tiada (simulasi) | Binance Spot |
 
-`active_bots.asset` menerima kesemua 40 pasaran (33 sedia ada + 7 Forex) selepas
-migrasi `20261022120000_active_bots_asset_forex7.sql`.
+`active_bots.asset` menerima kesemua 42 pasaran (40 sedia ada + `TONUSD` +
+`GBPJPY`) selepas migrasi `20261022130000_active_bots_asset_tonusd_gbpjpy.sql`.
+`TONUSD` turut disokong Real Auto-Trade (Binance Spot `TONUSDT`); `GBPJPY`
+hanya untuk simulasi.
 
 Di worker, `toSpotSymbol()` menolak Forex dengan `422 forex_not_tradeable`
 **sebelum** `auto_trade_charge_signal` dipanggil dan sebelum sebarang order

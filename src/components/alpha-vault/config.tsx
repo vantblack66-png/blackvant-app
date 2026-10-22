@@ -20,7 +20,7 @@ export const RISK_CLASS: Record<'low' | 'medium' | 'high', string> = {
   high: 'text-down border-down/30 bg-down/10',
 };
 
-/** Pasaran yang tersedia untuk bot simulasi — semua 40 aset platform. */
+/** Pasaran yang tersedia untuk bot simulasi — semua 42 aset platform. */
 export const MARKETS: ReadonlyArray<{ key: BotAsset; label: string }> = [
   // Kripto
   { key: 'BTCUSD', label: 'BTC' },
@@ -44,6 +44,7 @@ export const MARKETS: ReadonlyArray<{ key: BotAsset; label: string }> = [
   { key: 'ATOMUSD', label: 'ATOM' },
   { key: 'INJUSD', label: 'INJ' },
   { key: 'PEPEUSD', label: 'PEPE' },
+  { key: 'TONUSD', label: 'TON' },
   // Logam
   { key: 'XAUUSD', label: 'XAU' },
   { key: 'XAGUSD', label: 'XAG' },
@@ -63,6 +64,7 @@ export const MARKETS: ReadonlyArray<{ key: BotAsset; label: string }> = [
   { key: 'USDCAD', label: 'USDCAD' },
   { key: 'USDCHF', label: 'USDCHF' },
   { key: 'NZDUSD', label: 'NZDUSD' },
+  { key: 'GBPJPY', label: 'GBPJPY' },
   // Indeks & saham
   { key: 'SPYUSD', label: 'SPY' },
   { key: 'QQQUSD', label: 'QQQ' },
@@ -70,9 +72,10 @@ export const MARKETS: ReadonlyArray<{ key: BotAsset; label: string }> = [
 ];
 
 /**
- * Real Trading Binance Spot — 8 pasangan kripto sahaja.
+ * Real Trading Binance Spot — pasangan kripto sahaja.
  * Logam, tenaga, forex, indeks dan saham tidak dibenarkan di sini kerana
- * Binance Spot API tidak menyokong aset TradFi.
+ * Binance Spot API tidak menyokong aset TradFi. GBPJPY (Forex) sengaja
+ * disembunyikan; TONUSD disokong melalui pasangan TONUSDT.
  */
 export const REAL_TRADING_SYMBOLS: ReadonlySet<AssetSymbol> = new Set<AssetSymbol>([
   'BTCUSD',
@@ -96,6 +99,7 @@ export const REAL_TRADING_SYMBOLS: ReadonlySet<AssetSymbol> = new Set<AssetSymbo
   'ATOMUSD',
   'INJUSD',
   'PEPEUSD',
+  'TONUSD',
 ]);
 
 const ALL_REAL_TRADING_MARKETS: ReadonlyArray<{ key: AssetSymbol; label: string }> = [
@@ -120,6 +124,7 @@ const ALL_REAL_TRADING_MARKETS: ReadonlyArray<{ key: AssetSymbol; label: string 
   { key: 'ATOMUSD', label: 'ATOM' },
   { key: 'INJUSD', label: 'INJ' },
   { key: 'PEPEUSD', label: 'PEPE' },
+  { key: 'TONUSD', label: 'TON' },
 ];
 
 /** Senarai yang dipaparkan di tab Real Trading — ditapis secara eksplisit. */

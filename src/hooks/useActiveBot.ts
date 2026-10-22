@@ -33,6 +33,7 @@ export type BotAsset =
   | 'USDCAD'
   | 'USDCHF'
   | 'NZDUSD'
+  | 'GBPJPY'
   | 'SPYUSD'
   | 'QQQUSD'
   | 'NVDAUSD'
@@ -56,7 +57,8 @@ export type BotAsset =
   | 'OPUSD'
   | 'ATOMUSD'
   | 'INJUSD'
-  | 'PEPEUSD';
+  | 'PEPEUSD'
+  | 'TONUSD';
 
 export interface ActiveBot {
   user_id: string;

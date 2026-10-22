@@ -18,7 +18,7 @@ export type AssetSymbol =
   | "WTIUSD" | "BRENTUSD" | "NATGASUSD"          // Tenaga TradFi (Binance Futures)
   | "USDBRLUSD"                                  // Forex TradFi (Binance Futures)
   | "EURUSD" | "GBPUSD" | "USDJPY" | "AUDUSD"    // Forex major (Twelve Data)
-  | "USDCAD" | "USDCHF" | "NZDUSD"
+  | "USDCAD" | "USDCHF" | "NZDUSD" | "GBPJPY"
   | "SPYUSD" | "QQQUSD" | "NVDAUSD"              // Indeks & saham TradFi (Binance Futures)
   | "BTCUSD" | "ETHUSD" | "SOLUSD" | "BNBUSD"    // Crypto
   | "XRPUSD" | "ADAUSD" | "DOGEUSD"
@@ -26,16 +26,16 @@ export type AssetSymbol =
   | "AVAXUSD" | "DOTUSD" | "TRXUSD" | "LTCUSD"   // Crypto (Binance Spot)
   | "BCHUSD" | "NEARUSD" | "APTUSD" | "SUIUSD"
   | "ARBUSD" | "OPUSD" | "ATOMUSD" | "INJUSD"
-  | "PEPEUSD";                                   // Pepe (Binance Spot)
+  | "PEPEUSD" | "TONUSD";                        // Pepe, Toncoin (Binance Spot)
 
-/** 7 pasangan Forex major — Binance tiada pasangan FX, data dari Twelve Data */
+/** 8 pasangan Forex major — Binance tiada pasangan FX, data dari Twelve Data */
 export type ForexSymbol =
   | "EURUSD" | "GBPUSD" | "USDJPY" | "AUDUSD"
-  | "USDCAD" | "USDCHF" | "NZDUSD";
+  | "USDCAD" | "USDCHF" | "NZDUSD" | "GBPJPY";
 
 /** Senarai pasangan Forex yang disokong (urutan paparan) */
 export const FOREX_SYMBOLS: readonly ForexSymbol[] = [
-  "EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "USDCAD", "USDCHF", "NZDUSD",
+  "EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "USDCAD", "USDCHF", "NZDUSD", "GBPJPY",
 ];
 
 /** Type guard: adakah simbol ini pasangan Forex (Twelve Data)? */
@@ -135,6 +135,7 @@ export const SYMBOL_TO_BINANCE: Partial<Record<AssetSymbol, string>> = {
   ATOMUSD: "atomusdt",
   INJUSD: "injusdt",
   PEPEUSD: "pepeusdt",
+  TONUSD: "tonusdt",
   // XAGUSD: Binance tiada pasangan perak — dikendalikan oleh metalService (gold-api)
 };
 
@@ -167,6 +168,7 @@ export const SYMBOL_TO_TWELVE_DATA: Record<ForexSymbol, string> = {
   USDCAD: "USD/CAD",
   USDCHF: "USD/CHF",
   NZDUSD: "NZD/USD",
+  GBPJPY: "GBP/JPY",
 };
 
 /** Mapping timeframe aplikasi ke interval Twelve Data */

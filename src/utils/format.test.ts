@@ -10,6 +10,7 @@ describe('priceFractionDigits', () => {
 
   it('memberi 3 digit untuk pasangan JPY', () => {
     expect(priceFractionDigits('USDJPY')).toBe(3);
+    expect(priceFractionDigits('GBPJPY')).toBe(3);
   });
 
   it('kekal 2 digit untuk kripto dan logam', () => {

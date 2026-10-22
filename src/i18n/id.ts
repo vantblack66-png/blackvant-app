@@ -634,6 +634,7 @@ export const id = {
       USDCAD: 'Dolar AS/Dolar Kanada (USD/CAD)',
       USDCHF: 'Dolar AS/Franc Swiss (USD/CHF)',
       NZDUSD: 'Dolar Selandia Baru (NZD/USD)',
+      GBPJPY: 'Pound Inggris/Yen Jepang (GBP/JPY)',
       SPYUSD: 'Indeks S&P 500 (SPY/USD)',
       QQQUSD: 'Indeks Nasdaq 100 (QQQ/USD)',
       NVDAUSD: 'NVIDIA Corp (NVDA/USD)',
@@ -657,7 +658,8 @@ export const id = {
       OPUSD: 'Optimism (OP/USD)',
       ATOMUSD: 'Cosmos (ATOM/USD)',
       INJUSD: 'Injective (INJ/USD)',
-      PEPEUSD: 'Pepe (PEPE/USD)'
+      PEPEUSD: 'Pepe (PEPE/USD)',
+      TONUSD: 'Toncoin (TON/USD)'
     },
 
     // Trading signals

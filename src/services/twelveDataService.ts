@@ -1,8 +1,8 @@
 /**
- * Service Forex — Twelve Data (7 pasangan major).
+ * Service Forex — Twelve Data (8 pasangan major).
  *
  * Binance TIDAK menyediakan pasangan Forex, jadi EURUSD/GBPUSD/USDJPY/AUDUSD/
- * USDCAD/USDCHF/NZDUSD diambil dari Twelve Data.
+ * USDCAD/USDCHF/NZDUSD/GBPJPY diambil dari Twelve Data.
  *
  * Seni bina:
  *   browser → /api/forex/*  (Cloudflare Pages Function / Vite dev proxy)
@@ -17,7 +17,7 @@
  *
  * Pelan percuma Twelve Data = 8 kredit/minit, 1 kredit setiap simbol.
  * Service ini mengehadkan kredit (rolling 60s), menyusun permintaan, dan
- * cache supaya 7 pasangan tidak menyebabkan 429.
+ * cache supaya 8 pasangan tidak menyebabkan 429.
  */
 
 import type { AssetSymbol, Candle, ForexSymbol, Timeframe } from '../types/market';
@@ -485,7 +485,7 @@ export async function fetchForexPrice(
  * Yang masih dalam TTL cache tidak diambil semula.
  *
  * @example
- *   const prices = await fetchForexPrices(); // semua 7 pasangan
+ *   const prices = await fetchForexPrices(); // semua 8 pasangan
  */
 export async function fetchForexPrices(
   symbols: readonly AssetSymbol[] = FOREX_SYMBOLS,

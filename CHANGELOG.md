@@ -5,6 +5,17 @@ Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added — TONUSD & GBPJPY (42 Pasaran)
+- **TONUSD (kripto)** — Binance Spot `TONUSDT`; muncul dalam watchlist, heatmap,
+  ticker, Alpha Vault simulasi dan Real Trading.
+- **GBPJPY (Forex)** — Twelve Data `GBP/JPY`; hanya untuk Alpha Vault simulasi.
+  Real Trading menyembunyikannya kerana Binance Spot tiada pasangan FX.
+- **DB** — migrasi `20261022130000_active_bots_asset_tonusd_gbpjpy.sql`;
+  `active_bots.asset` kini menerima 42 pasaran. Ujian PGlite 42/42 aset.
+- **UI** — ikon TON biru dan bendera UK+Jepun; terjemahan dalam 4 bahasa.
+- **Worker** — `TONUSD→TONUSDT`; `GBPJPY` ditolak dengan `422 forex_not_tradeable`
+  sebelum caj kredit/order. Proxy Forex membenarkan 8 pasangan.
+
 ### Added — 7 Pasangan Forex Major (Twelve Data)
 - **Data Forex** — `EURUSD`, `GBPUSD`, `USDJPY`, `AUDUSD`, `USDCAD`, `USDCHF`,
   `NZDUSD` melalui `src/services/twelveDataService.ts` (OHLC + harga live).

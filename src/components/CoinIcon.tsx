@@ -27,6 +27,7 @@ const COIN_CONFIG: Record<AssetSymbol, { text: string; color: string; fontScale?
   USDCAD: { text: '🇨🇦', color: '#C8102E', fontScale: 0.55 },
   USDCHF: { text: '🇨🇭', color: '#D52B1E', fontScale: 0.55 },
   NZDUSD: { text: '🇳🇿', color: '#1E40AF', fontScale: 0.55 },
+  GBPJPY: { text: '🇬🇧🇯🇵', color: '#B91C1C', fontScale: 0.34 },
   SPYUSD: { text: 'SPY', color: '#1E3A8A', fontScale: 0.36 },
   QQQUSD: { text: 'QQQ', color: '#6D28D9', fontScale: 0.36 },
   NVDAUSD: { text: 'NVDA', color: '#76B900', fontScale: 0.31 },
@@ -49,6 +50,7 @@ const COIN_CONFIG: Record<AssetSymbol, { text: string; color: string; fontScale?
   ATOMUSD: { text: 'ATOM', color: '#2E3148', fontScale: 0.22 },
   INJUSD: { text: 'INJ', color: '#00D2FF', fontScale: 0.3 },
   PEPEUSD: { text: 'P', color: '#3EE07F' },
+  TONUSD: { text: 'TON', color: '#0098EA', fontScale: 0.3 },
 };
 
 /** Lencana bulat berwarna untuk setiap aset (ganti ikon coin) */

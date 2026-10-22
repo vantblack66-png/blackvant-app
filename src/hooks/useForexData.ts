@@ -1,13 +1,13 @@
 /**
- * Hook data Forex major (7 pasangan) daripada Twelve Data.
+ * Hook data Forex major (8 pasangan) daripada Twelve Data.
  *
  * Binance tiada pasangan FX, jadi EURUSD/GBPUSD/USDJPY/AUDUSD/USDCAD/
- * USDCHF/NZDUSD diambil melalui proxy `/api/forex/*`.
+ * USDCHF/NZDUSD/GBPJPY diambil melalui proxy `/api/forex/*`.
  *
  * Strategi kredit (pelan percuma 8/minit):
- *  - Candle sejarah: pasangan aktif (1 kredit) + bootstrap 7 pasangan sekali
- *    per timeframe/sesi (7 kredit) supaya ticker/watchlist/heatmap tidak dummy.
- *  - Harga live: SATU permintaan berkala untuk semua 7 (7 kredit), setiap 75s.
+ *  - Candle sejarah: pasangan aktif (1 kredit) + bootstrap 7 pasangan lain
+ *    sekali per timeframe/sesi supaya ticker/watchlist/heatmap tidak dummy.
+ *  - Harga live: SATU permintaan berkala untuk semua 8 (8 kredit), setiap 75s.
  *  - Service menyusun permintaan secara bersiri dan tidak melebihi had kredit.
  */
 
@@ -18,7 +18,7 @@ import { fetchForexCandles, fetchForexPrices } from '../services/twelveDataServi
 import { FOREX_SYMBOLS, isForexSymbol } from '../types/market';
 import type { AssetSymbol, Candle, Timeframe } from '../types/market';
 
-/** Selang kemas kini harga (ms) — 7 kredit setiap 75s, selamat untuk pelan percuma. */
+/** Selang kemas kini harga (ms) — 8 kredit setiap 75s, selamat untuk pelan percuma. */
 const PRICE_REFRESH_MS = 75_000;
 
 /** Candle untuk bootstrap semua pasangan (lebih kecil = lebih murah). */

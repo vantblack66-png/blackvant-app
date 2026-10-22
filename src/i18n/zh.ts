@@ -510,6 +510,7 @@ export const zhOverrides: Record<string, unknown> = {
     USDCAD: '美元/加元 (USD/CAD)',
     USDCHF: '美元/瑞士法郎 (USD/CHF)',
     NZDUSD: '新西兰元 (NZD/USD)',
+    GBPJPY: '英镑/日元 (GBP/JPY)',
     SPYUSD: '标普 500 指数 (SPY/USD)',
     QQQUSD: '纳斯达克 100 (QQQ/USD)',
     NVDAUSD: '英伟达 (NVDA/USD)',
@@ -534,6 +535,7 @@ export const zhOverrides: Record<string, unknown> = {
     ATOMUSD: 'Cosmos (ATOM/USD)',
     INJUSD: 'Injective (INJ/USD)',
     PEPEUSD: 'Pepe (PEPE/USD)',
+    TONUSD: 'Toncoin (TON/USD)',
   },
   signals: {
     BUY: '买入',

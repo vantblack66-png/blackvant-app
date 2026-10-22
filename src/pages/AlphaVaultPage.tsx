@@ -25,9 +25,9 @@ export const AlphaVaultPage: React.FC = () => {
 
   // Pastikan data Binance hidup walaupun dibuka terus (bukan melalui dashboard)
   useBinanceData();
-  // XAU/XAG (logam spot) untuk senarai 40 aset simulasi
+  // XAU/XAG (logam spot) untuk senarai 42 aset simulasi
   useMetalData();
-  // 7 pasangan Forex major (Twelve Data) untuk simulasi
+  // 8 pasangan Forex major (Twelve Data) untuk simulasi
   useForexData();
 
   const { treasury, refresh: refreshTreasury } = useTreasury(true);

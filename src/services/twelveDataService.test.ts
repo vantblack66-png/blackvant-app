@@ -218,9 +218,9 @@ describe('harga live', () => {
   );
 
   it(
-    'fetchForexPrices mengambil 7 pasangan dalam satu permintaan',
+    'fetchForexPrices mengambil 8 pasangan dalam satu permintaan',
     async () => {
-      const pairs = ['EUR/USD', 'GBP/USD', 'USD/JPY', 'AUD/USD', 'USD/CAD', 'USD/CHF', 'NZD/USD'];
+      const pairs = ['EUR/USD', 'GBP/USD', 'USD/JPY', 'AUD/USD', 'USD/CAD', 'USD/CHF', 'NZD/USD', 'GBP/JPY'];
       const { calls } = mockFetch(() => ({
         body: Object.fromEntries(pairs.map((pair, i) => [pair, { price: String(1 + i) }])),
       }));
@@ -239,6 +239,7 @@ describe('harga live', () => {
         USDCAD: 5,
         USDCHF: 6,
         NZDUSD: 7,
+        GBPJPY: 8,
       });
     },
     15_000,

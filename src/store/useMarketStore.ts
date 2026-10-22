@@ -51,6 +51,7 @@ const BASE_PRICES: Record<AssetSymbol, number> = {
   USDCAD: 1.4,
   USDCHF: 0.82,
   NZDUSD: 0.57,
+  GBPJPY: 198.5,
   SPYUSD: 768,
   QQQUSD: 720,
   NVDAUSD: 218,
@@ -75,19 +76,20 @@ const BASE_PRICES: Record<AssetSymbol, number> = {
   ATOMUSD: 9,
   INJUSD: 25,
   PEPEUSD: 0.00001,
+  TONUSD: 4.5,
 };
 
-/** Semua simbol aset (tersusun: logam, tenaga, kemudian crypto) */
+/** Semua simbol aset (42 pasaran: logam, tenaga, forex, indeks, crypto) */
 export const ALL_ASSETS: AssetSymbol[] = [
   'XAUUSD', 'XAGUSD', 'XPTUSD', 'XPDUSD', 'COPPERUSD',
   'WTIUSD', 'BRENTUSD', 'NATGASUSD',
   'USDBRLUSD',
-  'EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'NZDUSD',
+  'EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'NZDUSD', 'GBPJPY',
   'SPYUSD', 'QQQUSD', 'NVDAUSD',
   'BTCUSD', 'ETHUSD', 'SOLUSD', 'BNBUSD', 'XRPUSD', 'ADAUSD', 'DOGEUSD', 'LINKUSD',
   'AVAXUSD', 'DOTUSD', 'TRXUSD', 'LTCUSD', 'BCHUSD', 'NEARUSD',
   'APTUSD', 'SUIUSD', 'ARBUSD', 'OPUSD', 'ATOMUSD', 'INJUSD',
-  'PEPEUSD',
+  'PEPEUSD', 'TONUSD',
 ];
 
 /** Had maksimum candle disimpan bagi setiap aset */
@@ -137,6 +139,7 @@ const dummyMetrics: Record<AssetSymbol, Metrics> = {
   'USDCAD': { rsi: 55.9, macd: 0.0012, macdSignal: 0.0009, ma20: 1.401, ma50: 1.397, volume: 0 },
   'USDCHF': { rsi: 43.8, macd: -0.0007, macdSignal: -0.0005, ma20: 0.825, ma50: 0.828, volume: 0 },
   'NZDUSD': { rsi: 47.6, macd: -0.0004, macdSignal: -0.0003, ma20: 0.569, ma50: 0.572, volume: 0 },
+  'GBPJPY': { rsi: 58.9, macd: 0.42, macdSignal: 0.35, ma20: 197.8, ma50: 196.4, volume: 0 },
   'SPYUSD': { rsi: 61.2, macd: 1.2, macdSignal: 0.8, ma20: 762, ma50: 750, volume: 8500 },
   'QQQUSD': { rsi: 59.8, macd: 1.5, macdSignal: 1.1, ma20: 715, ma50: 700, volume: 7200 },
   'NVDAUSD': { rsi: 64.1, macd: 2.4, macdSignal: 1.9, ma20: 212, ma50: 205, volume: 45000 },
@@ -161,6 +164,7 @@ const dummyMetrics: Record<AssetSymbol, Metrics> = {
   'ATOMUSD': { rsi: 55.7, macd: 0.1, macdSignal: 0.07, ma20: 9.15, ma50: 8.8, volume: 300000 },
   'INJUSD': { rsi: 61.2, macd: 0.6, macdSignal: 0.45, ma20: 25.4, ma50: 23.8, volume: 210000 },
   'PEPEUSD': { rsi: 57.6, macd: 0.0000003, macdSignal: 0.0000002, ma20: 0.0000102, ma50: 0.0000096, volume: 12500000000 },
+  'TONUSD': { rsi: 56.8, macd: 0.05, macdSignal: 0.03, ma20: 4.62, ma50: 4.41, volume: 780000 },
 };
 
 const dummyAISignals: Record<AssetSymbol, AISignal> = {
@@ -278,6 +282,11 @@ const dummyAISignals: Record<AssetSymbol, AISignal> = {
   'NZDUSD': {
     symbol: 'NZDUSD', direction: 'NEUTRAL', confidence: 0.51, score: 3, sentiment: 'neutral',
     summary: 'Range-bound trading with no clear catalyst',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'GBPJPY': {
+    symbol: 'GBPJPY', direction: 'BUY', confidence: 0.63, score: 29, sentiment: 'bullish',
+    summary: 'Sterling strength keeps the cross bid above MA20',
     updatedAt: Math.floor(Date.now() / 1000)
   },
   'SPYUSD': { 
@@ -442,6 +451,11 @@ const dummyAISignals: Record<AssetSymbol, AISignal> = {
   'PEPEUSD': {
     symbol: 'PEPEUSD', direction: 'NEUTRAL', confidence: 0.52, score: 9, sentiment: 'neutral',
     summary: 'Consolidation with high volume',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'TONUSD': {
+    symbol: 'TONUSD', direction: 'BUY', confidence: 0.64, score: 32, sentiment: 'bullish',
+    summary: 'Recovering above MA20 with improving volume',
     updatedAt: Math.floor(Date.now() / 1000)
   }
 };

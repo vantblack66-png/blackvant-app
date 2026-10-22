@@ -296,15 +296,15 @@ test('toSpotSymbol: platform → Binance spot, futures ditolak', () => {
   assert.throws(() => toSpotSymbol('XPTUSD'), /unsupported_market/);
   assert.throws(() => toSpotSymbol('SPYUSD'), /unsupported_market/);
 
-  // 7 Forex major: Binance tiada FX — mesti ditolak dengan kod jelas,
+  // 8 Forex major: Binance tiada FX — mesti ditolak dengan kod jelas,
   // bukan dihantar sebagai simbol spot yang tidak wujud.
-  for (const fx of ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'NZDUSD']) {
+  for (const fx of ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'NZDUSD', 'GBPJPY']) {
     assert.throws(() => toSpotSymbol(fx), /forex_not_tradeable/, fx);
     assert.throws(() => toSpotSymbol(fx.toLowerCase()), /forex_not_tradeable/, fx);
   }
 
-  // 21 kripto platform mesti dipetakan ke pasangan spot Binance.
-  const crypto21 = {
+  // 22 kripto platform mesti dipetakan ke pasangan spot Binance.
+  const crypto22 = {
     AVAXUSD: 'AVAXUSDT',
     DOTUSD: 'DOTUSDT',
     TRXUSD: 'TRXUSDT',
@@ -318,8 +318,9 @@ test('toSpotSymbol: platform → Binance spot, futures ditolak', () => {
     ATOMUSD: 'ATOMUSDT',
     INJUSD: 'INJUSDT',
     PEPEUSD: 'PEPEUSDT',
+    TONUSD: 'TONUSDT',
   };
-  for (const [platform, exchange] of Object.entries(crypto21)) {
+  for (const [platform, exchange] of Object.entries(crypto22)) {
     assert.equal(toSpotSymbol(platform), exchange, platform);
   }
 });
@@ -632,7 +633,7 @@ test('POST /signal: Forex ditolak sebelum caj kredit & order Binance', async () 
     },
   });
 
-  for (const symbol of ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'NZDUSD']) {
+  for (const symbol of ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'NZDUSD', 'GBPJPY']) {
     const raw = JSON.stringify({ ...BUY_SIGNAL, signal_id: `forex-signal-${symbol}`, symbol });
     const headers = await signedHeaders(raw);
     const res = await makeApp(fetchImpl).fetch(

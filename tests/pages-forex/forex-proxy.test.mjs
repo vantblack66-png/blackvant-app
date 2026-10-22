@@ -5,7 +5,7 @@
  *  - API key kekal di server dan tidak muncul dalam respons
  *  - allowlist endpoint / simbol / interval menghalang proxy terbuka
  *  - time_series sentiasa UTC, menaik, dan outputsize diklam
- *  - batch price 7 pasangan dihantar dalam satu permintaan
+ *  - batch price 8 pasangan dihantar dalam satu permintaan
  *
  * `fetch` global diganti stub supaya tiada kredit Twelve Data digunakan.
  */
@@ -64,8 +64,8 @@ test('simbol bukan Forex → 422 tanpa memanggil upstream', async () => {
   }
 });
 
-test('lebih 7 simbol dalam satu permintaan → 422', async () => {
-  const pairs = ['EUR/USD', 'GBP/USD', 'USD/JPY', 'AUD/USD', 'USD/CAD', 'USD/CHF', 'NZD/USD', 'EUR/USD'];
+test('lebih 8 simbol dalam satu permintaan → 422', async () => {
+  const pairs = ['EUR/USD', 'GBP/USD', 'USD/JPY', 'AUD/USD', 'USD/CAD', 'USD/CHF', 'NZD/USD', 'GBP/JPY', 'EUR/USD'];
   const r = await call(`/api/forex/price?symbol=${pairs.join(',')}`);
   assert.equal(r.status, 422);
   assert.match(r.body, /too_many_symbols/);
@@ -99,14 +99,34 @@ test('time_series: hanya satu simbol dibenarkan', async () => {
   assert.equal(r.calls, 0);
 });
 
-test('price: 7 pasangan dihantar dalam SATU permintaan', async () => {
-  const pairs = ['EUR/USD', 'GBP/USD', 'USD/JPY', 'AUD/USD', 'USD/CAD', 'USD/CHF', 'NZD/USD'];
+test('price: 8 pasangan dihantar dalam SATU permintaan', async () => {
+  const pairs = ['EUR/USD', 'GBP/USD', 'USD/JPY', 'AUD/USD', 'USD/CAD', 'USD/CHF', 'NZD/USD', 'GBP/JPY'];
   const r = await call(`/api/forex/price?symbol=${pairs.join(',')}`);
   assert.equal(r.status, 200);
   assert.equal(r.calls, 1);
 
   const url = new URL(r.upstream);
   assert.deepEqual(url.searchParams.get('symbol').split(','), pairs);
+});
+
+test('GBP/JPY diterima (huruf kecil dinormalisasi) dan dihantar ke upstream', async () => {
+  for (const pair of ['GBP/JPY', 'gbp/jpy']) {
+    const r = await call(`/api/forex/price?symbol=${encodeURIComponent(pair)}`);
+    assert.equal(r.status, 200, pair);
+    assert.equal(r.calls, 1, pair);
+
+    const url = new URL(r.upstream);
+    assert.equal(url.searchParams.get('symbol'), 'GBP/JPY', pair);
+  }
+});
+
+test('GBP/JPY untuk time_series tidak tercampur dengan pasangan lain', async () => {
+  const r = await call('/api/forex/time_series?symbol=GBP/JPY&interval=1h&outputsize=3');
+  assert.equal(r.status, 200);
+
+  const url = new URL(r.upstream);
+  assert.equal(url.searchParams.get('symbol'), 'GBP/JPY');
+  assert.equal(url.searchParams.get('interval'), '1h');
 });
 
 test('OPTIONS disokong untuk preflight', async () => {

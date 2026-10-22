@@ -645,6 +645,7 @@ const en = {
       USDCAD: 'US Dollar/Canadian Dollar (USD/CAD)',
       USDCHF: 'US Dollar/Swiss Franc (USD/CHF)',
       NZDUSD: 'New Zealand Dollar (NZD/USD)',
+      GBPJPY: 'British Pound/Japanese Yen (GBP/JPY)',
       SPYUSD: 'S&P 500 Index (SPY/USD)',
       QQQUSD: 'Nasdaq 100 (QQQ/USD)',
       NVDAUSD: 'NVIDIA Corp (NVDA/USD)',
@@ -668,7 +669,8 @@ const en = {
       OPUSD: 'Optimism (OP/USD)',
       ATOMUSD: 'Cosmos (ATOM/USD)',
       INJUSD: 'Injective (INJ/USD)',
-      PEPEUSD: 'Pepe (PEPE/USD)'
+      PEPEUSD: 'Pepe (PEPE/USD)',
+      TONUSD: 'Toncoin (TON/USD)'
     },
     
     // Trading signals

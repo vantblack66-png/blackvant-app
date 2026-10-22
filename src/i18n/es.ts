@@ -510,6 +510,7 @@ export const esOverrides: Record<string, unknown> = {
     USDCAD: 'Dólar estadounidense/Dólar canadiense (USD/CAD)',
     USDCHF: 'Dólar estadounidense/Franco suizo (USD/CHF)',
     NZDUSD: 'Dólar neozelandés (NZD/USD)',
+    GBPJPY: 'Libra esterlina/Yen japonés (GBP/JPY)',
     SPYUSD: 'Índice S&P 500 (SPY/USD)',
     QQQUSD: 'Nasdaq 100 (QQQ/USD)',
     NVDAUSD: 'NVIDIA Corp (NVDA/USD)',
@@ -534,6 +535,7 @@ export const esOverrides: Record<string, unknown> = {
     ATOMUSD: 'Cosmos (ATOM/USD)',
     INJUSD: 'Injective (INJ/USD)',
     PEPEUSD: 'Pepe (PEPE/USD)',
+    TONUSD: 'Toncoin (TON/USD)',
   },
   signals: {
     BUY: 'COMPRAR',

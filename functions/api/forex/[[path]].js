@@ -2,7 +2,7 @@
  * GET /api/forex/time_series?symbol=EUR/USD&interval=1h&outputsize=500
  * GET /api/forex/price?symbol=EUR/USD,GBP/USD,...
  *
- * Proxy Twelve Data untuk 7 pasangan Forex major.
+ * Proxy Twelve Data untuk 8 pasangan Forex major.
  *
  * Kenapa proxy:
  *   - `TWELVE_DATA_API_KEY` kekal di server (Pages env), tidak masuk bundle JS.
@@ -17,7 +17,7 @@ const TWELVE_DATA_API = 'https://api.twelvedata.com';
 
 const ALLOWED_ENDPOINTS = new Set(['time_series', 'price']);
 
-/** 7 pasangan yang dibenarkan sahaja */
+/** 8 pasangan yang dibenarkan sahaja */
 const ALLOWED_PAIRS = new Set([
   'EUR/USD',
   'GBP/USD',
@@ -26,11 +26,12 @@ const ALLOWED_PAIRS = new Set([
   'USD/CAD',
   'USD/CHF',
   'NZD/USD',
+  'GBP/JPY',
 ]);
 
 const ALLOWED_INTERVALS = new Set(['1min', '5min', '15min', '1h', '4h', '1day']);
 
-const MAX_SYMBOLS_PER_REQUEST = 7;
+const MAX_SYMBOLS_PER_REQUEST = 8;
 const DEFAULT_OUTPUT_SIZE = 500;
 const MAX_OUTPUT_SIZE = 5000;
 

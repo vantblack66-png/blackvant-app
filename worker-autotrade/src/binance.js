@@ -32,7 +32,7 @@ const PLATFORM_TO_SPOT = {
   ADAUSD: 'ADAUSDT',
   DOGEUSD: 'DOGEUSDT',
   LINKUSD: 'LINKUSDT',
-  // Kripto tambahan — Binance Spot (20 kripto keseluruhan)
+  // Kripto tambahan — Binance Spot (22 kripto keseluruhan)
   AVAXUSD: 'AVAXUSDT',
   DOTUSD: 'DOTUSDT',
   TRXUSD: 'TRXUSDT',
@@ -46,6 +46,7 @@ const PLATFORM_TO_SPOT = {
   ATOMUSD: 'ATOMUSDT',
   INJUSD: 'INJUSDT',
   PEPEUSD: 'PEPEUSDT',
+  TONUSD: 'TONUSDT',
   // XAUUSD dijejaki melalui PAXG/USDT (token emas) — proksi spot.
   XAUUSD: 'PAXGUSDT',
 };
@@ -56,13 +57,13 @@ const FUTURES_ONLY = new Set([
 ]);
 
 /**
- * 7 pasangan Forex major — data dari Twelve Data, BUKAN Binance.
+ * 8 pasangan Forex major — data dari Twelve Data, BUKAN Binance.
  * Binance tiada pasangan FX spot; auto-trade sebenar mesti menolak simbol ini
  * SEBELUM sebarang order atau caj kredit. Hanya Alpha Vault (simulasi)
  * menyokongnya.
  */
 const FOREX_SYMBOLS = new Set([
-  'EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'NZDUSD',
+  'EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'NZDUSD', 'GBPJPY',
 ]);
 
 export function toSpotSymbol(symbol) {
