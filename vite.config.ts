@@ -30,6 +30,12 @@ export default defineConfig(({ mode }) => {
       const [pathname, search] = path.split('?')
       const clean = pathname.replace(/^\/api\/forex/, '')
       const params = new URLSearchParams(search ?? '')
+      // Selaras dengan Pages Function: Forex mesti UTC & menaik. Tanpa ini,
+      // Twelve Data memulangkan masa tempatan bursa (candle "masa hadapan").
+      if (clean === '/time_series') {
+        params.set('order', 'ASC')
+        params.set('timezone', 'UTC')
+      }
       if (twelveDataKey) params.set('apikey', twelveDataKey)
       const query = params.toString()
       return query ? `${clean}?${query}` : clean
