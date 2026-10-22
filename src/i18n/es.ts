@@ -477,6 +477,8 @@ export const esOverrides: Record<string, unknown> = {
     send: 'Enviar',
     stop: 'Detener',
     clear: 'Borrar conversación',
+    expand: 'Expandir chat',
+    minimize: 'Minimizar chat',
     thinking: 'Pensando…',
     you: 'Tú',
     assistant: 'IA',

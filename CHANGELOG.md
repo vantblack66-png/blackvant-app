@@ -5,6 +5,16 @@ Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Changed — Chat UI/UX Upgrade
+- **Markdown** — jawapan AI kini render bold, italic, kod, senarai, tajuk dan
+  pautan melalui `MessageMarkdown` (tanpa `dangerouslySetInnerHTML`).
+- **Skrin penuh** — butang `Maximize2`/`Minimize2` di header; modal premium
+  (Escape/klik luar untuk tutup) dan auto full-screen pada mobile.
+- **Tipografi** — teks mesej `15px` dengan `leading-relaxed`, bubble `px-4 py-3`,
+  jarak mesej lebih lapang.
+- **Input** — `min-h-[48px]`, auto-resize sehingga 160px, butang hantar 48px.
+- **Terjemahan** — label expand/minimize dalam EN, ID, ES, ZH.
+
 ### Added — TONUSD & GBPJPY (42 Pasaran)
 - **TONUSD (kripto)** — Binance Spot `TONUSDT`; muncul dalam watchlist, heatmap,
   ticker, Alpha Vault simulasi dan Real Trading.

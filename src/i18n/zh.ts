@@ -477,6 +477,8 @@ export const zhOverrides: Record<string, unknown> = {
     send: '发送',
     stop: '停止',
     clear: '清空对话',
+    expand: '展开聊天',
+    minimize: '还原聊天',
     thinking: '思考中…',
     you: '你',
     assistant: 'AI',

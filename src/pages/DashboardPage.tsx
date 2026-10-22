@@ -34,6 +34,7 @@ export function DashboardPage() {
   const { t } = useLangStore();
   const [tab, setTab] = useState<RightTab>('ai');
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [chatExpanded, setChatExpanded] = useState(false);
   const [activeSection, setActiveSection] = useState<NavSection>('chart');
 
   // Splash screen semasa boot: tunggu candle wujud + paparan minimum 600ms
@@ -64,8 +65,18 @@ export function DashboardPage() {
   // Tutup drawer bila masuk saiz tablet/desktop
   const isTabletUp = useMediaQuery('(min-width: 768px)');
   useEffect(() => {
-    if (isTabletUp) setSidebarOpen(false);
+    if (isTabletUp) {
+      setSidebarOpen(false);
+      setChatExpanded(false);
+    }
   }, [isTabletUp]);
+
+  /** Tukar tab panel kanan; chat auto skrin penuh pada mobile. */
+  const selectTab = (next: RightTab) => {
+    setTab(next);
+    if (next === 'chat' && !isTabletUp) setChatExpanded(true);
+    else if (next !== 'chat') setChatExpanded(false);
+  };
 
   // Sorot item nav bawah ikut posisi scroll
   useEffect(() => {
@@ -146,10 +157,10 @@ export function DashboardPage() {
         >
           {/* Tab header — boleh skrol di mobile */}
           <div className="no-scrollbar flex overflow-x-auto border-b border-border">
-            <button onClick={() => setTab('ai')} className={tabClass(tab === 'ai')}>
+            <button onClick={() => selectTab('ai')} className={tabClass(tab === 'ai')}>
               {t('tabs.ai')}
             </button>
-            <button onClick={() => setTab('radar')} className={tabClass(tab === 'radar')}>
+            <button onClick={() => selectTab('radar')} className={tabClass(tab === 'radar')}>
               <span className="inline-flex items-center justify-center space-x-1">
                 <span>{t('tabs.radar')}</span>
                 {unacknowledged > 0 && (
@@ -159,13 +170,13 @@ export function DashboardPage() {
                 )}
               </span>
             </button>
-            <button onClick={() => setTab('chat')} className={tabClass(tab === 'chat')}>
+            <button onClick={() => selectTab('chat')} className={tabClass(tab === 'chat')}>
               {t('tabs.chat')}
             </button>
-            <button onClick={() => setTab('news')} className={tabClass(tab === 'news')}>
+            <button onClick={() => selectTab('news')} className={tabClass(tab === 'news')}>
               {t('tabs.news')}
             </button>
-            <button onClick={() => setTab('calendar')} className={tabClass(tab === 'calendar')}>
+            <button onClick={() => selectTab('calendar')} className={tabClass(tab === 'calendar')}>
               {t('tabs.calendar')}
             </button>
           </div>
@@ -174,7 +185,9 @@ export function DashboardPage() {
           <div className="min-h-0 max-h-[50vh] md:max-h-none md:flex-1">
             {tab === 'ai' && <AIPanel />}
             {tab === 'radar' && <RadarPanel />}
-            {tab === 'chat' && <ChatPanel />}
+            {tab === 'chat' && (
+              <ChatPanel expanded={chatExpanded} onExpandedChange={setChatExpanded} />
+            )}
             {tab === 'news' && <NewsPanel />}
             {tab === 'calendar' && <EconomicCalendar />}
           </div>
@@ -197,7 +210,7 @@ export function DashboardPage() {
         onChart={() => scrollToSection(chartRef.current)}
         onMetrics={() => scrollToSection(metricsRef.current)}
         onChat={() => {
-          setTab('chat');
+          selectTab('chat');
           scrollToSection(panelRef.current);
         }}
         onAlerts={() => {

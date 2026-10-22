@@ -608,6 +608,8 @@ const en = {
       send: 'Send',
       stop: 'Stop',
       clear: 'Clear conversation',
+      expand: 'Expand chat',
+      minimize: 'Minimize chat',
       thinking: 'Thinking…',
       you: 'You',
       assistant: 'AI',

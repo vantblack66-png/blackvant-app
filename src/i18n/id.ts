@@ -597,6 +597,8 @@ export const id = {
       send: 'Kirim',
       stop: 'Hentikan',
       clear: 'Kosongkan percakapan',
+      expand: 'Besarkan chat',
+      minimize: 'Kecilkan chat',
       thinking: 'Sedang berpikir…',
       you: 'Anda',
       assistant: 'AI',
