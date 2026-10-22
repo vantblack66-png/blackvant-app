@@ -296,6 +296,13 @@ test('toSpotSymbol: platform → Binance spot, futures ditolak', () => {
   assert.throws(() => toSpotSymbol('XPTUSD'), /unsupported_market/);
   assert.throws(() => toSpotSymbol('SPYUSD'), /unsupported_market/);
 
+  // 7 Forex major: Binance tiada FX — mesti ditolak dengan kod jelas,
+  // bukan dihantar sebagai simbol spot yang tidak wujud.
+  for (const fx of ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'NZDUSD']) {
+    assert.throws(() => toSpotSymbol(fx), /forex_not_tradeable/, fx);
+    assert.throws(() => toSpotSymbol(fx.toLowerCase()), /forex_not_tradeable/, fx);
+  }
+
   // 21 kripto platform mesti dipetakan ke pasangan spot Binance.
   const crypto21 = {
     AVAXUSD: 'AVAXUSDT',
@@ -611,6 +618,34 @@ test('POST /signal: kredit tidak cukup → 402, tiada order', async () => {
   assert.equal(res.status, 402);
   assert.equal((await res.json()).error, 'insufficient_alpha_vault');
   assert.equal(calls.filter((c) => c.url.includes('api.binance.com/api/v3/order')).length, 0);
+});
+
+test('POST /signal: Forex ditolak sebelum caj kredit & order Binance', async () => {
+  const key = await seededKey();
+  const { fetchImpl, calls } = makeFetch({
+    rpc: {
+      get_binance_api_key: () => [key],
+      // Jika dipanggil, ujian gagal — Forex tidak boleh dicaj.
+      auto_trade_charge_signal: () => {
+        throw new Error('auto_trade_charge_signal tidak sepatutnya dipanggil untuk Forex');
+      },
+    },
+  });
+
+  for (const symbol of ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'NZDUSD']) {
+    const raw = JSON.stringify({ ...BUY_SIGNAL, signal_id: `forex-signal-${symbol}`, symbol });
+    const headers = await signedHeaders(raw);
+    const res = await makeApp(fetchImpl).fetch(
+      new Request('https://auto.test/signal', { method: 'POST', headers, body: raw }),
+      ENV,
+    );
+
+    assert.equal(res.status, 422, symbol);
+    assert.equal((await res.json()).error, 'forex_not_tradeable', symbol);
+  }
+
+  assert.equal(calls.filter((c) => c.url.includes('/api/v3/order')).length, 0);
+  assert.equal(calls.filter((c) => c.url.includes('auto_trade_charge_signal')).length, 0);
 });
 
 test('POST /signal: fee tertunggak → 402, tiada order Binance', async () => {

@@ -10,8 +10,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { fetchTickerPrice } from '../services/binanceService';
 import { fetchMetalSpot } from '../services/metalService';
+import { fetchForexPrice } from '../services/twelveDataService';
 import { useMarketStore } from '../store/useMarketStore';
 import type { AssetSymbol } from '../types/market';
+import { isForexSymbol } from '../types/market';
 
 export type BotStrategy = 'safe_haven' | 'momentum_scalper' | 'degen_alpha';
 export type BotAsset =
@@ -24,6 +26,13 @@ export type BotAsset =
   | 'BRENTUSD'
   | 'NATGASUSD'
   | 'USDBRLUSD'
+  | 'EURUSD'
+  | 'GBPUSD'
+  | 'USDJPY'
+  | 'AUDUSD'
+  | 'USDCAD'
+  | 'USDCHF'
+  | 'NZDUSD'
   | 'SPYUSD'
   | 'QQQUSD'
   | 'NVDAUSD'
@@ -104,7 +113,8 @@ function toNumber(value: unknown): number {
 /**
  * Harga entry/exit simulasi. Binance REST ialah sumber utama; jika aset itu
  * tidak mempunyai pasangan spot/futures (contoh XAGUSD yang menggunakan
- * gold-api), fallback kepada candle terakhir dalam store pasaran.
+ * gold-api, EURUSD yang menggunakan Twelve Data), fallback kepada sumber
+ * khusus tersebut dan akhirnya candle terakhir dalam store pasaran.
  */
 async function resolveTickerPrice(asset: AssetSymbol): Promise<number> {
   try {
@@ -117,6 +127,16 @@ async function resolveTickerPrice(asset: AssetSymbol): Promise<number> {
   // Logam spot (XAU/XAG) yang tiada pasangan Binance langsung.
   const metal = await fetchMetalSpot(asset);
   if (metal && metal.price > 0) return metal.price;
+
+  // Forex major (Binance tiada pasangan FX) — Twelve Data.
+  if (isForexSymbol(asset)) {
+    try {
+      const price = await fetchForexPrice(asset);
+      if (price > 0) return price;
+    } catch {
+      // cuba fallback candle di bawah
+    }
+  }
 
   const candles = useMarketStore.getState().candles[asset];
   const last = candles?.[candles.length - 1];

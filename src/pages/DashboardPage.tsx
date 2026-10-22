@@ -20,6 +20,7 @@ import { useRadarStore } from '../store/useRadarStore';
 import { useLangStore } from '../store/useLangStore';
 import { useBinanceData } from '../hooks/useBinanceData';
 import { useMetalData } from '../hooks/useMetalData';
+import { useForexData } from '../hooks/useForexData';
 import { useRadar } from '../hooks/useRadar';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 
@@ -45,9 +46,10 @@ export function DashboardPage() {
     return () => clearTimeout(timer);
   }, [booting, hasCandles]);
 
-  // Data real-time: Binance (crypto + emas PAXG), logam (perak), Radar AI
+  // Data real-time: Binance (crypto + emas PAXG), logam (perak), Forex, Radar AI
   useBinanceData();
   useMetalData();
+  useForexData();
   useRadar();
 
   const alerts = useRadarStore((s) => s.alerts);

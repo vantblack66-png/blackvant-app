@@ -3,9 +3,11 @@
  * Semua tipe didefinisikan dengan strict TypeScript
  */
 
-/** Label pendek untuk paparan (XAUUSD → XAU, USDBRLUSD → USDBRL) */
+/** Label pendek untuk paparan (XAUUSD → XAU, USDBRLUSD → USDBRL, EURUSD → EURUSD) */
 export function shortAssetLabel(symbol: AssetSymbol): string {
   if (symbol === "USDBRLUSD") return "USDBRL";
+  // Pasangan FX dikekalkan penuh: "EURUSD" bukan "EUR" (elak keliru dengan logam).
+  if (isForexSymbol(symbol)) return symbol;
   return symbol.replace(/USD$/, "");
 }
 
@@ -15,6 +17,8 @@ export type AssetSymbol =
   | "XPTUSD" | "XPDUSD" | "COPPERUSD"            // Logam TradFi (Binance Futures)
   | "WTIUSD" | "BRENTUSD" | "NATGASUSD"          // Tenaga TradFi (Binance Futures)
   | "USDBRLUSD"                                  // Forex TradFi (Binance Futures)
+  | "EURUSD" | "GBPUSD" | "USDJPY" | "AUDUSD"    // Forex major (Twelve Data)
+  | "USDCAD" | "USDCHF" | "NZDUSD"
   | "SPYUSD" | "QQQUSD" | "NVDAUSD"              // Indeks & saham TradFi (Binance Futures)
   | "BTCUSD" | "ETHUSD" | "SOLUSD" | "BNBUSD"    // Crypto
   | "XRPUSD" | "ADAUSD" | "DOGEUSD"
@@ -23,6 +27,22 @@ export type AssetSymbol =
   | "BCHUSD" | "NEARUSD" | "APTUSD" | "SUIUSD"
   | "ARBUSD" | "OPUSD" | "ATOMUSD" | "INJUSD"
   | "PEPEUSD";                                   // Pepe (Binance Spot)
+
+/** 7 pasangan Forex major — Binance tiada pasangan FX, data dari Twelve Data */
+export type ForexSymbol =
+  | "EURUSD" | "GBPUSD" | "USDJPY" | "AUDUSD"
+  | "USDCAD" | "USDCHF" | "NZDUSD";
+
+/** Senarai pasangan Forex yang disokong (urutan paparan) */
+export const FOREX_SYMBOLS: readonly ForexSymbol[] = [
+  "EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "USDCAD", "USDCHF", "NZDUSD",
+];
+
+/** Type guard: adakah simbol ini pasangan Forex (Twelve Data)? */
+export function isForexSymbol(symbol: AssetSymbol): symbol is ForexSymbol {
+  return (FOREX_SYMBOLS as readonly string[]).includes(symbol);
+}
+
 
 /** Timeframe untuk chart dan analisis */
 export type Timeframe = "1m" | "5m" | "15m" | "1h" | "4h" | "1d";
@@ -133,4 +153,28 @@ export const SYMBOL_TO_FUTURES: Partial<Record<AssetSymbol, string>> = {
   SPYUSD: "spyusdt",
   QQQUSD: "qqqusdt",
   NVDAUSD: "nvdausdt",
+};
+
+/**
+ * Mapping AssetSymbol Forex → simbol Twelve Data (`BASE/QUOTE`).
+ * Binance tiada pasangan FX; data candle & harga datang dari Twelve Data.
+ */
+export const SYMBOL_TO_TWELVE_DATA: Record<ForexSymbol, string> = {
+  EURUSD: "EUR/USD",
+  GBPUSD: "GBP/USD",
+  USDJPY: "USD/JPY",
+  AUDUSD: "AUD/USD",
+  USDCAD: "USD/CAD",
+  USDCHF: "USD/CHF",
+  NZDUSD: "NZD/USD",
+};
+
+/** Mapping timeframe aplikasi ke interval Twelve Data */
+export const TIMEFRAME_TO_TWELVE_DATA: Record<Timeframe, string> = {
+  "1m": "1min",
+  "5m": "5min",
+  "15m": "15min",
+  "1h": "1h",
+  "4h": "4h",
+  "1d": "1day",
 };

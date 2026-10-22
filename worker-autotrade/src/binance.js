@@ -55,8 +55,25 @@ const FUTURES_ONLY = new Set([
   'USDBRLUSD', 'SPYUSD', 'QQQUSD', 'NVDAUSD', 'XAGUSD',
 ]);
 
+/**
+ * 7 pasangan Forex major — data dari Twelve Data, BUKAN Binance.
+ * Binance tiada pasangan FX spot; auto-trade sebenar mesti menolak simbol ini
+ * SEBELUM sebarang order atau caj kredit. Hanya Alpha Vault (simulasi)
+ * menyokongnya.
+ */
+const FOREX_SYMBOLS = new Set([
+  'EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'NZDUSD',
+]);
+
 export function toSpotSymbol(symbol) {
   const upper = String(symbol ?? '').trim().toUpperCase();
+  if (FOREX_SYMBOLS.has(upper)) {
+    throw new AppError(
+      'forex_not_tradeable',
+      422,
+      'Binance tidak menyediakan Forex. Pasangan ini hanya tersedia untuk simulasi Alpha Vault.',
+    );
+  }
   if (FUTURES_ONLY.has(upper)) {
     throw new AppError(
       'unsupported_market',

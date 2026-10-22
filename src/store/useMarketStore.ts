@@ -44,6 +44,13 @@ const BASE_PRICES: Record<AssetSymbol, number> = {
   BRENTUSD: 107,
   NATGASUSD: 3.4,
   USDBRLUSD: 5.05,
+  EURUSD: 1.12,
+  GBPUSD: 1.34,
+  USDJPY: 157,
+  AUDUSD: 0.7,
+  USDCAD: 1.4,
+  USDCHF: 0.82,
+  NZDUSD: 0.57,
   SPYUSD: 768,
   QQQUSD: 720,
   NVDAUSD: 218,
@@ -75,6 +82,7 @@ export const ALL_ASSETS: AssetSymbol[] = [
   'XAUUSD', 'XAGUSD', 'XPTUSD', 'XPDUSD', 'COPPERUSD',
   'WTIUSD', 'BRENTUSD', 'NATGASUSD',
   'USDBRLUSD',
+  'EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'NZDUSD',
   'SPYUSD', 'QQQUSD', 'NVDAUSD',
   'BTCUSD', 'ETHUSD', 'SOLUSD', 'BNBUSD', 'XRPUSD', 'ADAUSD', 'DOGEUSD', 'LINKUSD',
   'AVAXUSD', 'DOTUSD', 'TRXUSD', 'LTCUSD', 'BCHUSD', 'NEARUSD',
@@ -122,6 +130,13 @@ const dummyMetrics: Record<AssetSymbol, Metrics> = {
   'BRENTUSD': { rsi: 53.6, macd: 0.3, macdSignal: 0.1, ma20: 107.4, ma50: 106.8, volume: 4800 },
   'NATGASUSD': { rsi: 42.1, macd: -0.01, macdSignal: -0.005, ma20: 3.42, ma50: 3.51, volume: 22000 },
   'USDBRLUSD': { rsi: 49.5, macd: 0.001, macdSignal: 0.0005, ma20: 5.05, ma50: 5.02, volume: 150000 },
+  'EURUSD': { rsi: 48.2, macd: -0.0006, macdSignal: -0.0004, ma20: 1.121, ma50: 1.124, volume: 0 },
+  'GBPUSD': { rsi: 52.7, macd: 0.0008, macdSignal: 0.0005, ma20: 1.336, ma50: 1.331, volume: 0 },
+  'USDJPY': { rsi: 61.4, macd: 0.09, macdSignal: 0.07, ma20: 156.8, ma50: 155.9, volume: 0 },
+  'AUDUSD': { rsi: 45.1, macd: -0.0009, macdSignal: -0.0006, ma20: 0.702, ma50: 0.706, volume: 0 },
+  'USDCAD': { rsi: 55.9, macd: 0.0012, macdSignal: 0.0009, ma20: 1.401, ma50: 1.397, volume: 0 },
+  'USDCHF': { rsi: 43.8, macd: -0.0007, macdSignal: -0.0005, ma20: 0.825, ma50: 0.828, volume: 0 },
+  'NZDUSD': { rsi: 47.6, macd: -0.0004, macdSignal: -0.0003, ma20: 0.569, ma50: 0.572, volume: 0 },
   'SPYUSD': { rsi: 61.2, macd: 1.2, macdSignal: 0.8, ma20: 762, ma50: 750, volume: 8500 },
   'QQQUSD': { rsi: 59.8, macd: 1.5, macdSignal: 1.1, ma20: 715, ma50: 700, volume: 7200 },
   'NVDAUSD': { rsi: 64.1, macd: 2.4, macdSignal: 1.9, ma20: 212, ma50: 205, volume: 45000 },
@@ -228,6 +243,41 @@ const dummyAISignals: Record<AssetSymbol, AISignal> = {
     score: 4, 
     sentiment: 'neutral',
     summary: 'Currency pair trades in a tight range',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'EURUSD': {
+    symbol: 'EURUSD', direction: 'NEUTRAL', confidence: 0.55, score: 6, sentiment: 'neutral',
+    summary: 'Major pair consolidates ahead of the US session',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'GBPUSD': {
+    symbol: 'GBPUSD', direction: 'BUY', confidence: 0.61, score: 26, sentiment: 'bullish',
+    summary: 'Sterling holds above MA20 with steady demand',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'USDJPY': {
+    symbol: 'USDJPY', direction: 'BUY', confidence: 0.66, score: 38, sentiment: 'bullish',
+    summary: 'Yield differential keeps the pair bid',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'AUDUSD': {
+    symbol: 'AUDUSD', direction: 'SELL', confidence: 0.58, score: -22, sentiment: 'bearish',
+    summary: 'Risk-off flows weigh on the Aussie',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'USDCAD': {
+    symbol: 'USDCAD', direction: 'BUY', confidence: 0.57, score: 18, sentiment: 'bullish',
+    summary: 'Oil weakness supports USD/CAD',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'USDCHF': {
+    symbol: 'USDCHF', direction: 'SELL', confidence: 0.56, score: -16, sentiment: 'bearish',
+    summary: 'Franc firms as a safe-haven bid returns',
+    updatedAt: Math.floor(Date.now() / 1000)
+  },
+  'NZDUSD': {
+    symbol: 'NZDUSD', direction: 'NEUTRAL', confidence: 0.51, score: 3, sentiment: 'neutral',
+    summary: 'Range-bound trading with no clear catalyst',
     updatedAt: Math.floor(Date.now() / 1000)
   },
   'SPYUSD': { 

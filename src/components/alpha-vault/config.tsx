@@ -20,7 +20,7 @@ export const RISK_CLASS: Record<'low' | 'medium' | 'high', string> = {
   high: 'text-down border-down/30 bg-down/10',
 };
 
-/** Pasaran yang tersedia untuk bot simulasi — semua 20 aset platform. */
+/** Pasaran yang tersedia untuk bot simulasi — semua 40 aset platform. */
 export const MARKETS: ReadonlyArray<{ key: BotAsset; label: string }> = [
   // Kripto
   { key: 'BTCUSD', label: 'BTC' },
@@ -56,6 +56,13 @@ export const MARKETS: ReadonlyArray<{ key: BotAsset; label: string }> = [
   { key: 'NATGASUSD', label: 'NG' },
   // Forex
   { key: 'USDBRLUSD', label: 'BRL' },
+  { key: 'EURUSD', label: 'EURUSD' },
+  { key: 'GBPUSD', label: 'GBPUSD' },
+  { key: 'USDJPY', label: 'USDJPY' },
+  { key: 'AUDUSD', label: 'AUDUSD' },
+  { key: 'USDCAD', label: 'USDCAD' },
+  { key: 'USDCHF', label: 'USDCHF' },
+  { key: 'NZDUSD', label: 'NZDUSD' },
   // Indeks & saham
   { key: 'SPYUSD', label: 'SPY' },
   { key: 'QQQUSD', label: 'QQQ' },
