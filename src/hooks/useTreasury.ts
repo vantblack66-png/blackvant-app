@@ -139,14 +139,20 @@ export function useTreasury(enabled: boolean): UseTreasuryResult {
     };
   }, [enabled, nonce]);
 
+  /**
+   * PENTING: Alpha Vault → VANT Reserve sengaja tidak disokong di sini.
+   * Kredit Alpha Vault hanya untuk Auto-Trade dan tidak boleh ditukar kembali
+   * kepada USD. RPC `transfer_vault_to_reserve` masih wujud di backend —
+   * ia perlu di-revoke/dihadkan secara server-side supaya had ini bukan
+   * sekadar UI.
+   */
   const transfer = useCallback(
     async (from: WalletKey, to: WalletKey, amount: number): Promise<TreasuryErrorCode | null> => {
       if (!supabase) return 'unknown';
 
-      let rpc: 'transfer_reserve_to_core' | 'transfer_reserve_to_vault' | 'transfer_vault_to_reserve';
+      let rpc: 'transfer_reserve_to_core' | 'transfer_reserve_to_vault';
       if (from === 'vant_reserve' && to === 'core_node') rpc = 'transfer_reserve_to_core';
       else if (from === 'vant_reserve' && to === 'alpha_vault') rpc = 'transfer_reserve_to_vault';
-      else if (from === 'alpha_vault' && to === 'vant_reserve') rpc = 'transfer_vault_to_reserve';
       else return 'transfer_not_allowed';
 
       const { data, error } = await supabase.rpc(rpc, { p_amount: amount });

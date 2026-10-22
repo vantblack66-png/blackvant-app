@@ -88,6 +88,11 @@ function installFetch(options = {}) {
       return jsonResponse(true);
     }
 
+    // K2: webhook top-up mesti membayar komisen affiliate selepas kredit.
+    if (url.pathname === '/rest/v1/rpc/apply_affiliate_rewards_provider') {
+      return jsonResponse({ ok: true, tier1: true });
+    }
+
     return jsonResponse({ error: 'unexpected' }, 500);
   };
 
@@ -321,10 +326,16 @@ test('webhook top-up biasa masih mengkredit dodo_topup', async () => {
   assert.equal(json.credited, true);
   assert.deepEqual(
     calls.map((c) => c.path),
-    ['/rest/v1/rpc/dodo_topup'],
+    ['/rest/v1/rpc/dodo_topup', '/rest/v1/rpc/apply_affiliate_rewards_provider'],
   );
   assert.equal(calls[0].body.p_amount_usd, 2);
   assert.equal(calls[0].body.p_tax_usd, 0.5);
+  assert.deepEqual(calls[1].body, {
+    p_provider: 'dodo',
+    p_payment_id: 'pay_topup_1',
+    p_user_id: USER_ID,
+    p_amount_usd: 2,
+  });
 });
 
 test('webhook langganan: RPC gagal memulangkan 500 untuk retry', async () => {

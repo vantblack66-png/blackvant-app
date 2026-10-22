@@ -31,7 +31,10 @@ const MIN_ALPHA_USD = 10;
 const ALLOWED_TARGETS: Record<WalletKey, readonly WalletKey[]> = {
   vant_reserve: ['core_node', 'alpha_vault'],
   core_node: [],
-  alpha_vault: ['vant_reserve'],
+  // Kredit Alpha Vault terperangkap untuk Auto-Trade sahaja. Tiada jalan
+  // keluar ke VANT Reserve (USD) supaya kredit Affiliate percuma tidak boleh
+  // ditukar menjadi tunai.
+  alpha_vault: [],
   settlement_vault: [],
   auto_trade_tracker: [],
 };
@@ -117,10 +120,6 @@ export const TreasuryPage: React.FC = () => {
   const estimatedCredits =
     isUsdSource && Number.isFinite(numericAmount) && numericAmount > 0
       ? Math.floor(numericAmount * CREDITS_PER_USD)
-      : 0;
-  const estimatedUsd =
-    from === 'alpha_vault' && Number.isFinite(numericAmount) && numericAmount > 0
-      ? numericAmount / CREDITS_PER_USD
       : 0;
 
   // Toast awal apabila jumlah di bawah minimum — sebelum butang Pindah ditekan.
@@ -354,14 +353,9 @@ export const TreasuryPage: React.FC = () => {
                           >
                             {t('alphaVault.open')}
                           </a>
-                          <button
-                            type="button"
-                            disabled={balance <= 0}
-                            onClick={() => startTransfer('alpha_vault', 'vant_reserve')}
-                            className="w-full rounded-md border border-white/10 px-2 py-1.5 text-[10px] text-text-secondary transition-colors hover:border-accent-primary/40 hover:text-accent-primary disabled:cursor-not-allowed disabled:opacity-40"
-                          >
-                            → {t('treasury.transfer.withdraw')}
-                          </button>
+                          <p className="text-[10px] leading-snug text-text-tertiary">
+                            {t('treasury.wallets.alpha_vault.note')}
+                          </p>
                         </div>
                       )}
                     </div>
@@ -495,15 +489,13 @@ export const TreasuryPage: React.FC = () => {
                   </label>
 
                   <p className="mt-1.5 text-[11px] text-text-tertiary">
-                    {targets.length === 0
-                      ? t('treasury.transfer.noTarget')
-                      : isUsdSource
-                        ? t('treasury.transfer.availableUsd', {
-                            value: formatCurrency(available),
-                          })
-                        : t('treasury.transfer.available', {
-                            value: formatCredits(available, 'en'),
-                          })}
+                    {isUsdSource
+                      ? t('treasury.transfer.availableUsd', {
+                          value: formatCurrency(available),
+                        })
+                      : t('treasury.transfer.available', {
+                          value: formatCredits(available, 'en'),
+                        })}
                   </p>
 
                   {targets.length > 0 && isUsdSource && (
@@ -531,14 +523,6 @@ export const TreasuryPage: React.FC = () => {
                     </p>
                   )}
 
-                  {from === 'alpha_vault' && estimatedUsd > 0 && (
-                    <p className="mt-1 text-[10px] font-medium text-up">
-                      {t('treasury.transfer.receiveUsd', {
-                        amount: formatCurrency(estimatedUsd),
-                      })}
-                    </p>
-                  )}
-
                   {message && (
                     <div
                       role="alert"
@@ -563,8 +547,14 @@ export const TreasuryPage: React.FC = () => {
                     {submitting ? t('treasury.transfer.working') : t('treasury.transfer.submit')}
                   </button>
 
-                  <p className="mt-3 text-[10px] leading-relaxed text-text-tertiary">
-                    {t('treasury.transfer.note')}
+                  <p
+                    className={`mt-3 text-[10px] leading-relaxed ${
+                      from === 'alpha_vault' ? 'text-accent-primary/80' : 'text-text-tertiary'
+                    }`}
+                  >
+                    {from === 'alpha_vault'
+                      ? t('treasury.transfer.alphaLockedNote')
+                      : t('treasury.transfer.note')}
                   </p>
                 </form>
               </div>

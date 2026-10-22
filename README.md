@@ -125,14 +125,18 @@ Secrets yang diperlukan (GitHub → Settings → Secrets and variables → Actio
 
 - Semua mutasi melalui RPC **`treasury_transfer`** (`security definer`) — frontend tidak
   menolak/menambah baki.
-- Arah dibenarkan: **VANT Reserve → Core/Alpha**, **Alpha → VANT Reserve**.
-  **Core Node tidak boleh dipindahkan** (kredit AI ≠ modal trade).
+- Arah dibenarkan: **VANT Reserve → Core/Alpha sahaja (satu hala)**.
+  **Core Node tidak boleh dipindahkan** (kredit AI ≠ modal trade) dan
+  **Alpha Vault tidak boleh dipindahkan keluar** — `alpha_vault → vant_reserve`
+  ditolak dengan `transfer_not_allowed` (HTTP 403) supaya kredit simulasi tidak
+  boleh ditukar menjadi USD.
 - Kadar tetap: **$1.00 = 50 kredit**. VANT Reserve ialah dompet USD; Core Node dan
   Alpha Vault menyimpan kredit integer.
 - Minimum: top-up **$2.00**; VANT Reserve → Core **$5.00 (250 kredit)**;
   VANT Reserve → Alpha **$10.00 (500 kredit)**.
-- RPC: `transfer_reserve_to_core(p_amount USD)`, `transfer_reserve_to_vault(p_amount USD)`,
-  `transfer_vault_to_reserve(p_amount kredit)`.
+- RPC: `transfer_reserve_to_core(p_amount USD)`, `transfer_reserve_to_vault(p_amount USD)`.
+  `transfer_vault_to_reserve(...)` masih wujud untuk keserasian tetapi kini sentiasa
+  memulangkan `transfer_not_allowed`.
 - Top-up boleh jumlah **tersuai** (minimum $2.00, tiada had maksimum bisnes) melalui
   Dodo (`POST /api/dodo/checkout`) dan NOWPayments (`POST /api/nowpayments/invoice`).
 - Top-up Dodo/NOWPayments mengkreditkan **harga pakej sebelum cukai/fi** ke VANT Reserve.
@@ -146,7 +150,11 @@ Secrets yang diperlukan (GitHub → Settings → Secrets and variables → Actio
 - Satu bot aktif per pengguna (`active_bots`), RLS baca-sendiri.
 - `bot_start` — potong modal dari Alpha Vault + ledger; `bot_update_pnl` — heartbeat 30s.
 - `bot_stop` — kira P&L, **performance fee 20%** atas keuntungan:
-  pulangan = modal + P&L − fee.
+  pulangan = modal + P&L − fee. P&L positif dihadkan oleh had seumur hidup
+  `profiles.simulation_profit_credited` (**500 kredit**) kerana harga exit datang
+  daripada klien; setiap settlement direkod dalam `bot_settlements` (unik
+  `user_id + bot_started_at`) supaya modal tidak boleh dipulangkan dua kali.
+  Kerugian dikenakan penuh dan tidak boleh melebihi modal.
 - Harga entry/exit: Binance REST; P&L live: WebSocket sedia ada.
 - Halaman `/alpha-vault` (protected). Tab **Simulation** tidak menghantar pesanan sebenar.
 - Tab **Real Trading (API)** ialah langganan **$19/bulan**:

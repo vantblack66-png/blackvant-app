@@ -8,6 +8,7 @@ import {
   roundMoney,
   verifyDodoSignature,
 } from '../../functions/api/dodo/_shared.js';
+import { onRequestPost } from '../../functions/api/dodo/webhook.js';
 
 const SECRET = `whsec_${Buffer.from('dodo-test-secret').toString('base64')}`;
 
@@ -268,4 +269,111 @@ test('webhook/checkout source does not log API keys, webhook secrets, or raw pay
   assert.equal(/console\.(log|warn|error)\([^)]*(DODO_API_KEY|DODO_WEBHOOK_SECRET)/s.test(joined), false);
   assert.equal(/console\.(log|warn|error)\([^)]*\braw\b/s.test(joined), false);
   assert.equal(joined.includes('sk_live_'), false);
+});
+
+// ── K2: webhook Dodo mesti membayar komisen affiliate selepas top-up ────────
+const BUYER = '11111111-1111-4111-8111-111111111111';
+
+function paymentBody(overrides = {}, meta = {}) {
+  return JSON.stringify({
+    type: 'payment.succeeded',
+    data: {
+      payment_id: 'pay_test_1',
+      total_amount: 1050,
+      tax: 50,
+      currency: 'USD',
+      customer: { email: 'buyer@test.local' },
+      metadata: { user_id: BUYER, amount_usd: '10.00', ...meta },
+      product_cart: [{ amount: 1000, quantity: 1 }],
+      ...overrides,
+    },
+  });
+}
+
+async function sendWebhook(body, { topup = true, rewardStatus = 200, subscription = false } = {}) {
+  const now = Math.floor(Date.now() / 1000);
+  const id = `evt_${Math.random().toString(36).slice(2)}`;
+  const sig = await sign(id, now, body);
+
+  const calls = [];
+  const original = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    const u = String(url);
+    calls.push({ url: u, payload: init?.body ? JSON.parse(init.body) : null });
+    const ok = (data, status = 200) =>
+      new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
+
+    if (u.endsWith('/rpc/dodo_topup')) return ok(topup);
+    if (u.endsWith('/rpc/apply_affiliate_rewards_provider')) {
+      return rewardStatus === 200 ? ok({ ok: true }) : ok({ message: 'reward_boom' }, rewardStatus);
+    }
+    if (u.endsWith('/rpc/activate_auto_trade_subscription')) {
+      return ok([{ out_expires_at: '2026-12-01T00:00:00Z', out_activated: true }]);
+    }
+    return ok({}, 404);
+  };
+
+  try {
+    const request = new Request('https://blackvant.space/api/dodo/webhook', {
+      method: 'POST',
+      headers: headersFor(id, now, sig),
+      body,
+    });
+    const res = await onRequestPost({
+      request,
+      env: {
+        DODO_WEBHOOK_SECRET: SECRET,
+        SUPABASE_URL: 'https://stub.supabase.co',
+        SUPABASE_SERVICE_ROLE_KEY: 'service-key',
+      },
+    });
+    return { res, json: await res.json(), calls, subscription };
+  } finally {
+    globalThis.fetch = original;
+  }
+}
+
+test('webhook Dodo: top-up mengkreditkan wallet DAHULU, kemudian bayar affiliate', async () => {
+  const { res, json, calls } = await sendWebhook(paymentBody());
+
+  assert.equal(res.status, 200);
+  assert.equal(json.credited, true);
+  assert.deepEqual(calls.map((c) => c.url.split('/rpc/')[1]), [
+    'dodo_topup',
+    'apply_affiliate_rewards_provider',
+  ]);
+  assert.deepEqual(calls[1].payload, {
+    p_provider: 'dodo',
+    p_payment_id: 'pay_test_1',
+    p_user_id: BUYER,
+    p_amount_usd: 10,
+  });
+});
+
+test('webhook Dodo: IPN berulang (credited=false) masih menjalankan reward', async () => {
+  const { json, calls } = await sendWebhook(paymentBody(), { topup: false });
+
+  assert.equal(json.credited, false);
+  assert.equal(json.duplicate, true);
+  assert.equal(calls.length, 2);
+  assert.equal(calls[1].url.endsWith('/rpc/apply_affiliate_rewards_provider'), true);
+});
+
+test('webhook Dodo: kegagalan reward memulangkan 500 supaya provider retry', async () => {
+  const { res, json } = await sendWebhook(paymentBody(), { rewardStatus: 502 });
+
+  assert.equal(res.status, 500);
+  assert.equal(json.error, 'affiliate_reward_failed');
+});
+
+test('webhook Dodo: langganan TIDAK membayar komisen affiliate', async () => {
+  const body = paymentBody(
+    { total_amount: 1900, tax: 0, subscription_id: 'sub_1' },
+    { kind: 'subscription', plan: 'real_trading', amount_usd: '19.00' },
+  );
+  const { res, json, calls } = await sendWebhook(body);
+
+  assert.equal(res.status, 200);
+  assert.equal(json.subscription, true);
+  assert.deepEqual(calls.map((c) => c.url.split('/rpc/')[1]), ['activate_auto_trade_subscription']);
 });

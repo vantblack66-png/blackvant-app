@@ -240,6 +240,27 @@ export async function onRequestPost({ request, env }) {
   }
 
   const credited = result.data === true;
+
+  // Komisen affiliate mesti dijalankan selepas kredit berjaya — termasuk pada
+  // IPN berulang (credited === false) supaya bonus yang gagal pada percubaan
+  // pertama boleh dipulihkan. RPC itu idempotent melalui
+  // affiliate_reward_events UNIQUE(payment_id, kind) dan ia juga menetapkan
+  // profiles.has_topped_up = true untuk pembayar.
+  const reward = await supabaseRpc(env, 'apply_affiliate_rewards_provider', {
+    p_provider: 'dodo',
+    p_payment_id: parsed.paymentId,
+    p_user_id: userId,
+    p_amount_usd: parsed.amountUsd,
+  });
+
+  if (!reward.ok) {
+    console.error('dodo_affiliate_reward_failed', {
+      payment_id: parsed.paymentId.slice(0, 80),
+      status: reward.status,
+    });
+    return json({ error: 'affiliate_reward_failed' }, 500, origin);
+  }
+
   return json(
     {
       ok: true,

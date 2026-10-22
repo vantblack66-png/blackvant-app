@@ -5,6 +5,18 @@ Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Security — Alpha Vault Outflow Disabled
+- **Transfer form** — selecting `Alpha Vault` as the source no longer offers
+  `VANT Reserve` (or any target); the amount and submit controls stay disabled.
+- **Quick action** — removed the “Withdraw to VANT Reserve” button from the
+  Alpha Vault card; replaced with a lock notice.
+- **Hook guard** — `useTreasury` no longer maps `alpha_vault → vant_reserve` to
+  an RPC, removing the frontend call path entirely.
+- **Copy** — form note now states: “Credits in Alpha Vault cannot be converted
+  back to USD or VANT Reserve.”
+- **Backend follow-up** — `transfer_vault_to_reserve` / `treasury_transfer`
+  still permit this direction server-side and must be revoked separately.
+
 ### Changed — Affiliate Modal Institutional Redesign
 - **Tier list** — replaced bulky pyramid cards with a vertical, divider-based
   list; removed per-tier dark panels and gold glow.
