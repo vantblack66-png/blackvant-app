@@ -5,6 +5,14 @@ Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Fixed — Affiliate Copy Aligns With Backend
+- **Signup bonus** — removed the obsolete “+10 credits on sign-up” copy; affiliate
+  rewards are paid only when a downline makes a Top-Up.
+- **Cash commission** — changed the flat “$5” wording to **10% cash commission**
+  on every top-up.
+- **4-tier rates** — confirmed Tier 1 10%, Tier 2 3%, Tier 3 2%, Tier 4 1%
+  across the Affiliate modal, landing page and all translations.
+
 ### Changed — Radar Toast Fatigue Fix
 - **Had 3 Toast** — maksimum 3 pop-up serentak; toast paling lama dibuang (FIFO).
 - **Batching** — lebih 3 alert baharu dalam tetingkap 5 saat dipaparkan sebagai
