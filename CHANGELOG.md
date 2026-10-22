@@ -5,6 +5,14 @@ Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Changed — Radar Toast Fatigue Fix
+- **Had 3 Toast** — maksimum 3 pop-up serentak; toast paling lama dibuang (FIFO).
+- **Batching** — lebih 3 alert baharu dalam tetingkap 5 saat dipaparkan sebagai
+  satu toast ringkasan boleh klik yang membuka tab Radar.
+- **Auto-dismiss** — dipendekkan daripada 6s kepada 3.5s.
+- **Mute** — butang `Bell`/`BellOff` dalam panel Radar; tetapan disimpan dalam
+  `localStorage` melalui `radar-storage`. Badge tab Radar tetap dikemas kini.
+
 ### Changed — Chat UI/UX Upgrade
 - **Markdown** — jawapan AI kini render bold, italic, kod, senarai, tajuk dan
   pautan melalui `MessageMarkdown` (tanpa `dangerouslySetInnerHTML`).

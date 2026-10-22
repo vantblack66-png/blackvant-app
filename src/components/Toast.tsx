@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { X } from 'lucide-react';
+import { Bell, X } from 'lucide-react';
 import { useLangStore } from '../store/useLangStore';
 import type { Alert, AlertPriority } from '../types/radar';
 
@@ -16,8 +16,8 @@ const PRIORITY_BORDER: Record<AlertPriority, string> = {
   critical: 'border-l-red-500',
 };
 
-/** Tempoh papar toast (ms) */
-const TOAST_DURATION_MS = 6000;
+/** Tempoh papar toast (ms) — 3.5 saat supaya tidak menutup chart terlalu lama. */
+const TOAST_DURATION_MS = 3500;
 
 export const Toast: React.FC<ToastProps> = ({ alert, onClose }) => {
   const { t } = useLangStore();
@@ -30,7 +30,7 @@ export const Toast: React.FC<ToastProps> = ({ alert, onClose }) => {
 
   return (
     <div
-      className={`pointer-events-auto w-80 bg-panel border border-border border-l-4 ${PRIORITY_BORDER[alert.priority]} rounded-md p-4 animate-slide-in motion-reduce:animate-none`}
+      className={`pointer-events-auto w-[min(20rem,calc(100vw-2rem))] rounded-lg border border-border border-l-4 ${PRIORITY_BORDER[alert.priority]} bg-panel p-4 shadow-lg animate-slide-in motion-reduce:animate-none`}
       role="alert"
     >
       <div className="flex items-start justify-between gap-3">
@@ -58,6 +58,49 @@ export const Toast: React.FC<ToastProps> = ({ alert, onClose }) => {
           <X size={14} />
         </button>
       </div>
+    </div>
+  );
+};
+
+interface SummaryToastProps {
+  id: string;
+  count: number;
+  onClose: (id: string) => void;
+  onView: () => void;
+}
+
+/** Satu toast ringkasan apabila Radar mengesan lebih 3 alert serentak. */
+export const SummaryToast: React.FC<SummaryToastProps> = ({ id, count, onClose, onView }) => {
+  const { t } = useLangStore();
+
+  useEffect(() => {
+    const timer = setTimeout(() => onClose(id), TOAST_DURATION_MS);
+    return () => clearTimeout(timer);
+  }, [id, onClose]);
+
+  return (
+    <div
+      role="alert"
+      className="pointer-events-auto relative w-[min(20rem,calc(100vw-2rem))] overflow-hidden rounded-lg border border-border border-l-4 border-l-accent-ai bg-panel p-4 shadow-lg animate-slide-in motion-reduce:animate-none"
+    >
+      <button type="button" onClick={onView} className="block w-full pr-6 text-left">
+        <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-accent-primary">
+          <Bell size={12} strokeWidth={2} />
+          Radar
+        </span>
+        <span className="mt-1.5 block text-sm font-semibold leading-snug text-white">
+          {t('radar.batchToast', { count })}
+        </span>
+      </button>
+
+      <button
+        type="button"
+        onClick={() => onClose(id)}
+        className="absolute right-2 top-2 rounded p-1 text-text-tertiary transition-colors hover:bg-bg-hover hover:text-text-primary"
+        aria-label={t('affiliate.close')}
+      >
+        <X size={14} />
+      </button>
     </div>
   );
 };

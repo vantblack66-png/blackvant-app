@@ -18,6 +18,8 @@ interface RadarState {
   alerts: Alert[];
   isScanning: boolean;
   lastScanAt: number | null;
+  /** Pop-up Toast dimatikan; badge Radar tetap dikemas kini. */
+  toastsMuted: boolean;
 
   // Actions
   addAlert: (alert: Alert) => void;
@@ -25,6 +27,7 @@ interface RadarState {
   markDiscussedInChat: (id: string) => void;
   setScanning: (value: boolean) => void;
   toggleScanning: () => void;
+  toggleToastsMuted: () => void;
   clearAlerts: () => void;
 }
 
@@ -35,6 +38,7 @@ export const useRadarStore = create<RadarState>()(
       alerts: [],
       isScanning: true,
       lastScanAt: null,
+      toastsMuted: false,
 
       // Tambah alert dengan dedupe (type + symbol + timeframe dalam 5 minit)
       addAlert: (alert) => set((state) => {
@@ -73,13 +77,16 @@ export const useRadarStore = create<RadarState>()(
 
       toggleScanning: () => set((state) => ({ isScanning: !state.isScanning })),
 
+      toggleToastsMuted: () => set((state) => ({ toastsMuted: !state.toastsMuted })),
+
       clearAlerts: () => set({ alerts: [] }),
     }),
     {
       name: 'radar-storage',
-      // Hanya persist alert yang belum diakui
+      // Hanya persist alert yang belum diakui + tetapan mute Toast
       partialize: (state) => ({
         alerts: state.alerts.filter((a) => !a.acknowledged),
+        toastsMuted: state.toastsMuted,
       }),
     },
   ),

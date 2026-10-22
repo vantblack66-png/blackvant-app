@@ -1,5 +1,5 @@
 import React from 'react';
-import { Play, Pause, RefreshCw, Check, MessageSquare } from 'lucide-react';
+import { Bell, BellOff, Play, Pause, RefreshCw, Check, MessageSquare } from 'lucide-react';
 import { useLangStore } from '../store/useLangStore';
 import { useRadarStore } from '../store/useRadarStore';
 import { scanAllSymbols } from '../services/radarService';
@@ -18,6 +18,8 @@ export const RadarPanel: React.FC = () => {
   const alerts = useRadarStore((s) => s.alerts);
   const isScanning = useRadarStore((s) => s.isScanning);
   const toggleScanning = useRadarStore((s) => s.toggleScanning);
+  const toastsMuted = useRadarStore((s) => s.toastsMuted);
+  const toggleToastsMuted = useRadarStore((s) => s.toggleToastsMuted);
   const acknowledge = useRadarStore((s) => s.acknowledge);
   const markDiscussed = useRadarStore((s) => s.markDiscussedInChat);
 
@@ -61,6 +63,19 @@ export const RadarPanel: React.FC = () => {
 
         <div className="flex items-center space-x-1">
           <button
+            onClick={toggleToastsMuted}
+            title={toastsMuted ? t('radar.unmute') : t('radar.mute')}
+            aria-label={toastsMuted ? t('radar.unmute') : t('radar.mute')}
+            aria-pressed={toastsMuted}
+            className={`rounded p-1.5 transition-colors ${
+              toastsMuted
+                ? 'bg-accent-primary/15 text-accent-primary hover:bg-accent-primary/25'
+                : 'hover:bg-bg-hover'
+            }`}
+          >
+            {toastsMuted ? <BellOff size={14} /> : <Bell size={14} />}
+          </button>
+          <button
             onClick={handleScanNow}
             title={t('radar.scanNow')}
             className="p-1.5 rounded hover:bg-bg-hover transition-colors"
@@ -78,8 +93,14 @@ export const RadarPanel: React.FC = () => {
       </div>
 
       {/* Status pindai */}
-      <div className="px-3 py-1 text-xs text-text-secondary border-b border-border">
-        {isScanning ? t('radar.scanning') : t('radar.paused')}
+      <div className="flex items-center justify-between border-b border-border px-3 py-1 text-xs text-text-secondary">
+        <span>{isScanning ? t('radar.scanning') : t('radar.paused')}</span>
+        {toastsMuted && (
+          <span className="flex items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-accent-primary">
+            <BellOff size={10} />
+            {t('radar.muted')}
+          </span>
+        )}
       </div>
 
       {/* Senarai alert */}

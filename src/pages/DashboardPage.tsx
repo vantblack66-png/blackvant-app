@@ -200,7 +200,12 @@ export function DashboardPage() {
       </div>
 
       {/* Toast notifikasi alert */}
-      <ToastContainer />
+      <ToastContainer
+        onOpenRadar={() => {
+          selectTab('radar');
+          scrollToSection(panelRef.current);
+        }}
+      />
 
       {/* Navigasi bawah — mobile sahaja */}
       <BottomNav
