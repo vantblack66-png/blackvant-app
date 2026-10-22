@@ -183,6 +183,7 @@ dihantar ke Binance. Ujian: `tests/worker-autotrade/worker.test.mjs`.
 npm test                                  # Vitest — parser, cache, ralat service
 npm run test:db                           # PGlite — migrasi CHECK constraint
 npm run test:autotrade                    # Worker — Forex ditolak sebelum order
+npm run test:forex-proxy                  # Pages Function — allowlist, UTC/ASC, kunci tidak bocor
 ```
 
 Semakan manual melalui dev server:
