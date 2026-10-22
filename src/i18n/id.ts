@@ -592,6 +592,8 @@ export const id = {
     // Chatbot AI
     chat: {
       title: 'BlackVant Chat',
+      terminalTitle: 'Terminal AI',
+      close: 'Tutup chat',
       empty: 'Tanya apa saja tentang pasar, indikator, alert Radar, atau berita terbaru.',
       placeholder: 'Ketik pesan…',
       send: 'Kirim',

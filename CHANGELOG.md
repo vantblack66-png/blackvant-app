@@ -8,12 +8,15 @@ Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 ### Changed — Chat UI/UX Upgrade
 - **Markdown** — jawapan AI kini render bold, italic, kod, senarai, tajuk dan
   pautan melalui `MessageMarkdown` (tanpa `dangerouslySetInnerHTML`).
-- **Skrin penuh** — butang `Maximize2`/`Minimize2` di header; modal premium
-  (Escape/klik luar untuk tutup) dan auto full-screen pada mobile.
-- **Tipografi** — teks mesej `15px` dengan `leading-relaxed`, bubble `px-4 py-3`,
-  jarak mesej lebih lapang.
-- **Input** — `min-h-[48px]`, auto-resize sehingga 160px, butang hantar 48px.
-- **Terjemahan** — label expand/minimize dalam EN, ID, ES, ZH.
+- **AI Terminal** — butang `Maximize2` membuka modal 90% skrin (100% pada
+  mobile) dengan latar `#07070A/95` + `backdrop-blur`, header logo, kredit dan
+  butang tutup `X` (Escape/klik luar juga berfungsi).
+- **Tipografi** — teks mesej `16px` dengan `leading-relaxed`, bubble lapang
+  (`px-5 py-4` dalam modal), kandungan `max-w-4xl` di tengah.
+- **Input** — `min-h-[60px]` dalam modal, auto-resize sehingga 200px, butang
+  hantar Gold 60px.
+- **State** — sejarah chat kekal sama antara panel kecil dan skrin penuh.
+- **Terjemahan** — label expand/close/terminal dalam EN, ID, ES, ZH.
 
 ### Added — TONUSD & GBPJPY (42 Pasaran)
 - **TONUSD (kripto)** — Binance Spot `TONUSDT`; muncul dalam watchlist, heatmap,

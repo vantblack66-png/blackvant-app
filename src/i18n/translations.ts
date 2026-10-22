@@ -603,6 +603,8 @@ const en = {
     // AI Chatbot
     chat: {
       title: 'BlackVant Chat',
+      terminalTitle: 'AI Terminal',
+      close: 'Close chat',
       empty: 'Ask anything about the market, indicators, Radar alerts, or recent news.',
       placeholder: 'Type a message…',
       send: 'Send',

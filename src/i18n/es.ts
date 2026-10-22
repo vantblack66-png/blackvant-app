@@ -472,6 +472,8 @@ export const esOverrides: Record<string, unknown> = {
   },
   chat: {
     title: 'BlackVant Chat',
+    terminalTitle: 'Terminal de IA',
+    close: 'Cerrar chat',
     empty: 'Pregunta sobre el mercado, indicadores, alertas del Radar o noticias recientes.',
     placeholder: 'Escribe un mensaje…',
     send: 'Enviar',

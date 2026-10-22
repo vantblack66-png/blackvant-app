@@ -472,6 +472,8 @@ export const zhOverrides: Record<string, unknown> = {
   },
   chat: {
     title: 'BlackVant Chat',
+    terminalTitle: 'AI 终端',
+    close: '关闭聊天',
     empty: '询问市场、指标、雷达警报或最新新闻。',
     placeholder: '输入消息…',
     send: '发送',
