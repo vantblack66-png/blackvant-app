@@ -14,7 +14,7 @@ export const TIER3_DIRECTS_TARGET = 10;
 export const TIER3_SQUAD_TARGET = 5;
 
 export type AffiliateTierId = 1 | 2 | 3 | 4;
-export type AffiliateTierIconKey = 'users' | 'shield' | 'swords' | 'crown';
+export type AffiliateTierIconKey = 'user' | 'users' | 'gem' | 'crown';
 export type AffiliateRequirementKey = 'activeDirects' | 'directs' | 'squad' | 'founding';
 
 export interface AffiliateTierRequirement {
@@ -85,7 +85,7 @@ export function buildAffiliateTiers(stats: AffiliateStats): AffiliateTier[] {
       cashRateKey: 'affiliate.tier1CashRate',
       descKey: 'affiliate.tier1Desc',
       requirementKey: 'affiliate.tier1Requirement',
-      icon: 'users',
+      icon: 'user',
       unlocked: true,
       requirements: [],
       slotsFull: false,
@@ -97,7 +97,7 @@ export function buildAffiliateTiers(stats: AffiliateStats): AffiliateTier[] {
       cashRateKey: 'affiliate.tier2CashRate',
       descKey: 'affiliate.tier2Desc',
       requirementKey: 'affiliate.tier2Requirement',
-      icon: 'shield',
+      icon: 'users',
       unlocked: tier2Unlocked,
       requirements: tier2Unlocked
         ? []
@@ -117,7 +117,7 @@ export function buildAffiliateTiers(stats: AffiliateStats): AffiliateTier[] {
       cashRateKey: 'affiliate.tier3CashRate',
       descKey: 'affiliate.tier3Desc',
       requirementKey: 'affiliate.tier3Requirement',
-      icon: 'swords',
+      icon: 'gem',
       unlocked: tier3Unlocked,
       requirements: tier3Unlocked
         ? []

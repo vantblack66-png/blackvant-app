@@ -123,7 +123,7 @@ export const zhOverrides: Record<string, unknown> = {
     tier4Rate: '2',
     tier4CashRate: '1%',
     tier4Desc: 'Empire 成员每次充值时获得 2 积分 + 1% 现金。',
-    tier4Requirement: '需要 Founding 徽章',
+    tier4Requirement: '需要 10 次充值 · Founding 徽章',
     unlocked: '已解锁',
     locked: '未解锁',
     unlockedHint: '每次充值都有积分 + 现金',

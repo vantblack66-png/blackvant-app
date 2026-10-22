@@ -1,27 +1,20 @@
 import React from 'react';
-import { Check, Crown, Info, Lock, Shield, Swords, Users } from 'lucide-react';
+import { Check, Crown, Gem, Info, Lock, User, Users } from 'lucide-react';
 import type { AffiliateStats } from '../hooks/useAffiliate';
 import { useLangStore } from '../store/useLangStore';
 import {
   buildAffiliateTiers,
   type AffiliateRequirementKey,
   type AffiliateTier,
-  type AffiliateTierId,
+  type AffiliateTierIconKey,
 } from '../utils/affiliateTiers';
 
-const TIER_ICONS = {
+/** Ikon minimalis — satu keluarga stroke 1.5 untuk rupa institusi. */
+const TIER_ICONS: Record<AffiliateTierIconKey, typeof User> = {
+  user: User,
   users: Users,
-  shield: Shield,
-  swords: Swords,
+  gem: Gem,
   crown: Crown,
-} as const;
-
-/** Lebar bertingkat — membentuk piramid (Tier 4 paling atas, Tier 1 asas). */
-const TIER_WIDTHS: Record<AffiliateTierId, string> = {
-  4: 'sm:w-[78%]',
-  3: 'sm:w-[86%]',
-  2: 'sm:w-[94%]',
-  1: 'sm:w-full',
 };
 
 const REQUIREMENT_LABELS: Record<AffiliateRequirementKey, string> = {
@@ -38,6 +31,7 @@ interface RequirementBarProps {
   met: boolean;
 }
 
+/** Bar syarat nipis (h-1) — petunjuk halus, bukan elemen utama. */
 const RequirementBar: React.FC<RequirementBarProps> = ({
   label,
   current,
@@ -48,17 +42,17 @@ const RequirementBar: React.FC<RequirementBarProps> = ({
 
   return (
     <div>
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-baseline justify-between gap-3">
         <span
-          className={`text-[9.5px] leading-tight ${
-            met ? 'font-medium text-accent-primary/90' : 'text-text-tertiary'
+          className={`text-[10px] leading-none ${
+            met ? 'text-accent-primary/85' : 'text-text-tertiary'
           }`}
         >
           {label}
         </span>
         <span
-          className={`font-mono text-[9px] tabular-nums ${
-            met ? 'text-accent-primary' : 'text-text-tertiary'
+          className={`font-mono text-[9px] leading-none tabular-nums ${
+            met ? 'text-accent-primary/85' : 'text-text-tertiary/80'
           }`}
         >
           {percent}%
@@ -70,13 +64,11 @@ const RequirementBar: React.FC<RequirementBarProps> = ({
         aria-valuemin={0}
         aria-valuemax={target}
         aria-valuenow={current}
-        className="mt-1.5 h-1.5 overflow-hidden rounded-full border border-white/[0.07] bg-black/35"
+        className="mt-2 h-1 overflow-hidden rounded-full bg-white/[0.055]"
       >
         <div
           className={`h-full rounded-full transition-[width] duration-700 ease-out ${
-            met
-              ? 'bg-[linear-gradient(90deg,#B8860B_0%,#FFB800_55%,#FFE27A_100%)] shadow-[0_0_12px_rgba(255,184,0,0.55)]'
-              : 'bg-[linear-gradient(90deg,rgba(184,134,11,0.65),rgba(255,184,0,0.55))]'
+            met ? 'bg-accent-primary' : 'bg-accent-primary/45'
           }`}
           style={{ width: `${percent}%` }}
         />
@@ -85,140 +77,119 @@ const RequirementBar: React.FC<RequirementBarProps> = ({
   );
 };
 
-interface TierCardProps {
+interface TierRowProps {
   tier: AffiliateTier;
 }
 
-const TierCard: React.FC<TierCardProps> = ({ tier }) => {
+const TierRow: React.FC<TierRowProps> = ({ tier }) => {
   const { t } = useLangStore();
   const Icon = TIER_ICONS[tier.icon];
   const unlocked = tier.unlocked;
 
   return (
-    <li className={`relative mx-auto w-full ${TIER_WIDTHS[tier.id]}`}>
-      <div
-        className={`relative overflow-hidden rounded-xl border p-3.5 backdrop-blur transition-colors duration-300 ${
-          unlocked
-            ? 'border-accent-primary/45 bg-[linear-gradient(135deg,rgba(255,226,122,0.16),rgba(255,184,0,0.07)_48%,rgba(255,255,255,0.02))] shadow-[0_0_34px_-14px_rgba(255,184,0,0.72)]'
-            : 'border-white/10 bg-white/[0.025] hover:border-white/15'
-        }`}
-      >
-        {unlocked && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-accent-highlight/80 to-transparent"
-          />
-        )}
+    <li className="py-5 first:pt-4 last:pb-4">
+      <div className="flex items-start gap-3.5">
+        <Icon
+          size={17}
+          strokeWidth={1.5}
+          aria-hidden="true"
+          className={`mt-[3px] shrink-0 ${
+            unlocked ? 'text-accent-primary/80' : 'text-text-tertiary'
+          }`}
+        />
 
-        <div className="flex items-start gap-3">
-          <span
-            aria-hidden="true"
-            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${
-              unlocked
-                ? 'border-accent-primary/40 bg-accent-primary/15 text-accent-primary shadow-[0_0_22px_-8px_rgba(255,184,0,0.8)]'
-                : 'border-white/10 bg-white/[0.035] text-text-tertiary'
-            }`}
-          >
-            <Icon size={16} strokeWidth={1.7} />
-          </span>
-
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-              <span
-                className={`text-[9px] font-medium uppercase tracking-[0.18em] ${
-                  unlocked ? 'text-accent-primary/75' : 'text-text-tertiary'
-                }`}
-              >
-                {t('affiliate.tierLabel', { tier: tier.id })}
-              </span>
-              <span className="text-sm font-semibold text-text-primary">
-                {t(tier.nameKey)}
-              </span>
-            </div>
-            <p className="mt-1 text-[10.5px] leading-relaxed text-text-secondary">
-              {t(tier.descKey)}
-            </p>
-            <p className="mt-1 text-[9.5px] leading-relaxed text-text-tertiary">
-              {t(tier.requirementKey)}
-            </p>
-          </div>
-
-          <div className="shrink-0 rounded-lg border border-white/[0.07] bg-black/25 px-2.5 py-2 text-right">
-            <p
-              className={`font-mono text-base leading-none tabular-nums ${
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5">
+            <h4
+              className={`truncate text-[13px] font-medium tracking-[0.01em] ${
                 unlocked ? 'text-text-primary' : 'text-text-secondary'
               }`}
             >
-              +{t(tier.rateKey)}
-            </p>
-            <p className="mt-0.5 text-[7px] uppercase tracking-[0.14em] text-text-tertiary">
-              {t('affiliate.credits')}
-            </p>
-            <p className="text-gold-gradient mt-1.5 inline-block font-mono text-sm font-semibold leading-none tabular-nums">
-              {t(tier.cashRateKey)}
-            </p>
-            <p className="mt-0.5 text-[7px] uppercase tracking-[0.14em] text-text-tertiary">
-              {t('affiliate.cash')}
-            </p>
+              {t(tier.nameKey)}
+            </h4>
+            {unlocked ? (
+              <Check
+                size={12}
+                strokeWidth={1.5}
+                aria-hidden="true"
+                className="shrink-0 text-accent-primary/70"
+              />
+            ) : (
+              <Lock
+                size={12}
+                strokeWidth={1.5}
+                aria-hidden="true"
+                className="shrink-0 text-text-tertiary"
+              />
+            )}
+            <span className="sr-only">
+              {unlocked ? t('affiliate.unlocked') : t('affiliate.locked')}
+            </span>
           </div>
+
+          <p className="mt-1 text-[10.5px] leading-relaxed text-text-tertiary">
+            {t(tier.descKey)}
+          </p>
+
+          {!unlocked && (
+            <p className="mt-1.5 text-[10px] leading-relaxed text-text-secondary/80">
+              {t(tier.requirementKey)}
+            </p>
+          )}
+
+          {!unlocked && tier.requirements.length > 0 && (
+            <div className="mt-3.5 space-y-2.5">
+              {tier.requirements.map((req) => {
+                const label = t(REQUIREMENT_LABELS[req.key], {
+                  current: req.current,
+                  target: req.target,
+                });
+                return (
+                  <RequirementBar
+                    key={req.key}
+                    label={label}
+                    current={req.current}
+                    target={req.target}
+                    met={req.met}
+                  />
+                );
+              })}
+            </div>
+          )}
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-          <span
-            className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] ${
-              unlocked
-                ? 'border-accent-primary/40 bg-accent-primary/10 text-accent-primary'
-                : 'border-white/10 bg-white/[0.03] text-text-tertiary'
+        <div className="shrink-0 pl-1 text-right">
+          <p
+            className={`font-mono text-[20px] font-semibold leading-none tracking-tight tabular-nums ${
+              unlocked ? 'text-accent-primary' : 'text-accent-primary/55'
             }`}
           >
-            {unlocked ? (
-              <Check size={10} strokeWidth={2.4} aria-hidden="true" />
-            ) : (
-              <Lock size={10} strokeWidth={2.2} aria-hidden="true" />
-            )}
-            {unlocked ? t('affiliate.unlocked') : t('affiliate.locked')}
-          </span>
-          <span className="text-[9px] leading-tight text-text-tertiary">
-            {unlocked ? t('affiliate.unlockedHint') : t('affiliate.lockedHint')}
-          </span>
-        </div>
-
-        {!unlocked && tier.requirements.length > 0 && (
-          <div className="mt-3 space-y-2 border-t border-white/[0.06] pt-3">
-            {tier.requirements.map((req) => {
-              const label = t(REQUIREMENT_LABELS[req.key], {
-                current: req.current,
-                target: req.target,
-              });
-              return (
-                <RequirementBar
-                  key={req.key}
-                  label={label}
-                  current={req.current}
-                  target={req.target}
-                  met={req.met}
-                />
-              );
-            })}
-          </div>
-        )}
-
-        {tier.slotsFull && (
-          <p
-            role="status"
-            className="mt-2.5 rounded-md border border-accent-down/25 bg-accent-down/[0.08] px-2.5 py-1.5 text-[9.5px] leading-relaxed text-accent-down"
-          >
-            {t('affiliate.foundingFull')}
+            {t(tier.cashRateKey)}
+            <span className="ml-1 text-[8.5px] font-normal uppercase tracking-[0.16em] text-text-tertiary">
+              {t('affiliate.cash')}
+            </span>
           </p>
-        )}
-
-        {tier.id === 4 && unlocked && (
-          <div className="mt-2.5 flex items-center gap-1.5 border-t border-accent-primary/20 pt-2.5 text-[10px] font-semibold tracking-wide text-accent-primary">
-            <Crown size={12} strokeWidth={2} aria-hidden="true" />
-            {t('affiliate.foundingAffiliate')}
-          </div>
-        )}
+          <p className="mt-1.5 font-mono text-[10px] leading-none tabular-nums text-text-tertiary">
+            +{t(tier.rateKey)} {t('affiliate.credits')}
+          </p>
+        </div>
       </div>
+
+      {tier.id === 4 && unlocked && (
+        <div className="mt-3 flex items-center gap-1.5 pl-[30px] text-[9px] font-medium uppercase tracking-[0.16em] text-accent-primary/80">
+          <Crown size={11} strokeWidth={1.5} aria-hidden="true" />
+          {t('affiliate.foundingAffiliate')}
+        </div>
+      )}
+
+      {tier.slotsFull && (
+        <p
+          role="status"
+          className="mt-2.5 pl-[30px] text-[9.5px] leading-relaxed text-accent-down"
+        >
+          {t('affiliate.foundingFull')}
+        </p>
+      )}
     </li>
   );
 };
@@ -228,53 +199,43 @@ interface AffiliateEmpireMapProps {
 }
 
 /**
- * Peta Empayar Affiliate — piramid 4 tingkat dengan status Lock/Unlock,
- * progress bar syarat, dan aksen gold untuk tier yang sudah terbuka.
+ * Peta Empayar Affiliate — senarai institusi 4 tingkat.
+ *
+ * Gaya: baris berdivider, ikon halus, peratus tunai sebagai angka utama.
+ * Tiada kad tebal, piramid, atau butang status besar.
  */
 export const AffiliateEmpireMap: React.FC<AffiliateEmpireMapProps> = ({ stats }) => {
   const { t } = useLangStore();
   const tiers = buildAffiliateTiers(stats);
 
   return (
-    <section
-      aria-label={t('affiliate.empireTitle')}
-      className="relative mt-5 overflow-hidden rounded-xl border border-accent-primary/15 bg-[linear-gradient(180deg,rgba(255,184,0,0.055),rgba(255,255,255,0.02)_38%,rgba(255,255,255,0.01))] p-4 backdrop-blur"
-    >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-accent-primary/45 to-transparent"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-16 -top-20 h-44 w-44 rounded-full bg-[radial-gradient(circle,rgba(255,184,0,0.14),transparent_68%)] blur-2xl"
-      />
-
-      <div className="relative flex items-start justify-between gap-3">
+    <section aria-label={t('affiliate.empireTitle')} className="relative mt-8">
+      <div className="flex items-end justify-between gap-4 border-b border-white/[0.08] pb-3">
         <div>
-          <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-accent-primary/85">
+          <h3 className="text-[10px] font-medium uppercase tracking-[0.2em] text-text-secondary">
             {t('affiliate.empireTitle')}
-          </p>
-          <p className="mt-1 text-[10px] leading-relaxed text-text-tertiary">
+          </h3>
+          <p className="mt-1.5 text-[10px] leading-relaxed text-text-tertiary">
             {t('affiliate.empireSubtitle')}
           </p>
         </div>
-        <span className="shrink-0 rounded-full border border-accent-primary/25 bg-accent-primary/[0.07] px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-accent-primary/90">
+        <span className="shrink-0 pb-0.5 font-mono text-[9px] uppercase tracking-[0.16em] text-text-tertiary">
           4 {t('affiliate.tiers')}
         </span>
       </div>
 
-      <ol className="relative mt-4 space-y-2.5">
+      <ol className="divide-y divide-white/[0.06]">
         {[...tiers].reverse().map((tier) => (
-          <TierCard key={tier.id} tier={tier} />
+          <TierRow key={tier.id} tier={tier} />
         ))}
       </ol>
 
-      <div className="relative mt-3.5 flex items-start gap-2 rounded-lg border border-white/[0.06] bg-black/20 px-3 py-2.5">
+      <div className="mt-1 flex items-start gap-2 border-t border-white/[0.06] pt-4">
         <Info
           size={12}
-          strokeWidth={1.7}
+          strokeWidth={1.5}
           aria-hidden="true"
-          className="mt-0.5 shrink-0 text-accent-primary/65"
+          className="mt-px shrink-0 text-text-tertiary"
         />
         <p className="text-[9.5px] leading-relaxed text-text-tertiary">
           {t('affiliate.topupOnlyNote')}

@@ -158,7 +158,7 @@ export const id = {
       tier4Rate: '2',
       tier4CashRate: '1%',
       tier4Desc: '2 kredit + 1% tunai setiap kali anggota Empire Top-Up.',
-      tier4Requirement: 'Perlu Lencana Founding',
+      tier4Requirement: 'Perlu 10 Top-Up · Lencana Founding',
       unlocked: 'Terbuka',
       locked: 'Terkunci',
       unlockedHint: 'Kredit + tunai setiap Top-Up',

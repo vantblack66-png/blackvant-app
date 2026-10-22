@@ -158,7 +158,7 @@ const en = {
       tier4Rate: '2',
       tier4CashRate: '1%',
       tier4Desc: '2 credits + 1% cash every time an Empire member tops up.',
-      tier4Requirement: 'Requires Founding Badge',
+      tier4Requirement: 'Requires 10 Top-Ups · Founding Badge',
       unlocked: 'Unlocked',
       locked: 'Locked',
       unlockedHint: 'Credits + cash on every top-up',

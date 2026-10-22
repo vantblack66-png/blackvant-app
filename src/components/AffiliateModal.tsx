@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, Copy, Gift, Loader2, Users, Wallet, X } from 'lucide-react';
+import { Check, Copy, Loader2, Users, Wallet, X } from 'lucide-react';
 import { useAffiliate } from '../hooks/useAffiliate';
 import { useLangStore } from '../store/useLangStore';
 import { buildReferralLink } from '../lib/referral';
@@ -12,8 +12,8 @@ interface AffiliateModalProps {
 }
 
 /**
- * Modal Program Affiliate — pautan unik, statistik rangkaian, dan Peta
- * Empayar 4-Tingkat (glassmorphism + aksen gold).
+ * Modal Program Affiliate — pautan unik, statistik rangkaian, dan senarai
+ * 4-Tingkat bergaya institusi (divider halus, tipografi tenang, aksen gold).
  */
 export const AffiliateModal: React.FC<AffiliateModalProps> = ({ open, onClose }) => {
   const { t } = useLangStore();
@@ -95,21 +95,17 @@ export const AffiliateModal: React.FC<AffiliateModalProps> = ({ open, onClose })
     >
       {/* Latar gelap */}
       <div
-        className="fixed inset-0 bg-black/70 backdrop-blur-sm"
+        className="fixed inset-0 bg-black/75 backdrop-blur-sm"
         onClick={onClose}
         aria-hidden="true"
       />
 
       <div className="flex min-h-full items-center justify-center p-4">
-        <div className="relative flex max-h-[calc(100dvh-2rem)] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-white/10 bg-bg-panel/85 shadow-[0_30px_90px_-30px_rgba(0,0,0,0.95)] backdrop-blur-2xl">
-          {/* Glow premium */}
+        <div className="relative flex max-h-[calc(100dvh-2rem)] w-full max-w-md flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-bg-panel/[0.92] shadow-[0_40px_120px_-40px_rgba(0,0,0,0.95)] backdrop-blur-xl">
+          {/* Hairline halus — satu-satunya aksen pada bingkai */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-20 -top-24 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(255,184,0,0.16),transparent_68%)] blur-2xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-accent-primary/45 to-transparent"
+            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent"
           />
 
           {/* Tutup */}
@@ -117,135 +113,144 @@ export const AffiliateModal: React.FC<AffiliateModalProps> = ({ open, onClose })
             type="button"
             onClick={onClose}
             aria-label={t('affiliate.close')}
-            className="absolute right-3 top-3 z-10 p-2 text-text-tertiary hover:text-text-primary hover:bg-bg-hover rounded-md transition-colors"
+            className="absolute right-3 top-3 z-10 rounded-md p-2 text-text-tertiary transition-colors hover:bg-bg-hover hover:text-text-primary"
           >
             <X size={16} strokeWidth={1.5} />
           </button>
 
-          <div className="relative overflow-y-auto overscroll-contain p-5 sm:p-7">
+          <div className="relative overflow-y-auto overscroll-contain">
             {/* Tajuk */}
-            <div className="relative flex items-start gap-3 pr-8">
-              <span className="flex items-center justify-center w-10 h-10 rounded-full border border-accent-primary/25 bg-gradient-to-br from-accent-primary/20 to-accent-primary/[0.03] text-accent-primary shrink-0 shadow-[0_0_24px_-8px_rgba(255,184,0,0.55)]">
-                <Gift size={18} strokeWidth={1.5} />
-              </span>
-              <div>
-                <h2 className="font-semibold text-text-primary">{t('affiliate.title')}</h2>
-                <p className="text-xs text-text-secondary mt-1">{t('affiliate.subtitle')}</p>
-              </div>
+            <div className="border-b border-white/[0.07] px-5 pb-5 pr-14 pt-6 sm:px-7 sm:pb-6 sm:pt-7">
+              <h2 className="text-[15px] font-semibold tracking-wide text-text-primary">
+                {t('affiliate.title')}
+              </h2>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-text-secondary">
+                {t('affiliate.subtitle')}
+              </p>
             </div>
 
-            {loading && (
-              <div className="flex items-center justify-center gap-2 py-10 text-sm text-text-secondary">
-                <Loader2 size={16} className="animate-spin" />
-                {t('affiliate.loading')}
-              </div>
-            )}
-
-            {!loading && failed && (
-              <p role="alert" className="mt-6 rounded-lg border border-accent-down/30 bg-accent-down/10 px-3 py-2.5 text-xs text-accent-down">
-                {t('affiliate.error')}
-              </p>
-            )}
-
-            {!loading && !failed && stats && (
-              <>
-                {/* Kod + pautan penuh + butang copy */}
-                <div className="relative mt-6">
-                  <label className="text-[11px] uppercase tracking-wider text-text-secondary font-medium">
-                    {t('affiliate.yourLink')}
-                  </label>
-
-                  {code && (
-                    <p className="mt-2 text-[11px] text-text-tertiary font-mono">
-                      {t('affiliate.code')}: {code}
-                    </p>
-                  )}
-
-                  {code ? (
-                    <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-stretch">
-                      <input
-                        readOnly
-                        value={link}
-                        onFocus={(event) => event.currentTarget.select()}
-                        onClick={(event) => event.currentTarget.select()}
-                        aria-label={t('affiliate.yourLink')}
-                        title={link}
-                        className="min-w-0 flex-1 rounded-lg border border-white/10 bg-black/25 px-3 py-2.5 font-mono text-[11px] text-text-primary backdrop-blur focus:border-accent-primary/60 focus:outline-none"
-                      />
-
-                      <button
-                        type="button"
-                        onClick={handleCopy}
-                        disabled={!link}
-                        className="flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-accent-primary/40 bg-accent-primary/10 px-4 py-2.5 text-xs font-semibold text-accent-primary transition-colors hover:bg-accent-primary/15 disabled:cursor-not-allowed disabled:opacity-50"
-                      >
-                        {copied ? <Check size={14} /> : <Copy size={14} />}
-                        {copied ? t('affiliate.copied') : t('affiliate.copy')}
-                      </button>
-                    </div>
-                  ) : (
-                    <p className="mt-2 rounded-lg border border-accent-down/30 bg-accent-down/10 px-3 py-2 text-[11px] text-accent-down">
-                      {t('affiliate.error')}
-                    </p>
-                  )}
+            <div className="px-5 py-5 sm:px-7 sm:py-6">
+              {loading && (
+                <div className="flex items-center justify-center gap-2 py-10 text-sm text-text-secondary">
+                  <Loader2 size={16} className="animate-spin" />
+                  {t('affiliate.loading')}
                 </div>
+              )}
 
-                {/* Statistik rangkaian — Direct & Direct aktif (Top-Up) */}
-                <div className="relative mt-5 grid grid-cols-2 gap-3">
-                  <div className="rounded-xl border border-white/10 bg-white/[0.035] px-4 py-3 backdrop-blur">
-                    <div className="flex items-center gap-1.5 text-text-tertiary">
-                      <Users size={13} strokeWidth={1.5} />
-                      <span className="text-[10px] uppercase tracking-wider">
-                        {t('affiliate.signups')}
-                      </span>
-                    </div>
-                    <p className="mt-1.5 font-mono text-2xl leading-none text-text-primary tabular-nums">
-                      {stats.signups.toLocaleString()}
-                    </p>
-                  </div>
-
-                  <div className="rounded-xl border border-accent-primary/15 bg-gradient-to-b from-accent-primary/[0.07] to-white/[0.02] px-4 py-3 backdrop-blur">
-                    <div className="flex items-center gap-1.5 text-accent-primary/70">
-                      <Wallet size={13} strokeWidth={1.5} />
-                      <span className="text-[10px] uppercase tracking-wider">
-                        {t('affiliate.topups')}
-                      </span>
-                    </div>
-                    <p className="text-gold-gradient mt-1.5 inline-block font-mono text-2xl leading-none tabular-nums">
-                      {stats.activeDirects.toLocaleString()}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Peta Empayar 4-Tingkat */}
-                <AffiliateEmpireMap stats={stats} />
-
-                {/* Jumlah terkumpul — kredit AI (putih) + tunai (gold) */}
-                <div className="relative mt-4 grid grid-cols-2 gap-3">
-                  <div className="flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/[0.025] px-3 py-2.5">
-                    <span className="text-[9px] uppercase tracking-wider text-text-tertiary">
-                      {t('affiliate.credits')}
-                    </span>
-                    <span className="font-mono text-sm font-semibold tabular-nums text-text-primary">
-                      +{stats.referral_earnings.toLocaleString()}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-2 rounded-lg border border-accent-primary/20 bg-accent-primary/[0.05] px-3 py-2.5">
-                    <span className="text-[9px] uppercase tracking-wider text-accent-primary/70">
-                      {t('affiliate.cashCommission')}
-                    </span>
-                    <span className="text-gold-gradient inline-block font-mono text-sm font-semibold tabular-nums">
-                      ${stats.cashCommission.toFixed(2)}
-                    </span>
-                  </div>
-                </div>
-
-                <p className="relative mt-3 text-[11px] leading-relaxed text-text-tertiary">
-                  {t('affiliate.rewardInfo')}
+              {!loading && failed && (
+                <p
+                  role="alert"
+                  className="rounded-md border border-accent-down/30 bg-accent-down/10 px-3 py-2.5 text-xs text-accent-down"
+                >
+                  {t('affiliate.error')}
                 </p>
-              </>
-            )}
+              )}
+
+              {!loading && !failed && stats && (
+                <>
+                  {/* Kod + pautan penuh + butang copy */}
+                  <div className="relative">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <label className="text-[9.5px] font-medium uppercase tracking-[0.16em] text-text-secondary">
+                        {t('affiliate.yourLink')}
+                      </label>
+                      {code && (
+                        <span className="font-mono text-[9.5px] tracking-[0.08em] text-text-tertiary">
+                          {t('affiliate.code')} {code}
+                        </span>
+                      )}
+                    </div>
+
+                    {code ? (
+                      <div className="mt-2.5 flex flex-col gap-2 sm:flex-row sm:items-stretch">
+                        <input
+                          readOnly
+                          value={link}
+                          onFocus={(event) => event.currentTarget.select()}
+                          onClick={(event) => event.currentTarget.select()}
+                          aria-label={t('affiliate.yourLink')}
+                          title={link}
+                          className="min-w-0 flex-1 rounded-md border border-white/10 bg-black/25 px-3 py-2.5 font-mono text-[11px] text-text-primary backdrop-blur focus:border-accent-primary/60 focus:outline-none"
+                        />
+
+                        <button
+                          type="button"
+                          onClick={handleCopy}
+                          disabled={!link}
+                          className="flex shrink-0 items-center justify-center gap-1.5 rounded-md border border-accent-primary/35 bg-transparent px-4 py-2.5 text-[11px] font-medium uppercase tracking-[0.12em] text-accent-primary transition-colors hover:bg-accent-primary/[0.08] disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          {copied ? (
+                            <Check size={13} strokeWidth={1.5} />
+                          ) : (
+                            <Copy size={13} strokeWidth={1.5} />
+                          )}
+                          {copied ? t('affiliate.copied') : t('affiliate.copy')}
+                        </button>
+                      </div>
+                    ) : (
+                      <p className="mt-2.5 rounded-md border border-accent-down/30 bg-accent-down/10 px-3 py-2 text-[11px] text-accent-down">
+                        {t('affiliate.error')}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Statistik rangkaian — Direct & Direct aktif (Top-Up) */}
+                  <div className="mt-6 grid grid-cols-2 divide-x divide-white/[0.07] border-y border-white/[0.07]">
+                    <div className="py-4 pr-4">
+                      <div className="flex items-center gap-1.5 text-text-tertiary">
+                        <Users size={12} strokeWidth={1.5} />
+                        <span className="text-[9px] uppercase tracking-[0.16em]">
+                          {t('affiliate.signups')}
+                        </span>
+                      </div>
+                      <p className="mt-2 font-mono text-[22px] leading-none tabular-nums text-text-primary">
+                        {stats.signups.toLocaleString()}
+                      </p>
+                    </div>
+
+                    <div className="py-4 pl-4">
+                      <div className="flex items-center gap-1.5 text-text-tertiary">
+                        <Wallet size={12} strokeWidth={1.5} />
+                        <span className="text-[9px] uppercase tracking-[0.16em]">
+                          {t('affiliate.topups')}
+                        </span>
+                      </div>
+                      <p className="mt-2 font-mono text-[22px] leading-none tabular-nums text-accent-primary">
+                        {stats.activeDirects.toLocaleString()}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Senarai 4-Tingkat */}
+                  <AffiliateEmpireMap stats={stats} />
+
+                  {/* Jumlah terkumpul — kredit AI (putih) + tunai (gold) */}
+                  <div className="mt-7 grid grid-cols-2 divide-x divide-white/[0.07] border-b border-white/[0.07]">
+                    <div className="flex items-baseline justify-between gap-2 py-3.5 pr-4">
+                      <span className="text-[9px] uppercase tracking-[0.16em] text-text-tertiary">
+                        {t('affiliate.credits')}
+                      </span>
+                      <span className="font-mono text-[13px] font-medium tabular-nums text-text-primary">
+                        +{stats.referral_earnings.toLocaleString()}
+                      </span>
+                    </div>
+
+                    <div className="flex items-baseline justify-between gap-2 py-3.5 pl-4">
+                      <span className="text-[9px] uppercase tracking-[0.16em] text-text-tertiary">
+                        {t('affiliate.cashCommission')}
+                      </span>
+                      <span className="font-mono text-[13px] font-semibold tabular-nums text-accent-primary">
+                        ${stats.cashCommission.toFixed(2)}
+                      </span>
+                    </div>
+                  </div>
+
+                  <p className="mt-3.5 text-[10px] leading-relaxed text-text-tertiary">
+                    {t('affiliate.rewardInfo')}
+                  </p>
+                </>
+              )}
+            </div>
           </div>
         </div>
       </div>

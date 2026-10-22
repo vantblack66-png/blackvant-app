@@ -5,6 +5,19 @@ Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Changed — Affiliate Modal Institutional Redesign
+- **Tier list** — replaced bulky pyramid cards with a vertical, divider-based
+  list; removed per-tier dark panels and gold glow.
+- **Icons** — swapped `Swords`/`Shield` for minimalist `User`, `Users`, `Gem`
+  and `Crown` at `strokeWidth={1.5}`.
+- **Typography** — cash rate is now the row's primary figure (mono, gold, 20px)
+  with AI credits as a small line beneath.
+- **Status** — large "LOCKED" buttons removed; a small lock icon and concise
+  requirement text sit beside the tier name.
+- **Progress** — requirement bars reduced to `h-1` hairlines without glow.
+- **Modal chrome** — removed radial gold glows, converted stat/reward blocks to
+  quiet bordered rows, and widened row padding for a calmer bank-dashboard feel.
+
 ### Fixed — Affiliate Copy Aligns With Backend
 - **Signup bonus** — removed the obsolete “+10 credits on sign-up” copy; affiliate
   rewards are paid only when a downline makes a Top-Up.

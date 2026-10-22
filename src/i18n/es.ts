@@ -123,7 +123,7 @@ export const esOverrides: Record<string, unknown> = {
     tier4Rate: '2',
     tier4CashRate: '1%',
     tier4Desc: '2 créditos + 1% en efectivo cada vez que un miembro de Empire recarga.',
-    tier4Requirement: 'Requiere la insignia Founding',
+    tier4Requirement: 'Requiere 10 recargas · Insignia Founding',
     unlocked: 'Desbloqueado',
     locked: 'Bloqueado',
     unlockedHint: 'Créditos + efectivo en cada recarga',
