@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import type { AssetSymbol, Candle } from '../types/market';
 import { useMarketStore } from '../store/useMarketStore';
+import { priceFractionDigits } from '../utils/format';
 
 /** Rujukan kosong yang stabil (elak re-render tak henti) */
 const EMPTY_CANDLES: Candle[] = [];
@@ -70,8 +71,8 @@ export const LivePrice: React.FC<LivePriceProps> = ({ symbol, className = '' }) 
         'bg-transparent'
       } rounded px-1`}>
         {currentPrice.toLocaleString('en-US', {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2
+          minimumFractionDigits: priceFractionDigits(symbol),
+          maximumFractionDigits: priceFractionDigits(symbol)
         })}
       </span>
       

@@ -4,6 +4,7 @@ import type { IChartApi, ISeriesApi, Time } from 'lightweight-charts';
 import { useMarketStore } from '../store/useMarketStore';
 import { useLangStore } from '../store/useLangStore';
 import { change24h, formatChange } from '../utils/marketChange';
+import { priceFractionDigits } from '../utils/format';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import type { AssetSymbol, Candle } from '../types/market';
 
@@ -237,7 +238,10 @@ export default function ChartPanel() {
         <div className="shrink-0 text-right">
           <p className="font-mono text-sm font-medium text-text-primary tabular-nums">
             {lastPrice > 0
-              ? lastPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+              ? lastPrice.toLocaleString('en-US', {
+                  minimumFractionDigits: priceFractionDigits(activeSymbol),
+                  maximumFractionDigits: priceFractionDigits(activeSymbol),
+                })
               : '—'}
           </p>
           <p

@@ -1,9 +1,12 @@
 /**
- * Utiliti format paparan — mata wang & kredit.
+ * Utiliti format paparan — mata wang, kredit & harga aset.
  *
  * BlackVant menggunakan **USD sahaja** untuk semua paparan mata wang.
  * Tiada MYR/RM di mana-mana bahagian app.
  */
+
+import type { AssetSymbol } from '../types/market';
+import { isForexSymbol } from '../types/market';
 
 /**
  * Format jumlah sebagai USD.
@@ -22,6 +25,20 @@ export function formatCurrency(amount: number): string {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(value);
+}
+
+/**
+ * Bilangan digit perpuluhan untuk harga sesuatu aset.
+ *
+ *   priceFractionDigits('EURUSD') → 5   (1.11992)
+ *   priceFractionDigits('USDJPY') → 3   (157.157)
+ *   priceFractionDigits('BTCUSD') → 2   (48,000.00)
+ *
+ * Tanpa ini, Forex dipaparkan sebagai "1.12" dan pergerakan harga tidak kelihatan.
+ */
+export function priceFractionDigits(symbol: AssetSymbol): number {
+  if (!isForexSymbol(symbol)) return 2;
+  return symbol.endsWith('JPY') ? 3 : 5;
 }
 
 /**

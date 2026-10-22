@@ -5,6 +5,23 @@ Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added — 7 Pasangan Forex Major (Twelve Data)
+- **Data Forex** — `EURUSD`, `GBPUSD`, `USDJPY`, `AUDUSD`, `USDCAD`, `USDCHF`,
+  `NZDUSD` melalui `src/services/twelveDataService.ts` (OHLC + harga live).
+  Output ditukar kepada `Candle` yang sama seperti Binance (saat Unix, menaik).
+- **Proxy server-side** — `functions/api/forex/[[path]].js` (production) dan
+  Vite dev proxy; `TWELVE_DATA_API_KEY` tidak pernah masuk bundle browser.
+  Allowlist simbol/interval + penjadual kredit (8/minit, cache) elak 429.
+- **DB** — migrasi `20261022120000_active_bots_asset_forex7.sql`; `active_bots.asset`
+  kini menerima 40 pasaran (33 sedia ada + 7 Forex). Ujian PGlite 17/17.
+- **UI** — 7 pasangan dalam watchlist/heatmap/ticker, `useForexData` (bootstrap
+  candle + poll harga), harga Forex 5 digit (3 untuk JPY), Alpha Vault boleh
+  mulakan bot simulasi pada Forex.
+- **Real Auto-Trade** — worker menolak Forex dengan `422 forex_not_tradeable`
+  **sebelum** caj kredit atau order Binance. Ujian worker 31/31.
+- **Nota deploy** — apply migrasi ke production dan set `TWELVE_DATA_API_KEY`
+  pada Cloudflare Pages sebelum deploy. Rujuk [`FOREX.md`](FOREX.md).
+
 ### Added — PEPEUSD & Profit Split 70/30
 - **PEPEUSD (pasaran ke-33)** — migrasi `20261020260000_active_bots_asset_pepe.sql`
   menambah PEPEUSD pada `active_bots.asset`; constraint kini menerima 33 aset
