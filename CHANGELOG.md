@@ -191,8 +191,8 @@ Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
   glassmorphism dan animasi fade-in Framer Motion.
 - **Mission** — teks di kiri, visual Neural Market Engine di kanan.
 - **Technology** — tiga kad: **Neural Market Engine**, **Real-time Data**, dan **Alpha Vault**.
-- **Trust & Security** — sorotan **Blacktower (Gibraltar)** dan kerangka **GFSC**,
-  dengan ikon perisai gold.
+- **Trust & Security** — sorotan platform **independen** dan rekabentuk
+  **transparan** yang boleh diaudit, dengan ikon perisai gold.
 - **Disclaimer** — penafian bahawa halaman ini bukan nasihat kewangan.
 - **i18n** — kandungan English dan Indonesia melalui `t()`; ZH/ES fallback ke EN.
 - **Navigasi** — pautan About ditambah pada landing nav/footer, `/about` didaftarkan

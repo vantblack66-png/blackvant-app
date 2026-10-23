@@ -489,7 +489,7 @@ export const id = {
       },
       hero: {
         badge1: 'Berbasis AI',
-        badge2: 'Gibraltar',
+        badge2: 'Independen',
         badge3: 'Dibangun untuk pasar 24/7'
       },
       mission: {
@@ -533,23 +533,23 @@ export const id = {
         title: 'Dibangun untuk kepercayaan institusional.',
         description:
           'Keamanan, kustodi, dan tata kelola diperlakukan sebagai fitur produk — bukan hal yang dipikirkan belakangan.',
-        blacktower: {
-          title: 'Blacktower (Gibraltar)',
+        independent: {
+          title: 'Platform independen',
           desc:
-            'Struktur korporat BlackVant dibangun melalui Blacktower di Gibraltar, yurisdiksi Eropa Tier-1 yang dikenal untuk layanan keuangan.'
+            'BlackVant beroperasi sebagai platform intelijen pasar independen dan tidak terafiliasi dengan lembaga keuangan, broker, atau dana investasi mana pun.'
         },
-        gfsc: {
-          title: 'Selaras GFSC',
+        transparency: {
+          title: 'Transparan sejak awal',
           desc:
-            'Kerangka kepatuhan kami dirancang mengikuti standar Gibraltar Financial Services Commission, dengan auditabilitas dan kontrol risiko yang terintegrasi.'
+            'Model, biaya, dan kontrol risiko kami terdokumentasi serta dapat diaudit, sehingga setiap sinyal dan keputusan dapat ditelusuri.'
         },
         note:
-          'Status regulasi dan ketersediaan produk dapat berbeda di setiap yurisdiksi.'
+          'Ketersediaan produk dapat berbeda di setiap yurisdiksi.'
       },
       disclaimer: {
         title: 'Penafian penting',
         body:
-          'BlackVant menyediakan perangkat lunak kecerdasan pasar dan infrastruktur teknologi. Tidak ada bagian dari halaman ini yang merupakan nasihat keuangan, investasi, hukum, atau pajak, maupun penawaran untuk membeli atau menjual aset apa pun. Trading mengandung risiko besar, termasuk kehilangan modal. Kinerja masa lalu dan hasil simulasi bukan jaminan hasil di masa depan.'
+          'BlackVant adalah platform intelijen pasar independen. Tidak terafiliasi dengan lembaga keuangan mana pun. BUKAN nasihat keuangan. BlackVant menyediakan perangkat lunak kecerdasan pasar dan infrastruktur teknologi. Tidak ada bagian dari halaman ini yang merupakan nasihat keuangan, investasi, hukum, atau pajak, maupun penawaran untuk membeli atau menjual aset apa pun. Trading mengandung risiko besar, termasuk kehilangan modal. Kinerja masa lalu dan hasil simulasi bukan jaminan hasil di masa depan.'
       }
     },
 

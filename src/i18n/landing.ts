@@ -315,6 +315,8 @@ const en = {
   },
   footer: {
     tagline: 'Private market intelligence.',
+    independence:
+      'BlackVant is an independent market intelligence platform. Not affiliated with any financial institution. Not financial advice.',
     product: 'Product',
     account: 'Account',
     disclaimer:
@@ -679,6 +681,8 @@ export const landingId: LandingTranslation = {
   },
   footer: {
     tagline: 'Intelijen pasar pribadi.',
+    independence:
+      'BlackVant adalah platform intelijen pasar independen. Tidak terafiliasi dengan lembaga keuangan mana pun. BUKAN nasihat keuangan.',
     product: 'Produk',
     account: 'Akun',
     disclaimer:
@@ -1026,6 +1030,7 @@ export const landingZh: LandingTranslation = {
   },
   footer: {
     tagline: '私人市场情报。',
+    independence: 'BlackVant 是一个独立的市场情报平台，与任何金融机构均无关联。不构成财务建议。',
     product: '产品',
     account: '账户',
     disclaimer:
@@ -1387,6 +1392,8 @@ export const landingEs: LandingTranslation = {
   },
   footer: {
     tagline: 'Inteligencia de mercado privada.',
+    independence:
+      'BlackVant es una plataforma independiente de inteligencia de mercado. No está afiliada a ninguna institución financiera. No es asesoramiento financiero.',
     product: 'Producto',
     account: 'Cuenta',
     disclaimer:

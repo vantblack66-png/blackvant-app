@@ -112,7 +112,10 @@ export function LandingFooter() {
         </div>
 
         <div id="disclaimer" className="mt-12 scroll-mt-24 border-t border-white/[0.06] pt-6">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+          <p className="max-w-3xl text-[11px] leading-relaxed text-white/50">
+            {t('landing.footer.independence')}
+          </p>
+          <div className="mt-5 flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
             <p className="max-w-3xl text-[10px] leading-relaxed text-white/40">
               {t('landing.footer.riskDisclosure')}
             </p>

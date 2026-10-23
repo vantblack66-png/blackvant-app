@@ -347,13 +347,13 @@ export const AboutPage: React.FC = () => {
                 {[
                   {
                     icon: Landmark,
-                    title: t('about.trust.blacktower.title'),
-                    description: t('about.trust.blacktower.desc'),
+                    title: t('about.trust.independent.title'),
+                    description: t('about.trust.independent.desc'),
                   },
                   {
                     icon: Scale,
-                    title: t('about.trust.gfsc.title'),
-                    description: t('about.trust.gfsc.desc'),
+                    title: t('about.trust.transparency.title'),
+                    description: t('about.trust.transparency.desc'),
                   },
                 ].map((item) => (
                   <motion.div

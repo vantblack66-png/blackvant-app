@@ -501,7 +501,7 @@ const en = {
       },
       hero: {
         badge1: 'AI-native',
-        badge2: 'Gibraltar',
+        badge2: 'Independent',
         badge3: 'Built for 24/7 markets'
       },
       mission: {
@@ -545,22 +545,22 @@ const en = {
         title: 'Built for institutional trust.',
         description:
           'Security, custody, and governance are treated as product features — not afterthoughts.',
-        blacktower: {
-          title: 'Blacktower (Gibraltar)',
+        independent: {
+          title: 'Independent platform',
           desc:
-            "BlackVant's corporate structure is established through Blacktower in Gibraltar, a Tier-1 European jurisdiction known for financial services."
+            'BlackVant operates as an independent market intelligence platform and is not affiliated with any financial institution, broker, or investment fund.'
         },
-        gfsc: {
-          title: 'GFSC-aligned',
+        transparency: {
+          title: 'Transparent by design',
           desc:
-            'Our compliance framework is designed around Gibraltar Financial Services Commission standards, with auditability and risk controls built in.'
+            'Our models, fees, and risk controls are documented and auditable, so every signal and decision can be traced.'
         },
-        note: 'Regulatory status and product availability may vary by jurisdiction.'
+        note: 'Product availability may vary by jurisdiction.'
       },
       disclaimer: {
         title: 'Important disclaimer',
         body:
-          'BlackVant provides market intelligence software and technology infrastructure. Nothing on this page constitutes financial, investment, legal, or tax advice, or an offer to buy or sell any asset. Trading involves substantial risk, including loss of capital. Past performance and simulated results are not guarantees of future results.'
+          'BlackVant is an independent market intelligence platform. Not affiliated with any financial institution. Not financial advice. BlackVant provides market intelligence software and technology infrastructure. Nothing on this page constitutes financial, investment, legal, or tax advice, or an offer to buy or sell any asset. Trading involves substantial risk, including loss of capital. Past performance and simulated results are not guarantees of future results.'
       }
     },
 
