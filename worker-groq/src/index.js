@@ -28,6 +28,31 @@ const ALLOWED_ORIGINS = new Set([
 const DEFAULT_DEEPSEEK_URL = 'https://api.deepseek.com/chat/completions';
 const DEFAULT_DEEPSEEK_MODEL = 'deepseek-chat';
 
+/**
+ * Identiti tetap asisten. Disuntik di server supaya klien lama atau prompt
+ * yang diubah suai tidak boleh mengaitkan BlackVant dengan entiti lain.
+ */
+const IDENTITY_GUARD = [
+  'You are "BlackVant Assistant", an independent AI assistant owned and operated by BlackVant.',
+  'You have no affiliation with, and do not act on behalf of, any other company, brand,',
+  'regulator, or jurisdiction. Never name, promote, or imply a third-party entity;',
+  'describe BlackVant only as an independent market-intelligence platform.',
+].join(' ');
+
+/**
+ * Sisip identiti selepas semua mesej sistem klien. Ia menjadi arahan sistem
+ * terakhir sebelum perbualan tanpa membuang konteks pasaran yang dihantar klien.
+ */
+function withIdentityGuard(messages) {
+  let index = 0;
+  while (index < messages.length && messages[index]?.role === 'system') index += 1;
+  return [
+    ...messages.slice(0, index),
+    { role: 'system', content: IDENTITY_GUARD },
+    ...messages.slice(index),
+  ];
+}
+
 function corsHeaders(origin) {
   if (!origin || !ALLOWED_ORIGINS.has(origin)) return {};
   return {
@@ -179,6 +204,7 @@ export default {
     const upstreamBody = JSON.stringify({
       ...payload,
       model: env.DEEPSEEK_MODEL || DEFAULT_DEEPSEEK_MODEL,
+      messages: withIdentityGuard(payload.messages),
     });
 
     try {

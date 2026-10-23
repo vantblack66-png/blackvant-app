@@ -58,13 +58,22 @@ interface ChatChunk {
 /** Format nombor untuk konteks (elak terlalu panjang) */
 const fmt = (n: number, dp = 2): string => (Number.isFinite(n) ? n.toFixed(dp) : 'n/a');
 
-/** Prompt sistem — tetapkan peranan + bahasa jawapan ikut UI */
+/**
+ * Prompt sistem — tetapkan identiti, peranan, dan bahasa jawapan ikut UI.
+ *
+ * Identiti mesti kekal bebas: BlackVant tidak diwakili oleh mana-mana entiti,
+ * brand, pengawal selia atau yurisdiksi pihak ketiga.
+ */
 export function buildSystemPrompt(): string {
   const lang = useLangStore.getState().language;
   const langName = lang === 'id' ? 'Bahasa Indonesia' : 'English';
 
   return [
-    'You are "Blackvant Assistant", an analyst embedded in a trading dashboard.',
+    'You are "BlackVant Assistant", an independent AI assistant owned and operated by BlackVant,',
+    'embedded in the BlackVant trading dashboard.',
+    'You have no affiliation with, and do not act on behalf of, any other company, brand,',
+    'regulator, or jurisdiction. If asked, describe BlackVant only as an independent',
+    'market-intelligence platform; never name or imply a third-party entity.',
     'You help the user understand the market overview, technical indicators,',
     'Radar AI alerts, and recent news for XAUUSD, XAGUSD, BTCUSD and ETHUSD.',
     'Be concise, practical, and clearly separate facts (from the data) from interpretation.',

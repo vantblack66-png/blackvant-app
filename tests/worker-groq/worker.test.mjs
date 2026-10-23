@@ -267,4 +267,39 @@ test('worker-deepseek credit enforcement', async (t) => {
     assert.equal(json.error, 'server_misconfigured');
     assert.equal(calls.length, 0);
   });
+
+  await t.test('identiti BlackVant disuntik selepas mesej sistem klien', async () => {
+    const calls = installFetch({ rpcMode: 'ok' });
+    await call({
+      body: {
+        messages: [
+          { role: 'system', content: 'Persona klien.' },
+          { role: 'system', content: 'Konteks pasaran.' },
+          { role: 'user', content: 'hello' },
+        ],
+      },
+    });
+
+    const upstream = calls.find((c) => c.host === 'deepseek.test');
+    const sent = JSON.parse(upstream.body);
+    assert.equal(sent.messages.length, 4);
+    assert.equal(sent.messages[0].content, 'Persona klien.');
+    assert.equal(sent.messages[1].content, 'Konteks pasaran.');
+    assert.equal(sent.messages[2].role, 'system');
+    assert.match(sent.messages[2].content, /independent AI assistant owned and operated by BlackVant/);
+    assert.match(sent.messages[2].content, /no affiliation/i);
+    assert.equal(sent.messages[3].content, 'hello');
+  });
+
+  await t.test('tanpa mesej sistem klien, identiti kekal mesej pertama', async () => {
+    const calls = installFetch({ rpcMode: 'ok' });
+    await call({ body: { messages: [{ role: 'user', content: 'hello' }] } });
+
+    const upstream = calls.find((c) => c.host === 'deepseek.test');
+    const sent = JSON.parse(upstream.body);
+    assert.equal(sent.messages.length, 2);
+    assert.equal(sent.messages[0].role, 'system');
+    assert.match(sent.messages[0].content, /independent AI assistant owned and operated by BlackVant/);
+    assert.equal(sent.messages[1].content, 'hello');
+  });
 });
