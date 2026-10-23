@@ -541,7 +541,7 @@ export const AlphaVaultPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={pending || alphaBalance <= 0}
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-accent-primary py-2.5 text-sm font-semibold text-bg-base transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-accent-primary py-2.5 text-sm font-semibold text-ink transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {pending && <Loader2 size={15} className="animate-spin" />}
                 {pending ? t('alphaVault.starting') : t('alphaVault.start')}

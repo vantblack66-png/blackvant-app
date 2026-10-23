@@ -4,6 +4,7 @@ import { ArrowLeft, Eye, EyeOff, Loader2, Lock, Mail } from 'lucide-react';
 import { useAuthStore } from '../store/useAuthStore';
 import { useLangStore } from '../store/useLangStore';
 import { useSeo } from '../hooks/useSeo';
+import { ThemeToggle } from './ThemeToggle';
 
 type Mode = 'login' | 'signup' | 'reset' | 'newpass';
 
@@ -94,6 +95,10 @@ export const AuthScreen: React.FC = () => {
 
   return (
     <div className="relative min-h-screen bg-bg-base flex items-center justify-center px-4 py-10 overflow-hidden">
+      <div className="absolute right-4 top-4 z-10">
+        <ThemeToggle />
+      </div>
+
       {/* Cahaya emas halus di belakang kad */}
       <div
         className="pointer-events-none absolute -top-40 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-accent-primary/10 blur-3xl"
@@ -113,7 +118,7 @@ export const AuthScreen: React.FC = () => {
               className="h-14 w-14 object-contain"
             />
             <div className="font-display text-2xl tracking-wider leading-none">
-              <span className="text-silver-500">BLACK</span>
+              <span className="text-text-primary">BLACK</span>
               <span className="text-gold-500">VANT</span>
             </div>
             <h1 className="text-sm font-normal text-text-secondary">
@@ -241,7 +246,7 @@ export const AuthScreen: React.FC = () => {
             <button
               type="submit"
               disabled={pending}
-              className="w-full flex items-center justify-center gap-2 bg-accent-primary text-bg-base font-semibold rounded-lg py-3 text-sm transition-opacity hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full flex items-center justify-center gap-2 bg-accent-primary text-ink font-semibold rounded-lg py-3 text-sm transition-opacity hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {pending && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
               {pending ? t('auth.working') : submitLabel}

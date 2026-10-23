@@ -99,7 +99,7 @@ export const NewsPanel: React.FC = () => {
           <p className="text-sm text-text-secondary">{t('news.error')}</p>
           <button
             onClick={() => void fetchNews()}
-            className="flex items-center space-x-2 px-3 py-3 rounded-md bg-accent-ai text-bg-base text-sm hover:opacity-90 transition-opacity"
+            className="flex items-center space-x-2 px-3 py-3 rounded-md bg-accent-ai text-ink text-sm hover:opacity-90 transition-opacity"
           >
             <RefreshCw size={14} />
             <span>{t('news.retry')}</span>

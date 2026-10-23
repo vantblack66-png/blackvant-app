@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useLangStore } from '../../store/useLangStore';
+import { ThemeToggle } from '../ThemeToggle';
 
 const NAV_LINKS = [
   { labelKey: 'landing.nav.platform', href: '/platform' },
@@ -67,7 +68,7 @@ export function LandingNav() {
             className="h-[30px] w-[30px] object-contain transition-transform duration-300 group-hover:scale-105"
           />
           <span className="font-display text-[13px] leading-none tracking-[0.18em] sm:text-sm">
-            <span className="text-silver-500">BLACK</span>
+            <span className="text-text-primary">BLACK</span>
             <span className="text-gold-500">VANT</span>
           </span>
         </a>
@@ -88,6 +89,7 @@ export function LandingNav() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <ThemeToggle />
           {!authenticated && (
             <a
               href="/login"
@@ -98,7 +100,7 @@ export function LandingNav() {
           )}
           <a
             href="/app"
-            className="group hidden items-center gap-1.5 rounded-full bg-accent-primary px-4 py-2 text-[12px] font-semibold text-bg-base transition-all duration-300 hover:bg-accent-hover hover:shadow-[0_0_30px_-6px_rgba(255,184,0,0.55)] sm:text-[13px] md:inline-flex"
+            className="group hidden items-center gap-1.5 rounded-full bg-accent-primary px-4 py-2 text-[12px] font-semibold text-ink transition-all duration-300 hover:bg-accent-hover hover:shadow-[0_0_30px_-6px_rgba(255,184,0,0.55)] sm:text-[13px] md:inline-flex"
           >
             {t('landing.nav.launchTerminal')}
             <ArrowUpRight
@@ -149,7 +151,7 @@ export function LandingNav() {
               <a
                 href="/app"
                 onClick={() => setOpen(false)}
-                className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-full bg-accent-primary px-4 py-3 text-sm font-semibold text-bg-base"
+                className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-full bg-accent-primary px-4 py-3 text-sm font-semibold text-ink"
               >
                 {t('landing.nav.launchTerminal')}
                 <ArrowUpRight size={15} strokeWidth={2.2} />

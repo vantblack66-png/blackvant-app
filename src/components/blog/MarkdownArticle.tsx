@@ -205,7 +205,7 @@ export function MarkdownArticle({ blocks, className = '' }: MarkdownArticleProps
             return (
               <pre
                 key={`code-${index}`}
-                className="my-8 overflow-x-auto rounded-xl border border-white/10 bg-[#111A2C] p-4 text-[13px] leading-relaxed text-white/75"
+                className="my-8 overflow-x-auto rounded-xl border border-white/10 bg-bg-panel p-4 text-[13px] leading-relaxed text-white/75"
               >
                 <code className="font-mono">{block.code}</code>
               </pre>

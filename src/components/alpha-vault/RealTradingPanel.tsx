@@ -442,7 +442,7 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
                   type="button"
                   onClick={() => void handleSubscribe()}
                   disabled={checkoutPending}
-                  className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-accent-primary py-3 text-sm font-semibold text-bg-base shadow-[0_10px_30px_-12px_rgba(255,184,0,0.7)] transition-all hover:bg-accent-hover hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-accent-primary py-3 text-sm font-semibold text-ink shadow-[0_10px_30px_-12px_rgba(255,184,0,0.7)] transition-all hover:bg-accent-hover hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {checkoutPending ? (
                     <Loader2 size={15} className="animate-spin" />
@@ -643,7 +643,7 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
           <button
             type="submit"
             disabled={connecting || !apiKey.trim() || (!demoKey && !secretKey.trim())}
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-accent-primary py-2.5 text-sm font-semibold text-bg-base shadow-[0_10px_30px_-14px_rgba(255,184,0,0.8)] transition-all hover:bg-accent-hover hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-accent-primary py-2.5 text-sm font-semibold text-ink shadow-[0_10px_30px_-14px_rgba(255,184,0,0.8)] transition-all hover:bg-accent-hover hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {connecting ? (
               <Loader2 size={15} className="animate-spin" />
@@ -987,7 +987,7 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
               disabled={
                 feePaying || (status?.vantReserve ?? 0) < (status?.unpaidFeeUsd ?? 0)
               }
-              className="flex shrink-0 items-center justify-center gap-2 rounded-lg bg-accent-primary px-3.5 py-2 text-xs font-semibold text-bg-base transition-all hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex shrink-0 items-center justify-center gap-2 rounded-lg bg-accent-primary px-3.5 py-2 text-xs font-semibold text-ink transition-all hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
             >
               {feePaying ? <Loader2 size={14} className="animate-spin" /> : <CreditCard size={14} />}
               {feePaying ? t('realTrading.dashboard.paying') : t('realTrading.dashboard.payFee')}
@@ -1394,7 +1394,7 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
           <button
             type="submit"
             disabled={effectiveBalance <= feePerTrade || !amount}
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-accent-primary py-2.5 text-sm font-semibold text-bg-base transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-accent-primary py-2.5 text-sm font-semibold text-ink transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <CreditCard size={15} strokeWidth={1.8} />
             {t('realTrading.dashboard.start')}

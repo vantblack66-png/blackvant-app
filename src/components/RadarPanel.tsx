@@ -55,7 +55,7 @@ export const RadarPanel: React.FC = () => {
           />
           <span className="font-semibold text-sm">{t('radar.title')}</span>
           {unacknowledged > 0 && (
-            <span className="px-1.5 py-0.5 rounded-full bg-accent-ai text-bg-base text-[10px] font-semibold">
+            <span className="px-1.5 py-0.5 rounded-full bg-accent-ai text-ink text-[10px] font-semibold">
               {unacknowledged}
             </span>
           )}

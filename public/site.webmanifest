@@ -19,8 +19,8 @@
       "purpose": "any"
     }
   ],
-  "theme_color": "#0B1120",
-  "background_color": "#0B1120",
+  "theme_color": "#07070A",
+  "background_color": "#07070A",
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "start_url": "/",

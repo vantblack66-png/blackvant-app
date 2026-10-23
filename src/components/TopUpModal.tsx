@@ -194,7 +194,7 @@ export const TopUpModal: React.FC<TopUpModalProps> = ({ open, onClose }) => {
           </div>
 
           {/* Custom amount */}
-          <div className="relative mt-4 rounded-2xl border border-accent-primary/25 bg-[linear-gradient(145deg,rgba(255,184,0,0.09),rgba(22,31,50,0.55)_45%,rgba(11,17,32,0.4))] p-4">
+          <div className="relative mt-4 rounded-2xl border border-accent-primary/25 bg-[linear-gradient(145deg,rgba(255,184,0,0.1),rgba(255,255,255,0.78)_45%,rgba(249,250,251,0.6))] p-4 dark:bg-[linear-gradient(145deg,rgba(255,184,0,0.09),rgba(21,24,33,0.55)_45%,rgba(7,7,10,0.4))]">
             <label htmlFor="vant-topup-amount" className="block">
               <span className="text-[10px] font-medium uppercase tracking-wider text-text-secondary">
                 {t('treasury.topup.customAmount')}
@@ -293,7 +293,7 @@ export const TopUpModal: React.FC<TopUpModalProps> = ({ open, onClose }) => {
             type="button"
             onClick={() => void handlePay()}
             disabled={!amountIsValid || pending !== null}
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-accent-primary py-2.5 text-sm font-semibold text-bg-base transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-accent-primary py-2.5 text-sm font-semibold text-ink transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {pending ? (
               <Loader2 size={15} className="animate-spin" />

@@ -88,7 +88,7 @@ export function BlogPage() {
       >
         <a
           href="#stories"
-          className="sr-only z-[60] rounded-full bg-accent-primary px-4 py-2 text-sm font-semibold text-bg-base focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+          className="sr-only z-[60] rounded-full bg-accent-primary px-4 py-2 text-sm font-semibold text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
         >
           Skip to stories
         </a>
@@ -214,7 +214,7 @@ export function BlogPage() {
                   >
                     <a href={postUrl(featured)} className="group block">
                       <div className="flex flex-wrap items-center gap-2.5">
-                        <span className="bg-accent-primary px-2 py-1 text-[9px] font-bold uppercase tracking-[0.18em] text-bg-base">
+                        <span className="bg-accent-primary px-2 py-1 text-[9px] font-bold uppercase tracking-[0.18em] text-ink">
                           Lead story
                         </span>
                         <CategoryPill>{categoryFor(featured.tags)}</CategoryPill>
@@ -331,7 +331,7 @@ export function BlogPage() {
                   </p>
                   <a
                     href="/app"
-                    className="mt-6 inline-flex items-center gap-2 rounded-full bg-accent-primary px-5 py-2.5 text-xs font-semibold text-bg-base"
+                    className="mt-6 inline-flex items-center gap-2 rounded-full bg-accent-primary px-5 py-2.5 text-xs font-semibold text-ink"
                   >
                     Open terminal
                     <ArrowUpRight size={14} />
@@ -368,7 +368,7 @@ export function BlogPage() {
                   className="grid gap-px overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.08] sm:grid-cols-2 lg:grid-cols-3"
                 >
                   {latest.map((post) => (
-                    <motion.article key={post.slug} variants={fadeUp} className="group bg-[#0E1626]">
+                    <motion.article key={post.slug} variants={fadeUp} className="group bg-bg-panel/60">
                       <a href={postUrl(post)} className="flex h-full flex-col p-5 sm:p-6">
                         <div className="flex items-center justify-between gap-3">
                           <CategoryPill>{categoryFor(post.tags)}</CategoryPill>
@@ -407,7 +407,7 @@ export function BlogPage() {
             </div>
 
             <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-16">
-              <div className="relative overflow-hidden rounded-2xl border border-accent-primary/20 bg-[linear-gradient(115deg,rgba(255,184,0,0.09),rgba(255,184,0,0.015)_42%,rgba(11,17,32,0.4))] p-6 sm:p-8">
+              <div className="relative overflow-hidden rounded-2xl border border-accent-primary/20 bg-[linear-gradient(115deg,rgba(255,184,0,0.09),rgba(255,184,0,0.015)_42%,rgba(255,255,255,0.5))] p-6 dark:bg-[linear-gradient(115deg,rgba(255,184,0,0.09),rgba(255,184,0,0.015)_42%,rgba(7,7,10,0.4))] sm:p-8">
                 <div className="landing-grid absolute inset-0 opacity-20" aria-hidden="true" />
                 <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
                   <div className="max-w-xl">
@@ -425,7 +425,7 @@ export function BlogPage() {
                   <div className="flex shrink-0 flex-col gap-2.5 sm:items-end">
                     <a
                       href="/app"
-                      className="group inline-flex items-center justify-center gap-2 rounded-full bg-accent-primary px-5 py-3 text-xs font-semibold text-bg-base transition-all duration-300 hover:bg-accent-hover hover:shadow-[0_0_34px_-8px_rgba(255,184,0,0.6)]"
+                      className="group inline-flex items-center justify-center gap-2 rounded-full bg-accent-primary px-5 py-3 text-xs font-semibold text-ink transition-all duration-300 hover:bg-accent-hover hover:shadow-[0_0_34px_-8px_rgba(255,184,0,0.6)]"
                     >
                       Open the terminal
                       <ArrowUpRight

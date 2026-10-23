@@ -47,7 +47,7 @@ export function LandingFooter() {
                 className="h-[30px] w-[30px] object-contain"
               />
               <span className="font-display text-[13px] leading-none tracking-[0.18em]">
-                <span className="text-silver-500">BLACK</span>
+                <span className="text-text-primary">BLACK</span>
                 <span className="text-gold-500">VANT</span>
               </span>
             </a>

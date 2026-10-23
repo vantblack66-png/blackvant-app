@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useLangStore } from '../store/useLangStore';
+import { ThemeToggle } from './ThemeToggle';
 import { UserMenu } from './UserMenu';
 
 interface AppHeaderProps {
@@ -32,17 +33,18 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ title, backTo = '/app', ba
 
           <span className="h-4 w-px bg-white/10" aria-hidden="true" />
 
-          <a href="/" className="flex shrink-0 items-center" aria-label="BlackVant">
-            <img
-              src="/branding/logo-header-256.webp"
-              alt="BlackVant"
-              className="hidden h-8 w-auto object-contain sm:block"
-            />
+          <a href="/" className="flex shrink-0 items-center gap-2" aria-label="BlackVant">
             <img
               src="/branding/logo-mark-160.webp"
-              alt="BlackVant"
-              className="h-8 w-8 object-contain sm:hidden"
+              alt=""
+              width={32}
+              height={32}
+              className="h-8 w-8 object-contain"
             />
+            <span className="hidden font-display text-[11px] leading-none tracking-[0.18em] sm:inline">
+              <span className="text-text-primary">BLACK</span>
+              <span className="text-gold-500">VANT</span>
+            </span>
           </a>
 
           {title && (
@@ -53,6 +55,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ title, backTo = '/app', ba
         </div>
 
         <div className="flex shrink-0 items-center gap-3">
+          <ThemeToggle />
           <UserMenu />
         </div>
       </div>

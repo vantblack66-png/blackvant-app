@@ -9,18 +9,21 @@ export default {
     extend: {
       colors: {
         // ═══════════════════════════════════════════════════════════
-        // PALET "DEEP MIDNIGHT SLATE" — deep navy/slate, premium
+        // PALET SEMANTIK — Vantablack (dark) / Putih salji (light).
+        // Nilai sebenar ditetapkan melalui CSS variables dalam index.css;
+        // token ini kekal supaya semua komponen sedia ada automatik bertukar.
+        // Dark: #07070A / #151821. Light: #F9FAFB / #FFFFFF.
         // ═══════════════════════════════════════════════════════════
         bg: {
-          base: '#0B1120',                   // Deep navy/slate gelap
-          panel: '#161F32',                  // panel slate lebih cerah
-          hover: '#1E293B',                  // hover state
-          border: '#1F2937',                 // border kelabu kebiruan
+          base: 'rgb(var(--bv-bg-base) / <alpha-value>)',
+          panel: 'rgb(var(--bv-bg-panel) / <alpha-value>)',
+          hover: 'rgb(var(--bv-bg-hover) / <alpha-value>)',
+          border: 'rgb(var(--bv-bg-border) / <alpha-value>)',
         },
         text: {
-          primary: '#F1F5F9',                // putih/silver terang
-          secondary: '#94A3B8',              // kelabu slate label
-          tertiary: '#64748B',               // kelabu lebih gelap
+          primary: 'rgb(var(--bv-text-primary) / <alpha-value>)',
+          secondary: 'rgb(var(--bv-text-secondary) / <alpha-value>)',
+          tertiary: 'rgb(var(--bv-text-tertiary) / <alpha-value>)',
         },
         accent: {
           primary: '#FFB800',                // GOLD RASMI JENAMA
@@ -46,12 +49,12 @@ export default {
         },
 
         // ═══════════════════════════════════════════════════════════
-        // ALIAS LAMA — dipetakan ke palet Deep Midnight Slate supaya
-        // komponen sedia ada terus mendapat rupa baharu.
-        // (border MESTI hex: komponen guna pengubah opacity /50, /20…)
+        // ALIAS LAMA — dipetakan ke token semantik yang sama.
+        // (border MESTI warna yang menyokong opacity /50, /20…)
         // ═══════════════════════════════════════════════════════════
-        'panel': '#161F32',
-        'border': '#1F2937',                 // border kelabu kebiruan
+        'panel': 'rgb(var(--bv-bg-panel) / <alpha-value>)',
+        'border': 'rgb(var(--bv-bg-border) / <alpha-value>)',
+        'ink': '#07070A',                    // teks gelap atas butang gold (kekal)
         'accent-up': '#0ecb81',
         'accent-down': '#f6465d',
         'accent-ai': '#FFB800',              // accent utama = GOLD rasmi jenama

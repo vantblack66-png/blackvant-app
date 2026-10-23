@@ -14,6 +14,7 @@ import { LegalPage } from './pages/LegalPage';
 import { AdminPage } from './pages/AdminPage';
 import { useAuthStore } from './store/useAuthStore';
 import { useLangStore } from './store/useLangStore';
+import { applyTheme, useThemeStore } from './store/useThemeStore';
 
 /** Normalisasi laluan (buang trailing slash, index.html → /) */
 function normalizePath(pathname: string): string {
@@ -45,10 +46,16 @@ function App() {
   const authStatus = useAuthStore((s) => s.status);
   const initAuth = useAuthStore((s) => s.init);
   const language = useLangStore((s) => s.language);
+  const theme = useThemeStore((s) => s.theme);
 
   useEffect(() => {
     initAuth();
   }, [initAuth]);
+
+  // Kelas `dark` / `light` pada <html> mengawal seluruh tema.
+  useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
 
   // Atribut lang mesti ikut bahasa aktif (screen reader + SEO)
   useEffect(() => {

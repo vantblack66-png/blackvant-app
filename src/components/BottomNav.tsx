@@ -66,7 +66,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         <span className="relative">
           <Bell size={18} strokeWidth={1.5} />
           {alertCount > 0 && (
-            <span className="absolute -top-1 -right-1.5 flex items-center justify-center w-4 h-4 rounded-full bg-accent-primary text-bg-base text-[10px] font-bold leading-none">
+            <span className="absolute -top-1 -right-1.5 flex items-center justify-center w-4 h-4 rounded-full bg-accent-primary text-ink text-[10px] font-bold leading-none">
               {alertCount > 99 ? '99+' : alertCount}
             </span>
           )}

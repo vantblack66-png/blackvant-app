@@ -3,6 +3,7 @@ import { createChart, CandlestickSeries } from 'lightweight-charts';
 import type { IChartApi, ISeriesApi, Time } from 'lightweight-charts';
 import { useMarketStore } from '../store/useMarketStore';
 import { useLangStore } from '../store/useLangStore';
+import { useThemeStore } from '../store/useThemeStore';
 import { change24h, formatChange } from '../utils/marketChange';
 import { priceFractionDigits } from '../utils/format';
 import { useMediaQuery } from '../hooks/useMediaQuery';
@@ -18,6 +19,19 @@ const PRICE_AXIS_MIN_WIDTH = 64;
 
 /** Rujukan kosong yang stabil (elak re-render tak henti) */
 const EMPTY_CANDLES: Candle[] = [];
+
+/** Palet chart mengikut tema aktif. */
+function chartPalette(theme: 'dark' | 'light') {
+  const light = theme === 'light';
+  return {
+    background: light ? '#FFFFFF' : '#151821',
+    text: light ? '#475569' : '#9ca3af',
+    grid: light ? 'rgba(15,23,42,0.06)' : 'rgba(255,255,255,0.04)',
+    border: light ? '#E2E8F0' : '#232a35',
+    crosshair: light ? '#94A3B8' : '#4b5563',
+    crosshairLabel: light ? '#E2E8F0' : '#374151',
+  };
+}
 
 /** Format & bersihkan candle untuk lightweight-charts (detik, OHLC nombor, unik, menaik) */
 function formatCandles(symbolCandles: Candle[]): CandlePoint[] {
@@ -58,6 +72,7 @@ export default function ChartPanel() {
   const activeSymbol = useMarketStore((s) => s.activeSymbol);
   const timeframe = useMarketStore((s) => s.timeframe);
   const { t } = useLangStore();
+  const theme = useThemeStore((s) => s.theme);
   // Langgan hanya candle aset AKTIF sahaja
   const activeCandles = useMarketStore((s) => s.candles[s.activeSymbol]);
   const isMobile = useMediaQuery('(max-width: 767px)');
@@ -84,32 +99,43 @@ export default function ChartPanel() {
 
       try {
         const mobile = isMobileRef.current;
+        const palette = chartPalette(useThemeStore.getState().theme);
 
         const chart = createChart(container, {
           width,
           height,
           layout: {
-            background: { color: '#151a21' },
-            textColor: '#9ca3af',
+            background: { color: palette.background },
+            textColor: palette.text,
             // Logo TradingView: kecil pada mobile (jimat ruang)
             attributionLogo: false,
           },
           grid: {
-            vertLines: { color: 'rgba(255,255,255,0.04)' },
-            horzLines: { color: 'rgba(255,255,255,0.04)' },
+            vertLines: { color: palette.grid },
+            horzLines: { color: palette.grid },
           },
           timeScale: {
             timeVisible: true,
             secondsVisible: false,
-            borderColor: '#232a35',
+            borderColor: palette.border,
           },
           rightPriceScale: {
-            borderColor: '#232a35',
+            borderColor: palette.border,
             minimumWidth: PRICE_AXIS_MIN_WIDTH,
           },
           crosshair: {
-            vertLine: { color: '#4b5563', width: 1, style: 2, labelBackgroundColor: '#374151' },
-            horzLine: { color: '#4b5563', width: 1, style: 2, labelBackgroundColor: '#374151' },
+            vertLine: {
+              color: palette.crosshair,
+              width: 1,
+              style: 2,
+              labelBackgroundColor: palette.crosshairLabel,
+            },
+            horzLine: {
+              color: palette.crosshair,
+              width: 1,
+              style: 2,
+              labelBackgroundColor: palette.crosshairLabel,
+            },
           },
         });
 
@@ -164,6 +190,40 @@ export default function ChartPanel() {
       lastMetaRef.current = null;
     };
   }, []);
+
+  // Efek 1b: Tukar palet chart apabila tema berubah.
+  useEffect(() => {
+    const chart = chartRef.current;
+    if (!chart) return;
+    const palette = chartPalette(theme);
+
+    chart.applyOptions({
+      layout: {
+        background: { color: palette.background },
+        textColor: palette.text,
+      },
+      grid: {
+        vertLines: { color: palette.grid },
+        horzLines: { color: palette.grid },
+      },
+      timeScale: { borderColor: palette.border },
+      rightPriceScale: { borderColor: palette.border },
+      crosshair: {
+        vertLine: {
+          color: palette.crosshair,
+          width: 1,
+          style: 2,
+          labelBackgroundColor: palette.crosshairLabel,
+        },
+        horzLine: {
+          color: palette.crosshair,
+          width: 1,
+          style: 2,
+          labelBackgroundColor: palette.crosshairLabel,
+        },
+      },
+    });
+  }, [theme]);
 
   // Efek 2: Kemas kini data bila candles/symbol/mobile berubah
   useEffect(() => {

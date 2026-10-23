@@ -34,7 +34,7 @@ const MessageBubble: React.FC<{
           message.error
             ? 'border border-accent-down/30 bg-accent-down/15 text-sm text-accent-down'
             : isUser
-              ? 'rounded-br-md bg-accent-ai text-bg-base'
+              ? 'rounded-br-md bg-accent-ai text-ink'
               : 'rounded-bl-md border border-white/10 bg-white/[0.04] text-text-primary'
         }`}
       >
@@ -320,7 +320,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({ expanded, onExpandedChange
             rows={1}
             placeholder={t('chat.placeholder')}
             disabled={isStreaming || noCredits}
-            className={`flex-1 resize-none overflow-y-auto rounded-xl border border-white/10 bg-[#111A2C] leading-relaxed text-text-primary outline-none transition-colors placeholder:text-text-tertiary focus:border-accent-primary/60 disabled:opacity-60 ${
+            className={`flex-1 resize-none overflow-y-auto rounded-xl border border-white/10 bg-bg-panel leading-relaxed text-text-primary outline-none transition-colors placeholder:text-text-tertiary focus:border-accent-primary/60 disabled:opacity-60 ${
               isExpanded
                 ? 'min-h-[60px] max-h-[200px] px-5 py-4 text-base'
                 : 'min-h-[48px] max-h-40 px-4 py-3 text-[15px]'
@@ -346,7 +346,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({ expanded, onExpandedChange
               disabled={!input.trim() || noCredits}
               title={t('chat.send')}
               aria-label={t('chat.send')}
-              className={`flex shrink-0 items-center justify-center rounded-xl bg-accent-primary text-bg-base shadow-[0_10px_30px_-12px_rgba(255,184,0,0.7)] transition-all hover:bg-accent-hover disabled:opacity-40 ${
+              className={`flex shrink-0 items-center justify-center rounded-xl bg-accent-primary text-ink shadow-[0_10px_30px_-12px_rgba(255,184,0,0.7)] transition-all hover:bg-accent-hover disabled:opacity-40 ${
                 isExpanded ? 'h-[60px] w-[60px]' : 'h-12 w-12'
               }`}
             >

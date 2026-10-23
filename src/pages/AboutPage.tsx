@@ -130,7 +130,7 @@ export const AboutPage: React.FC = () => {
               >
                 <a
                   href="/app"
-                  className="group inline-flex items-center justify-center gap-2 rounded-full bg-accent-primary px-6 py-3.5 text-sm font-semibold text-bg-base transition-all duration-300 hover:bg-accent-hover hover:shadow-[0_0_38px_-8px_rgba(255,184,0,0.65)]"
+                  className="group inline-flex items-center justify-center gap-2 rounded-full bg-accent-primary px-6 py-3.5 text-sm font-semibold text-ink transition-all duration-300 hover:bg-accent-hover hover:shadow-[0_0_38px_-8px_rgba(255,184,0,0.65)]"
                 >
                   {t('about.cta.platform')}
                   <ArrowUpRight
@@ -216,7 +216,7 @@ export const AboutPage: React.FC = () => {
                 viewport={VIEWPORT}
                 className="relative mx-auto w-full max-w-lg"
               >
-                <div className="relative aspect-square overflow-hidden rounded-[2rem] border border-accent-primary/20 bg-[radial-gradient(circle_at_50%_38%,rgba(255,184,0,0.15),rgba(22,31,50,0.55)_42%,rgba(11,17,32,0.92))] shadow-[0_0_80px_-24px_rgba(255,184,0,0.35)]">
+                <div className="relative aspect-square overflow-hidden rounded-[2rem] border border-accent-primary/20 bg-[radial-gradient(circle_at_50%_38%,rgba(255,184,0,0.15),rgba(255,255,255,0.75)_42%,rgba(249,250,251,0.92))] shadow-[0_0_80px_-24px_rgba(255,184,0,0.35)] dark:bg-[radial-gradient(circle_at_50%_38%,rgba(255,184,0,0.15),rgba(21,24,33,0.55)_42%,rgba(7,7,10,0.92))]">
                   <div className="landing-grid absolute inset-0 opacity-25" aria-hidden="true" />
                   <div
                     className="absolute inset-[12%] rounded-full border border-accent-primary/15"
@@ -246,7 +246,7 @@ export const AboutPage: React.FC = () => {
                       <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-accent-primary">
                         {t('about.mission.visualLabel')}
                       </p>
-                      <p className="mt-0.5 text-[10px] text-white/45">
+                      <p className="mt-0.5 text-[10px] text-slate-300">
                         {t('about.mission.visualCaption')}
                       </p>
                     </div>

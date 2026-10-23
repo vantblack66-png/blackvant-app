@@ -35,7 +35,7 @@ export function AffiliatePage() {
       >
         <a
           href="#affiliate"
-          className="sr-only z-[60] rounded-full bg-accent-primary px-4 py-2 text-sm font-semibold text-bg-base focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+          className="sr-only z-[60] rounded-full bg-accent-primary px-4 py-2 text-sm font-semibold text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
         >
           Skip to programme details
         </a>
@@ -70,7 +70,7 @@ export function AffiliatePage() {
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <a
                   href={authenticated ? '/app' : '/login'}
-                  className="group inline-flex items-center justify-center gap-2 rounded-full bg-accent-primary px-6 py-3.5 text-sm font-semibold text-bg-base transition-all duration-300 hover:bg-accent-hover hover:shadow-[0_0_38px_-8px_rgba(255,184,0,0.65)]"
+                  className="group inline-flex items-center justify-center gap-2 rounded-full bg-accent-primary px-6 py-3.5 text-sm font-semibold text-ink transition-all duration-300 hover:bg-accent-hover hover:shadow-[0_0_38px_-8px_rgba(255,184,0,0.65)]"
                 >
                   {authenticated ? 'Open your affiliate dashboard' : 'Start inviting'}
                   <ArrowUpRight

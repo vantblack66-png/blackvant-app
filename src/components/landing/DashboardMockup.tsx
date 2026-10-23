@@ -46,7 +46,7 @@ export function DashboardMockup() {
         <motion.div
           animate={{ y: [0, -9, 0] }}
           transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
-          className="rounded-xl border border-white/10 bg-[#111A2C]/90 p-3 shadow-[0_18px_50px_-18px_rgba(0,0,0,0.9)] backdrop-blur-xl"
+          className="rounded-xl border border-white/10 bg-bg-panel/90 p-3 shadow-[0_18px_50px_-18px_rgba(0,0,0,0.9)] backdrop-blur-xl"
         >
           <div className="flex items-center gap-2">
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-up/10 text-up">
@@ -78,7 +78,7 @@ export function DashboardMockup() {
         <motion.div
           animate={{ y: [0, 8, 0] }}
           transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
-          className="flex items-center gap-2.5 rounded-xl border border-accent-primary/20 bg-[#111A2C]/90 px-3.5 py-2.5 shadow-[0_18px_50px_-18px_rgba(0,0,0,0.9)] backdrop-blur-xl"
+          className="flex items-center gap-2.5 rounded-xl border border-accent-primary/20 bg-bg-panel/90 px-3.5 py-2.5 shadow-[0_18px_50px_-18px_rgba(0,0,0,0.9)] backdrop-blur-xl"
         >
           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent-primary/10 text-accent-primary">
             <Zap size={13} strokeWidth={2} />
@@ -114,7 +114,7 @@ export function DashboardMockup() {
           <div
             role="img"
             aria-label={t('landing.dashboard.ariaLabel')}
-            className="overflow-hidden rounded-[20px] border border-white/[0.08] bg-[#0E1626]"
+            className="overflow-hidden rounded-[20px] border border-white/[0.08] bg-bg-base"
           >
             {/* Bar tetingkap */}
             <div className="flex items-center justify-between gap-3 border-b border-white/[0.06] px-4 py-3 sm:px-5">

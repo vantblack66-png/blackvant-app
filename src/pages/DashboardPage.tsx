@@ -113,7 +113,7 @@ export function DashboardPage() {
     `shrink-0 px-3 py-3 text-[11px] font-medium whitespace-nowrap transition-colors border-b-2 ${
       active
         ? 'text-white border-accent-ai'
-        : 'text-text-secondary border-transparent hover:text-white'
+        : 'text-text-secondary border-transparent hover:text-text-primary'
     }`;
 
   return (
@@ -164,7 +164,7 @@ export function DashboardPage() {
               <span className="inline-flex items-center justify-center space-x-1">
                 <span>{t('tabs.radar')}</span>
                 {unacknowledged > 0 && (
-                  <span className="px-1.5 rounded-full bg-accent-ai text-bg-base text-[10px] font-semibold">
+                  <span className="px-1.5 rounded-full bg-accent-ai text-ink text-[10px] font-semibold">
                     {unacknowledged}
                   </span>
                 )}

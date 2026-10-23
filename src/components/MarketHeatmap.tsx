@@ -9,9 +9,9 @@ function tone(pct: number | null): string {
   if (pct === null || Math.abs(pct) < 0.005) {
     return 'border-white/5 bg-white/5 text-text-secondary';
   }
-  if (pct > 2) return 'border-up bg-up text-bg-base';
+  if (pct > 2) return 'border-up bg-up text-ink';
   if (pct > 0) return 'border-up/30 bg-up/20 text-up';
-  if (pct < -2) return 'border-down bg-down text-bg-base';
+  if (pct < -2) return 'border-down bg-down text-ink';
   return 'border-down/30 bg-down/20 text-down';
 }
 

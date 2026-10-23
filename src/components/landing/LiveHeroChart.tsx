@@ -151,8 +151,10 @@ export function LiveHeroChart() {
           x2={WIDTH}
           y1={y}
           y2={y}
-          stroke="rgba(255,255,255,0.055)"
+          stroke="currentColor"
+          strokeOpacity={0.08}
           strokeDasharray="2 6"
+          className="text-text-primary"
         />
       ))}
 

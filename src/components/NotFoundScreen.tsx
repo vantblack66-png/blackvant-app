@@ -37,7 +37,7 @@ export default function NotFoundScreen() {
 
       <a
         href="/"
-        className="mt-2 px-5 py-2.5 rounded-md bg-accent-primary text-bg-base text-sm font-semibold hover:bg-accent-hover transition-colors"
+        className="mt-2 px-5 py-2.5 rounded-md bg-accent-primary text-ink text-sm font-semibold hover:bg-accent-hover transition-colors"
       >
         {t('notFound.cta')}
       </a>

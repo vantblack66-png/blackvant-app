@@ -4,6 +4,7 @@ import { useLangStore } from '../store/useLangStore';
 import { useMarketStore } from '../store/useMarketStore';
 import { LivePrice } from './LivePrice';
 import { LiveClock } from './LiveClock';
+import { ThemeToggle } from './ThemeToggle';
 import { UserMenu } from './UserMenu';
 import type { Timeframe } from '../types/market';
 
@@ -44,18 +45,19 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
           <Menu size={16} strokeWidth={1.5} />
         </button>
 
-        <h1 className="flex items-center shrink-0">
-          {/* Logo Naga BV — penuh di desktop, mark di mobile */}
-          <img
-            src="/branding/logo-header-256.webp"
-            alt="BlackVant"
-            className="hidden sm:block h-9 w-auto object-contain"
-          />
+        <h1 className="flex items-center gap-2 shrink-0">
+          {/* Logo naga BV + wordmark yang kekal kontras dalam light mode */}
           <img
             src="/branding/logo-mark-160.webp"
-            alt="BlackVant"
-            className="h-9 w-9 object-contain sm:hidden"
+            alt=""
+            width={32}
+            height={32}
+            className="h-8 w-8 object-contain sm:h-9 sm:w-9"
           />
+          <span className="hidden font-display text-sm leading-none tracking-[0.18em] sm:inline">
+            <span className="text-text-primary">BLACK</span>
+            <span className="text-gold-500">VANT</span>
+          </span>
         </h1>
 
         <span className="hidden lg:inline text-xs text-text-secondary truncate">
@@ -118,6 +120,9 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
             <LiveClock lastUpdated={lastUpdated} />
           </span>
         </div>
+
+        {/* Tema terang/gelap */}
+        <ThemeToggle />
 
         {/* Avatar pengguna + log keluar */}
         <UserMenu />

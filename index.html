@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -11,15 +11,34 @@
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=3">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3">
     <link rel="manifest" href="/site.webmanifest">
-    <meta name="theme-color" content="#0B1120">
-    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#07070A">
+    <meta name="color-scheme" content="dark light">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="BlackVant">
     <meta name="application-name" content="BlackVant">
-    <meta name="msapplication-TileColor" content="#0B1120">
+    <meta name="msapplication-TileColor" content="#07070A">
     <meta name="msapplication-TileImage" content="/icon-192.png?v=3">
+
+    <!-- Theme bootstrap: apply saved theme before first paint to avoid a flash. -->
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('blackvant-theme');
+          var saved = raw ? JSON.parse(raw) : null;
+          var theme = saved && saved.state && saved.state.theme === 'light' ? 'light' : 'dark';
+          var root = document.documentElement;
+          root.classList.remove('light', 'dark');
+          root.classList.add(theme);
+          root.style.colorScheme = theme;
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', theme === 'light' ? '#F9FAFB' : '#07070A');
+        } catch (error) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
 
     <!-- Splash logo is on the critical path — fetch it immediately -->
     <link rel="preload" as="image" href="/branding/logo-mark-384.webp" type="image/webp" fetchpriority="high">
@@ -27,8 +46,8 @@
     <style>
       /* Critical boot styles: no white flash before the bundle/CSS loads. */
       :root { color-scheme: dark; }
-      html, body { margin: 0; min-height: 100%; background: #0B1120; }
-      html { background-image: linear-gradient(135deg, #0B1120 0%, #111827 52%, #0E1626 100%); background-attachment: fixed; }
+      html, body { margin: 0; min-height: 100%; background: #07070A; }
+      html.light, html.light body { background: #F9FAFB; }
       #bv-boot-splash {
         position: fixed;
         inset: 0;
@@ -38,9 +57,10 @@
         align-items: center;
         justify-content: center;
         overflow: hidden;
-        background: linear-gradient(135deg, #0B1120 0%, #111827 52%, #0E1626 100%);
+        background: #07070A;
         font-family: 'Inter', system-ui, -apple-system, sans-serif;
       }
+      html.light #bv-boot-splash { background: #F9FAFB; }
       #bv-boot-splash .bv-boot-aura {
         position: absolute;
         width: min(72vw, 420px);
@@ -94,6 +114,8 @@
         white-space: nowrap;
       }
       #bv-boot-splash .bv-boot-foot span { color: rgba(255, 184, 0, 0.55); }
+      html.light #bv-boot-splash .bv-boot-foot { color: rgba(15, 23, 42, 0.45); }
+      html.light #bv-boot-splash .bv-boot-status > span:first-child { color: #B8860B; }
       @keyframes bv-breathe {
         0%, 100% { opacity: 0.92; transform: scale(1); }
         50% { opacity: 1; transform: scale(1.035); }
@@ -178,11 +200,11 @@
           if (root.childElementCount > 0 && !document.getElementById('bv-boot-splash')) return;
 
           root.innerHTML =
-            '<div id="bv-boot-fallback" role="alert" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#0B1120;color:#F5F5F7;font-family:Inter,system-ui,sans-serif;text-align:center">' +
+            '<div id="bv-boot-fallback" role="alert" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#07070A;color:#F5F5F7;font-family:Inter,system-ui,sans-serif;text-align:center">' +
             '<div style="max-width:420px">' +
             '<h1 style="font-size:20px;font-weight:600;margin:0">Unable to load BlackVant</h1>' +
             '<p style="margin:10px 0 18px;color:rgba(245,245,247,.65);font-size:14px;line-height:1.6">Please reload the page. If the problem persists, clear your browser cache.</p>' +
-            '<button type="button" id="bv-boot-reload" style="background:#FFB800;color:#0B1120;border:0;border-radius:8px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer">Reload page</button>' +
+            '<button type="button" id="bv-boot-reload" style="background:#FFB800;color:#07070A;border:0;border-radius:8px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer">Reload page</button>' +
             '</div></div>';
 
           var button = document.getElementById('bv-boot-reload');

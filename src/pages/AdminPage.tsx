@@ -96,7 +96,7 @@ function AccessDenied({ disabled }: { disabled: boolean }) {
 
         <a
           href={disabled ? '/' : '/app'}
-          className="mt-6 inline-flex h-10 items-center justify-center rounded-lg bg-accent-primary px-5 text-sm font-semibold text-bg-base transition-colors hover:bg-accent-hover"
+          className="mt-6 inline-flex h-10 items-center justify-center rounded-lg bg-accent-primary px-5 text-sm font-semibold text-ink transition-colors hover:bg-accent-hover"
         >
           {disabled ? 'Back to home' : 'Return to dashboard'}
         </a>
@@ -282,17 +282,18 @@ const AdminConsole: React.FC = () => {
               <ArrowLeft size={15} strokeWidth={1.5} />
             </a>
             <span className="h-5 w-px bg-white/10" aria-hidden="true" />
-            <a href="/" className="flex shrink-0 items-center" aria-label="BlackVant">
-              <img
-                src="/branding/logo-header-256.webp"
-                alt="BlackVant"
-                className="hidden h-8 w-auto object-contain sm:block"
-              />
+            <a href="/" className="flex shrink-0 items-center gap-2" aria-label="BlackVant">
               <img
                 src="/branding/logo-mark-160.webp"
-                alt="BlackVant"
-                className="h-8 w-8 object-contain sm:hidden"
+                alt=""
+                width={32}
+                height={32}
+                className="h-8 w-8 object-contain"
               />
+              <span className="hidden font-display text-[11px] leading-none tracking-[0.18em] sm:inline">
+                <span className="text-text-primary">BLACK</span>
+                <span className="text-gold-500">VANT</span>
+              </span>
             </a>
             <span className="hidden rounded-md border border-accent-primary/20 bg-accent-primary/5 px-2 py-1 text-[9px] font-semibold uppercase tracking-[0.22em] text-accent-primary sm:inline">
               Founder
@@ -369,7 +370,7 @@ const AdminConsole: React.FC = () => {
             <button
               type="submit"
               disabled={searching}
-              className="flex h-12 items-center justify-center gap-2 rounded-xl bg-accent-primary px-6 text-sm font-semibold text-bg-base transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex h-12 items-center justify-center gap-2 rounded-xl bg-accent-primary px-6 text-sm font-semibold text-ink transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
             >
               {searching ? (
                 <Loader2 size={16} className="animate-spin" />
@@ -723,7 +724,7 @@ const AdminConsole: React.FC = () => {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-accent-primary text-sm font-semibold text-bg-base transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
+                    className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-accent-primary text-sm font-semibold text-ink transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {submitting ? (
                       <Loader2 size={16} className="animate-spin" />
@@ -741,7 +742,7 @@ const AdminConsole: React.FC = () => {
             </div>
 
             {/* Ledger — endpoint belum disediakan oleh Hermes */}
-            <section className="mt-4 overflow-hidden rounded-2xl border border-white/10 bg-[#0F172A]">
+            <section className="mt-4 overflow-hidden rounded-2xl border border-white/10 bg-bg-panel">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
                 <div className="flex items-center gap-2.5">
                   <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-accent-primary">

@@ -1,6 +1,7 @@
 import React from 'react';
 import { AlertTriangle, Home, RefreshCw } from 'lucide-react';
 import { useLangStore } from '../store/useLangStore';
+import { useThemeStore } from '../store/useThemeStore';
 
 interface ErrorBoundaryProps {
   children: React.ReactNode;
@@ -65,17 +66,23 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
     // Jangan bergantung pada pokok komponen di bawah: jika store bahasa
     // turut rosak, `safeTranslate` akan guna teks fallback.
     const t = safeTranslate;
+    let isLight = false;
+    try {
+      isLight = useThemeStore.getState().theme === 'light';
+    } catch {
+      // store tema tidak tersedia — kekal dark.
+    }
 
     return (
       <div
         className="flex min-h-screen items-center justify-center px-5 py-10"
-        style={{ backgroundColor: '#0B1120', color: '#F1F5F9' }}
+        style={{ backgroundColor: isLight ? '#F9FAFB' : '#07070A', color: isLight ? '#0F172A' : '#F1F5F9' }}
       >
         <div
           role="alert"
           aria-live="assertive"
           className="w-full max-w-md rounded-2xl border border-white/10 p-6 text-center shadow-2xl"
-          style={{ backgroundColor: '#161F32' }}
+          style={{ backgroundColor: isLight ? '#FFFFFF' : '#151821' }}
         >
           <span
             className="mx-auto flex h-12 w-12 items-center justify-center rounded-full"
@@ -87,7 +94,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
           <h1 className="mt-4 font-display text-xl font-semibold">
             {t('errorBoundary.title')}
           </h1>
-          <p className="mt-2 text-sm leading-relaxed" style={{ color: 'rgba(245,245,247,0.65)' }}>
+          <p className="mt-2 text-sm leading-relaxed" style={{ color: isLight ? 'rgba(15,23,42,0.65)' : 'rgba(245,245,247,0.65)' }}>
             {t('errorBoundary.message')}
           </p>
 
@@ -102,7 +109,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
               type="button"
               onClick={this.handleReload}
               className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-opacity hover:opacity-90"
-              style={{ backgroundColor: '#FFB800', color: '#0B1120' }}
+              style={{ backgroundColor: '#FFB800', color: '#07070A' }}
             >
               <RefreshCw size={15} strokeWidth={2} />
               {t('errorBoundary.reload')}
@@ -110,7 +117,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
             <a
               href="/"
               className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-white/15 px-4 py-2.5 text-sm font-medium transition-colors hover:bg-white/5"
-              style={{ color: '#F5F5F7' }}
+              style={{ color: isLight ? '#0F172A' : '#F5F5F7' }}
             >
               <Home size={15} strokeWidth={1.8} />
               {t('errorBoundary.home')}
