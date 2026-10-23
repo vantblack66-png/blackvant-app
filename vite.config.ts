@@ -1,5 +1,6 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
+import { blogManifestPlugin } from './vite-plugins/blogManifest.ts'
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
@@ -46,7 +47,7 @@ export default defineConfig(({ mode }) => {
     // Produksi dihidangkan dari domain root (https://blackvant.space/).
     // Tetapkan secara eksplisit supaya aset tidak tercari di subpath yang salah.
     base: '/',
-    plugins: [react()],
+    plugins: [react(), blogManifestPlugin()],
     server: {
       proxy: {
         '/api/deepseek': deepseekProxy,

@@ -41,3 +41,8 @@
 
 /sitemap.xml
   Cache-Control: public, max-age=3600
+
+# Artikel blog — kandungan markdown disemak semula setiap 5 minit
+/blog/*.md
+  Cache-Control: public, max-age=300, must-revalidate
+  Content-Type: text/markdown; charset=utf-8

@@ -15,10 +15,10 @@
  * 404 sebenar dan jangan cache.
  */
 
-const APP_ROUTES = new Set(['/', '/about', '/login', '/app', '/admin', '/treasury', '/alpha-vault', '/privacy', '/terms']);
+const APP_ROUTES = new Set(['/', '/about', '/blog', '/login', '/app', '/admin', '/treasury', '/alpha-vault', '/privacy', '/terms']);
 
 /** Laluan dengan sambungan fail dianggap aset statik (biar Pages yang uruskan). */
-const FILE_EXTENSION = /\.(?:avif|css|gif|html?|ico|jpe?g|js|json|map|mjs|png|svg|txt|webmanifest|webp|woff2?|xml)$/i;
+const FILE_EXTENSION = /\.(?:avif|css|gif|html?|ico|jpe?g|js|json|map|md|mjs|png|svg|txt|webmanifest|webp|woff2?|xml)$/i;
 const HTML_PATH = /\.html?$/i;
 const HTML_TYPE = /text\/html/i;
 
@@ -82,6 +82,12 @@ export async function onRequest(context) {
   }
 
   if (APP_ROUTES.has(path)) {
+    return context.next();
+  }
+
+  // Artikel blog (`/blog/:slug`) ialah laluan SPA, bukan aset.
+  // Fail markdown (`/blog/*.md`) sudah dikendalikan melalui FILE_EXTENSION di atas.
+  if (path.startsWith('/blog/')) {
     return context.next();
   }
 

@@ -12,6 +12,7 @@ const PRODUCT_LINKS = [
 
 const COMPANY_LINKS = [
   { labelKey: 'landing.footer.links.aboutUs', href: '/about' },
+  { labelKey: 'landing.footer.links.blog', href: '/blog' },
   {
     labelKey: 'landing.footer.links.requestDemo',
     href: 'mailto:support@blackvant.space?subject=BlackVant%20demo%20request',

@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { LandingPage } from './pages/LandingPage';
 import { AboutPage } from './pages/AboutPage';
+import { BlogPage } from './pages/BlogPage';
+import { BlogPostPage } from './pages/BlogPostPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { TreasuryPage } from './pages/TreasuryPage';
 import { AlphaVaultPage } from './pages/AlphaVaultPage';
@@ -30,6 +32,8 @@ function Redirect({ to }: { to: string }) {
 /**
  * Penghala ringkas:
  *   /        → LandingPage (awam)
+ *   /blog    → BlogPage (awam)
+ *   /blog/:slug → BlogPostPage (awam)
  *   /login   → AuthScreen
  *   /app     → DashboardPage (protected)
  *   /admin   → AdminPage (protected, role admin sahaja)
@@ -78,6 +82,22 @@ function App() {
   // Awam — about
   if (path === '/about') {
     return <AboutPage />;
+  }
+
+  // Awam — blog editorial
+  if (path === '/blog') {
+    return <BlogPage />;
+  }
+
+  const blogPostMatch = path.match(/^\/blog\/([^/]+)$/);
+  if (blogPostMatch) {
+    let slug = blogPostMatch[1];
+    try {
+      slug = decodeURIComponent(slug);
+    } catch {
+      // Kekalkan slug mentah jika encoding tidak sah.
+    }
+    return <BlogPostPage key={slug} slug={slug} />;
   }
 
   // Log masuk / daftar / tukar kata laluan selepas pautan recovery

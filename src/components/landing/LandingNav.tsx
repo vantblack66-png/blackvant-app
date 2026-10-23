@@ -10,6 +10,7 @@ const NAV_LINKS = [
   { labelKey: 'landing.nav.technology', href: '/#technology' },
   { labelKey: 'landing.nav.affiliate', href: '/#affiliate' },
   { labelKey: 'landing.nav.investors', href: '/#investor' },
+  { labelKey: 'landing.nav.blog', href: '/blog' },
   { labelKey: 'landing.nav.about', href: '/about' },
 ];
 
@@ -18,6 +19,13 @@ export function LandingNav() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const authenticated = useAuthStore((s) => s.status === 'authenticated');
+  const currentPath =
+    typeof window === 'undefined'
+      ? ''
+      : (window.location.pathname.replace(/\/+$/, '') || '/');
+
+  const isActive = (href: string) =>
+    href === '/blog' ? currentPath === '/blog' || currentPath.startsWith('/blog/') : currentPath === href;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16);
@@ -68,7 +76,10 @@ export function LandingNav() {
             <a
               key={link.href}
               href={link.href}
-              className="rounded-full px-3.5 py-2 text-[13px] text-white/55 transition-colors hover:bg-white/[0.04] hover:text-text-primary"
+              aria-current={isActive(link.href) ? 'page' : undefined}
+              className={`rounded-full px-3.5 py-2 text-[13px] transition-colors hover:bg-white/[0.04] hover:text-text-primary ${
+                isActive(link.href) ? 'bg-white/[0.05] text-text-primary' : 'text-white/55'
+              }`}
             >
               {t(link.labelKey)}
             </a>
@@ -125,7 +136,10 @@ export function LandingNav() {
                   key={link.href}
                   href={link.href}
                   onClick={() => setOpen(false)}
-                  className="flex items-center justify-between border-b border-white/[0.05] py-3.5 text-sm text-white/65 transition-colors last:border-b-0 hover:text-text-primary"
+                  aria-current={isActive(link.href) ? 'page' : undefined}
+                  className={`flex items-center justify-between border-b border-white/[0.05] py-3.5 text-sm transition-colors last:border-b-0 hover:text-text-primary ${
+                    isActive(link.href) ? 'text-accent-primary' : 'text-white/65'
+                  }`}
                 >
                   {t(link.labelKey)}
                   <ArrowUpRight size={14} className="text-white/25" />
