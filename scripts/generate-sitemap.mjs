@@ -21,8 +21,8 @@ const TODAY = new Date().toISOString().slice(0, 10);
 
 /** Halaman awam teras. `/blog` sengaja tiada kerana ia melencong ke `/`. */
 const CORE_PAGES = [
-  { path: '/', changefreq: 'daily', priority: '1.0', lastmod: TODAY },
-  { path: '/platform', changefreq: 'monthly', priority: '0.8', lastmod: TODAY },
+  { path: '/', changefreq: 'daily', priority: '1.0' },
+  { path: '/platform', changefreq: 'monthly', priority: '0.8', lastmod: '2026-10-24' },
   { path: '/about', changefreq: 'monthly', priority: '0.8' },
   { path: '/affiliate', changefreq: 'monthly', priority: '0.7' },
   { path: '/privacy', changefreq: 'yearly', priority: '0.3' },
@@ -77,10 +77,11 @@ function buildSitemap(entries) {
 }
 
 const posts = readPosts();
+const latestPostDate = posts[0]?.date ?? TODAY;
 
 const coreEntries = CORE_PAGES.map((page) => ({
   loc: `${ORIGIN}${page.path}`,
-  lastmod: page.lastmod,
+  lastmod: page.path === '/' ? latestPostDate : page.lastmod,
   changefreq: page.changefreq,
   priority: page.priority,
 }));
