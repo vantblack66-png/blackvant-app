@@ -93,7 +93,7 @@ export const AuthScreen: React.FC = () => {
           : t('auth.savePassword');
 
   return (
-    <div className="relative min-h-screen bg-base flex items-center justify-center px-4 py-10 overflow-hidden">
+    <div className="relative min-h-screen bg-bg-base flex items-center justify-center px-4 py-10 overflow-hidden">
       {/* Cahaya emas halus di belakang kad */}
       <div
         className="pointer-events-none absolute -top-40 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-accent-primary/10 blur-3xl"

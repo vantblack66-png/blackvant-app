@@ -117,7 +117,7 @@ export function DashboardPage() {
     }`;
 
   return (
-    <div className="h-screen flex flex-col bg-base pb-24 md:pb-0 overflow-x-hidden">
+    <div className="h-screen flex flex-col bg-bg-base pb-24 md:pb-0 overflow-x-hidden">
       {/* Header */}
       <Header onMenuClick={() => setSidebarOpen(true)} />
 

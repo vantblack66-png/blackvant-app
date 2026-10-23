@@ -74,7 +74,7 @@ export const AboutPage: React.FC = () => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.6, ease: EASE }}
-      className="min-h-screen overflow-x-clip bg-[#07070A] text-text-primary selection:bg-accent-primary/30 selection:text-white"
+      className="min-h-screen overflow-x-clip bg-transparent text-text-primary selection:bg-accent-primary/30 selection:text-white"
     >
       <LandingNav />
 
@@ -85,7 +85,7 @@ export const AboutPage: React.FC = () => {
             <div className="landing-grid absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_75%_65%_at_55%_0%,#000_15%,transparent_100%)]" />
             <div className="absolute -top-48 right-[-10%] h-[560px] w-[560px] rounded-full bg-[radial-gradient(circle,rgba(255,184,0,0.16),transparent_66%)] blur-2xl" />
             <div className="absolute left-[-16%] top-1/2 h-[420px] w-[420px] rounded-full bg-[radial-gradient(circle,rgba(255,184,0,0.05),transparent_70%)] blur-3xl" />
-            <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-[#07070A]" />
+            <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-bg-base" />
           </div>
 
           <div className="mx-auto max-w-7xl px-5 pb-20 pt-20 sm:px-8 sm:pb-24 sm:pt-24 lg:pb-28 lg:pt-28">
@@ -130,7 +130,7 @@ export const AboutPage: React.FC = () => {
               >
                 <a
                   href="/app"
-                  className="group inline-flex items-center justify-center gap-2 rounded-full bg-accent-primary px-6 py-3.5 text-sm font-semibold text-[#07070A] transition-all duration-300 hover:bg-accent-hover hover:shadow-[0_0_38px_-8px_rgba(255,184,0,0.65)]"
+                  className="group inline-flex items-center justify-center gap-2 rounded-full bg-accent-primary px-6 py-3.5 text-sm font-semibold text-bg-base transition-all duration-300 hover:bg-accent-hover hover:shadow-[0_0_38px_-8px_rgba(255,184,0,0.65)]"
                 >
                   {t('about.cta.platform')}
                   <ArrowUpRight
@@ -216,7 +216,7 @@ export const AboutPage: React.FC = () => {
                 viewport={VIEWPORT}
                 className="relative mx-auto w-full max-w-lg"
               >
-                <div className="relative aspect-square overflow-hidden rounded-[2rem] border border-accent-primary/20 bg-[radial-gradient(circle_at_50%_38%,rgba(255,184,0,0.15),rgba(24,26,32,0.55)_42%,rgba(7,7,10,0.92))] shadow-[0_0_80px_-24px_rgba(255,184,0,0.35)]">
+                <div className="relative aspect-square overflow-hidden rounded-[2rem] border border-accent-primary/20 bg-[radial-gradient(circle_at_50%_38%,rgba(255,184,0,0.15),rgba(22,31,50,0.55)_42%,rgba(11,17,32,0.92))] shadow-[0_0_80px_-24px_rgba(255,184,0,0.35)]">
                   <div className="landing-grid absolute inset-0 opacity-25" aria-hidden="true" />
                   <div
                     className="absolute inset-[12%] rounded-full border border-accent-primary/15"

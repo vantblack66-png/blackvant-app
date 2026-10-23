@@ -69,13 +69,13 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
     return (
       <div
         className="flex min-h-screen items-center justify-center px-5 py-10"
-        style={{ backgroundColor: '#07070A', color: '#F5F5F7' }}
+        style={{ backgroundColor: '#0B1120', color: '#F1F5F9' }}
       >
         <div
           role="alert"
           aria-live="assertive"
           className="w-full max-w-md rounded-2xl border border-white/10 p-6 text-center shadow-2xl"
-          style={{ backgroundColor: '#111118' }}
+          style={{ backgroundColor: '#161F32' }}
         >
           <span
             className="mx-auto flex h-12 w-12 items-center justify-center rounded-full"
@@ -102,7 +102,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
               type="button"
               onClick={this.handleReload}
               className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-opacity hover:opacity-90"
-              style={{ backgroundColor: '#FFB800', color: '#07070A' }}
+              style={{ backgroundColor: '#FFB800', color: '#0B1120' }}
             >
               <RefreshCw size={15} strokeWidth={2} />
               {t('errorBoundary.reload')}

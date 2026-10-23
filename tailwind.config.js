@@ -9,18 +9,18 @@ export default {
     extend: {
       colors: {
         // ═══════════════════════════════════════════════════════════
-        // PALET PREMIUM (gaya Binance) — token baharu
+        // PALET "DEEP MIDNIGHT SLATE" — deep navy/slate, premium
         // ═══════════════════════════════════════════════════════════
         bg: {
-          base: '#07070A',                   // HITAM RASMI JENAMA
-          panel: '#181a20',                  // panel
-          hover: '#1e2329',                  // hover state
-          border: 'rgba(255,255,255,0.08)',  // border sangat halus
+          base: '#0B1120',                   // Deep navy/slate gelap
+          panel: '#161F32',                  // panel slate lebih cerah
+          hover: '#1E293B',                  // hover state
+          border: '#1F2937',                 // border kelabu kebiruan
         },
         text: {
-          primary: '#eaecef',                // putih premium
-          secondary: '#848e9c',              // kelabu label
-          tertiary: '#5e6673',               // kelabu lebih gelap
+          primary: '#F1F5F9',                // putih/silver terang
+          secondary: '#94A3B8',              // kelabu slate label
+          tertiary: '#64748B',               // kelabu lebih gelap
         },
         accent: {
           primary: '#FFB800',                // GOLD RASMI JENAMA
@@ -46,13 +46,12 @@ export default {
         },
 
         // ═══════════════════════════════════════════════════════════
-        // ALIAS LAMA — dipetakan ke palet premium supaya komponen
-        // sedia ada terus mendapat rupa baharu tanpa perlu diubah.
+        // ALIAS LAMA — dipetakan ke palet Deep Midnight Slate supaya
+        // komponen sedia ada terus mendapat rupa baharu.
         // (border MESTI hex: komponen guna pengubah opacity /50, /20…)
         // ═══════════════════════════════════════════════════════════
-        'base': '#07070A',
-        'panel': '#181a20',
-        'border': '#1b1b1e',                 // ≈ rgba(255,255,255,0.08) atas #07070A
+        'panel': '#161F32',
+        'border': '#1F2937',                 // border kelabu kebiruan
         'accent-up': '#0ecb81',
         'accent-down': '#f6465d',
         'accent-ai': '#FFB800',              // accent utama = GOLD rasmi jenama

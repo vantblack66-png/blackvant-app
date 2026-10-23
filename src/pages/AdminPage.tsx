@@ -741,7 +741,7 @@ const AdminConsole: React.FC = () => {
             </div>
 
             {/* Ledger — endpoint belum disediakan oleh Hermes */}
-            <section className="mt-4 overflow-hidden rounded-2xl border border-white/10 bg-[#0A0A0D]">
+            <section className="mt-4 overflow-hidden rounded-2xl border border-white/10 bg-[#0F172A]">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
                 <div className="flex items-center gap-2.5">
                   <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-accent-primary">

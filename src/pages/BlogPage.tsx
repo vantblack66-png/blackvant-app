@@ -84,11 +84,11 @@ export function BlogPage() {
     <MotionConfig reducedMotion="user">
       <div
         id="top"
-        className="min-h-screen overflow-x-clip bg-[#07070A] text-text-primary selection:bg-accent-primary/30 selection:text-white"
+        className="min-h-screen overflow-x-clip bg-transparent text-text-primary selection:bg-accent-primary/30 selection:text-white"
       >
         <a
           href="#stories"
-          className="sr-only z-[60] rounded-full bg-accent-primary px-4 py-2 text-sm font-semibold text-[#07070A] focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+          className="sr-only z-[60] rounded-full bg-accent-primary px-4 py-2 text-sm font-semibold text-bg-base focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
         >
           Skip to stories
         </a>
@@ -101,7 +101,7 @@ export function BlogPage() {
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
               <div className="landing-grid absolute inset-0 opacity-40 [mask-image:radial-gradient(ellipse_75%_60%_at_60%_0%,#000_10%,transparent_100%)]" />
               <div className="absolute -top-52 right-[-8%] h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,rgba(255,184,0,0.13),transparent_68%)] blur-2xl" />
-              <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-[#07070A]" />
+              <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-bg-base" />
             </div>
 
             <div className="mx-auto max-w-7xl px-5 sm:px-8">
@@ -214,7 +214,7 @@ export function BlogPage() {
                   >
                     <a href={postUrl(featured)} className="group block">
                       <div className="flex flex-wrap items-center gap-2.5">
-                        <span className="bg-accent-primary px-2 py-1 text-[9px] font-bold uppercase tracking-[0.18em] text-[#07070A]">
+                        <span className="bg-accent-primary px-2 py-1 text-[9px] font-bold uppercase tracking-[0.18em] text-bg-base">
                           Lead story
                         </span>
                         <CategoryPill>{categoryFor(featured.tags)}</CategoryPill>
@@ -331,7 +331,7 @@ export function BlogPage() {
                   </p>
                   <a
                     href="/app"
-                    className="mt-6 inline-flex items-center gap-2 rounded-full bg-accent-primary px-5 py-2.5 text-xs font-semibold text-[#07070A]"
+                    className="mt-6 inline-flex items-center gap-2 rounded-full bg-accent-primary px-5 py-2.5 text-xs font-semibold text-bg-base"
                   >
                     Open terminal
                     <ArrowUpRight size={14} />
@@ -368,7 +368,7 @@ export function BlogPage() {
                   className="grid gap-px overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.08] sm:grid-cols-2 lg:grid-cols-3"
                 >
                   {latest.map((post) => (
-                    <motion.article key={post.slug} variants={fadeUp} className="group bg-[#09090D]">
+                    <motion.article key={post.slug} variants={fadeUp} className="group bg-[#0E1626]">
                       <a href={postUrl(post)} className="flex h-full flex-col p-5 sm:p-6">
                         <div className="flex items-center justify-between gap-3">
                           <CategoryPill>{categoryFor(post.tags)}</CategoryPill>
@@ -407,7 +407,7 @@ export function BlogPage() {
             </div>
 
             <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-16">
-              <div className="relative overflow-hidden rounded-2xl border border-accent-primary/20 bg-[linear-gradient(115deg,rgba(255,184,0,0.09),rgba(255,184,0,0.015)_42%,rgba(7,7,10,0.4))] p-6 sm:p-8">
+              <div className="relative overflow-hidden rounded-2xl border border-accent-primary/20 bg-[linear-gradient(115deg,rgba(255,184,0,0.09),rgba(255,184,0,0.015)_42%,rgba(11,17,32,0.4))] p-6 sm:p-8">
                 <div className="landing-grid absolute inset-0 opacity-20" aria-hidden="true" />
                 <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
                   <div className="max-w-xl">
@@ -425,7 +425,7 @@ export function BlogPage() {
                   <div className="flex shrink-0 flex-col gap-2.5 sm:items-end">
                     <a
                       href="/app"
-                      className="group inline-flex items-center justify-center gap-2 rounded-full bg-accent-primary px-5 py-3 text-xs font-semibold text-[#07070A] transition-all duration-300 hover:bg-accent-hover hover:shadow-[0_0_34px_-8px_rgba(255,184,0,0.6)]"
+                      className="group inline-flex items-center justify-center gap-2 rounded-full bg-accent-primary px-5 py-3 text-xs font-semibold text-bg-base transition-all duration-300 hover:bg-accent-hover hover:shadow-[0_0_34px_-8px_rgba(255,184,0,0.6)]"
                     >
                       Open the terminal
                       <ArrowUpRight

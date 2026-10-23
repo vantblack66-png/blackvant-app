@@ -155,7 +155,7 @@ export function InvestorForm() {
             </div>
 
             {/* Form */}
-            <div className="rounded-2xl border border-white/[0.1] bg-[#0A0A0F]/70 p-5 shadow-[0_30px_80px_-40px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-7">
+            <div className="rounded-2xl border border-white/[0.1] bg-[#0E1626]/70 p-5 shadow-[0_30px_80px_-40px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-7">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
                   <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-accent-primary/20 bg-accent-primary/[0.08] text-accent-primary">
@@ -206,7 +206,7 @@ export function InvestorForm() {
 
                     <a
                       href={mailtoHref}
-                      className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent-primary px-4 py-3 text-[12px] font-semibold text-[#07070A] transition-colors hover:bg-accent-hover"
+                      className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent-primary px-4 py-3 text-[12px] font-semibold text-bg-base transition-colors hover:bg-accent-hover"
                     >
                       {t('landing.investor.openDraft')}
                       <ArrowUpRight size={14} strokeWidth={2.2} />
@@ -281,7 +281,7 @@ export function InvestorForm() {
 
                     <button
                       type="submit"
-                      className="group mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent-primary px-4 py-3 text-[12px] font-semibold text-[#07070A] transition-all duration-300 hover:bg-accent-hover hover:shadow-[0_0_34px_-10px_rgba(255,184,0,0.7)]"
+                      className="group mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent-primary px-4 py-3 text-[12px] font-semibold text-bg-base transition-all duration-300 hover:bg-accent-hover hover:shadow-[0_0_34px_-10px_rgba(255,184,0,0.7)]"
                     >
                       {t('landing.investor.submit')}
                       <Download

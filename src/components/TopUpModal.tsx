@@ -194,7 +194,7 @@ export const TopUpModal: React.FC<TopUpModalProps> = ({ open, onClose }) => {
           </div>
 
           {/* Custom amount */}
-          <div className="relative mt-4 rounded-2xl border border-accent-primary/25 bg-[linear-gradient(145deg,rgba(255,184,0,0.09),rgba(24,26,32,0.55)_45%,rgba(7,7,10,0.4))] p-4">
+          <div className="relative mt-4 rounded-2xl border border-accent-primary/25 bg-[linear-gradient(145deg,rgba(255,184,0,0.09),rgba(22,31,50,0.55)_45%,rgba(11,17,32,0.4))] p-4">
             <label htmlFor="vant-topup-amount" className="block">
               <span className="text-[10px] font-medium uppercase tracking-wider text-text-secondary">
                 {t('treasury.topup.customAmount')}

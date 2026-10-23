@@ -48,7 +48,7 @@ export function LandingNav() {
     <header
       className={`sticky top-0 z-50 pt-[env(safe-area-inset-top)] transition-colors duration-300 ${
         scrolled || open
-          ? 'border-b border-white/[0.08] bg-[#07070A]/85 backdrop-blur-xl'
+          ? 'border-b border-white/[0.08] bg-bg-base/85 backdrop-blur-xl'
           : 'border-b border-transparent bg-transparent'
       }`}
     >
@@ -98,7 +98,7 @@ export function LandingNav() {
           )}
           <a
             href="/app"
-            className="group hidden items-center gap-1.5 rounded-full bg-accent-primary px-4 py-2 text-[12px] font-semibold text-[#07070A] transition-all duration-300 hover:bg-accent-hover hover:shadow-[0_0_30px_-6px_rgba(255,184,0,0.55)] sm:text-[13px] md:inline-flex"
+            className="group hidden items-center gap-1.5 rounded-full bg-accent-primary px-4 py-2 text-[12px] font-semibold text-bg-base transition-all duration-300 hover:bg-accent-hover hover:shadow-[0_0_30px_-6px_rgba(255,184,0,0.55)] sm:text-[13px] md:inline-flex"
           >
             {t('landing.nav.launchTerminal')}
             <ArrowUpRight
@@ -149,7 +149,7 @@ export function LandingNav() {
               <a
                 href="/app"
                 onClick={() => setOpen(false)}
-                className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-full bg-accent-primary px-4 py-3 text-sm font-semibold text-[#07070A]"
+                className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-full bg-accent-primary px-4 py-3 text-sm font-semibold text-bg-base"
               >
                 {t('landing.nav.launchTerminal')}
                 <ArrowUpRight size={15} strokeWidth={2.2} />

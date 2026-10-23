@@ -365,7 +365,7 @@ export const TreasuryPage: React.FC = () => {
             </div>
 
             {/* Auto-Trade Tracker — kad ke-5 dengan rekaan berbeza */}
-            <div className="mt-4 flex flex-col gap-3 rounded-xl border border-dashed border-accent-primary/30 bg-[linear-gradient(100deg,rgba(255,184,0,0.07),rgba(24,26,32,0.35)_45%,rgba(24,26,32,0.2))] p-4 transition-colors hover:border-accent-primary/60 hover:shadow-[0_0_36px_-22px_rgba(255,184,0,0.5)] sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+            <div className="mt-4 flex flex-col gap-3 rounded-xl border border-dashed border-accent-primary/30 bg-[linear-gradient(100deg,rgba(255,184,0,0.07),rgba(22,31,50,0.35)_45%,rgba(22,31,50,0.2))] p-4 transition-colors hover:border-accent-primary/60 hover:shadow-[0_0_36px_-22px_rgba(255,184,0,0.5)] sm:flex-row sm:items-center sm:justify-between sm:gap-6">
               <div className="flex min-w-0 items-start gap-3">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-dashed border-accent-primary/35 bg-bg-base text-accent-primary">
                   <TrendingUp size={16} strokeWidth={1.5} />

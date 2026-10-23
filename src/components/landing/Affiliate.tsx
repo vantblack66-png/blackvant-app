@@ -200,7 +200,7 @@ export function Affiliate() {
 
           <a
             href={authenticated ? '/app' : '/login'}
-            className="group inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full bg-accent-primary px-5 py-2.5 text-[12px] font-semibold text-[#07070A] transition-all duration-300 hover:bg-accent-hover hover:shadow-[0_0_30px_-8px_rgba(255,184,0,0.55)]"
+            className="group inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full bg-accent-primary px-5 py-2.5 text-[12px] font-semibold text-bg-base transition-all duration-300 hover:bg-accent-hover hover:shadow-[0_0_30px_-8px_rgba(255,184,0,0.55)]"
           >
             {t('landing.affiliate.cta')}
             <ArrowUpRight

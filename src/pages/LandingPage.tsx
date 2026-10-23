@@ -28,10 +28,10 @@ export const LandingPage: React.FC = () => {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div id="top" className="min-h-screen overflow-x-clip bg-[#07070A] text-text-primary selection:bg-accent-primary/30 selection:text-white">
+      <div id="top" className="min-h-screen overflow-x-clip bg-transparent text-text-primary selection:bg-accent-primary/30 selection:text-white">
         <a
           href="#platform"
-          className="sr-only z-[60] rounded-full bg-accent-primary px-4 py-2 text-sm font-semibold text-[#07070A] focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+          className="sr-only z-[60] rounded-full bg-accent-primary px-4 py-2 text-sm font-semibold text-bg-base focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
         >
           {t('landing.skipToContent')}
         </a>

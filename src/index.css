@@ -8,8 +8,16 @@
   }
 
   body {
-    @apply bg-bg-base text-text-primary antialiased;
+    @apply text-text-primary antialiased;
+    min-height: 100vh;
+    background-color: #0B1120;
+    background-image: linear-gradient(135deg, #0B1120 0%, #111827 52%, #0E1626 100%);
+    background-attachment: fixed;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  #root {
+    min-height: 100vh;
   }
 
   /* Anchor landing page — scroll lembut + ruang untuk navbar sticky */
@@ -62,7 +70,7 @@
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-  /* Grid halus untuk landing — dipadankan dengan Vantablack */
+  /* Grid halus untuk landing — dipadankan dengan Deep Midnight Slate */
   .landing-grid {
     background-image:
       linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),

@@ -31,11 +31,11 @@ export function AffiliatePage() {
     <MotionConfig reducedMotion="user">
       <div
         id="top"
-        className="min-h-screen overflow-x-clip bg-[#07070A] text-text-primary selection:bg-accent-primary/30 selection:text-white"
+        className="min-h-screen overflow-x-clip bg-transparent text-text-primary selection:bg-accent-primary/30 selection:text-white"
       >
         <a
           href="#affiliate"
-          className="sr-only z-[60] rounded-full bg-accent-primary px-4 py-2 text-sm font-semibold text-[#07070A] focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+          className="sr-only z-[60] rounded-full bg-accent-primary px-4 py-2 text-sm font-semibold text-bg-base focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
         >
           Skip to programme details
         </a>
@@ -47,7 +47,7 @@ export function AffiliatePage() {
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
               <div className="landing-grid absolute inset-0 opacity-40 [mask-image:radial-gradient(ellipse_75%_60%_at_50%_0%,#000_10%,transparent_100%)]" />
               <div className="absolute -top-48 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse,rgba(255,184,0,0.11),transparent_68%)] blur-2xl" />
-              <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-[#07070A]" />
+              <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-bg-base" />
             </div>
 
             <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-16 lg:py-20">
@@ -70,7 +70,7 @@ export function AffiliatePage() {
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <a
                   href={authenticated ? '/app' : '/login'}
-                  className="group inline-flex items-center justify-center gap-2 rounded-full bg-accent-primary px-6 py-3.5 text-sm font-semibold text-[#07070A] transition-all duration-300 hover:bg-accent-hover hover:shadow-[0_0_38px_-8px_rgba(255,184,0,0.65)]"
+                  className="group inline-flex items-center justify-center gap-2 rounded-full bg-accent-primary px-6 py-3.5 text-sm font-semibold text-bg-base transition-all duration-300 hover:bg-accent-hover hover:shadow-[0_0_38px_-8px_rgba(255,184,0,0.65)]"
                 >
                   {authenticated ? 'Open your affiliate dashboard' : 'Start inviting'}
                   <ArrowUpRight

@@ -277,7 +277,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({ expanded, onExpandedChange
     <div
       className={
         isExpanded
-          ? 'border-t border-white/10 bg-[#07070A]/70 px-4 py-4 md:px-6'
+          ? 'border-t border-white/10 bg-bg-base/70 px-4 py-4 md:px-6'
           : 'border-t border-border p-3 md:p-4'
       }
     >
@@ -320,7 +320,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({ expanded, onExpandedChange
             rows={1}
             placeholder={t('chat.placeholder')}
             disabled={isStreaming || noCredits}
-            className={`flex-1 resize-none overflow-y-auto rounded-xl border border-white/10 bg-[#0B0B0F] leading-relaxed text-text-primary outline-none transition-colors placeholder:text-text-tertiary focus:border-accent-primary/60 disabled:opacity-60 ${
+            className={`flex-1 resize-none overflow-y-auto rounded-xl border border-white/10 bg-[#111A2C] leading-relaxed text-text-primary outline-none transition-colors placeholder:text-text-tertiary focus:border-accent-primary/60 disabled:opacity-60 ${
               isExpanded
                 ? 'min-h-[60px] max-h-[200px] px-5 py-4 text-base'
                 : 'min-h-[48px] max-h-40 px-4 py-3 text-[15px]'
@@ -385,7 +385,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({ expanded, onExpandedChange
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) setExpanded(false);
       }}
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-[#07070A]/95 backdrop-blur-md md:p-8"
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-bg-base/95 backdrop-blur-md md:p-8"
     >
       <div className="flex h-[100dvh] w-full flex-col overflow-hidden border-0 bg-panel shadow-2xl md:h-[90vh] md:w-[90vw] md:max-w-6xl md:rounded-2xl md:border md:border-white/10">
         {content}

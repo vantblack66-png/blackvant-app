@@ -1,11 +1,11 @@
 /**
  * Skrin pemuatan berjenama — naga BV di tengah, aura emas halus,
- * latar hitam penuh (#07070A) supaya opening PWA terasa seperti app asli.
+ * latar Deep Midnight Slate (#0B1120) supaya opening PWA terasa seperti app asli.
  */
 export default function LoadingScreen() {
   return (
     <div
-      className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-[#07070A]"
+      className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-bg-base"
       role="status"
       aria-live="polite"
       aria-label="Initializing BlackVant"

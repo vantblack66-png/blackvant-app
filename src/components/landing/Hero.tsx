@@ -26,7 +26,7 @@ export function Hero() {
         <div className="landing-grid absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_75%_65%_at_55%_0%,#000_15%,transparent_100%)]" />
         <div className="absolute -top-56 right-[-12%] h-[620px] w-[620px] rounded-full bg-[radial-gradient(circle,rgba(255,184,0,0.17),transparent_66%)] blur-2xl" />
         <div className="absolute left-[-18%] top-1/3 h-[460px] w-[460px] rounded-full bg-[radial-gradient(circle,rgba(255,184,0,0.055),transparent_70%)] blur-3xl" />
-        <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-b from-transparent to-[#07070A]" />
+        <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-b from-transparent to-bg-base" />
       </div>
 
       <div className="mx-auto max-w-7xl px-5 pb-20 pt-16 sm:px-8 sm:pb-24 sm:pt-20 lg:pb-28 lg:pt-24">
@@ -67,7 +67,7 @@ export function Hero() {
             <motion.div variants={fadeUp} className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
               <a
                 href="#traction"
-                className="group inline-flex items-center justify-center gap-2 rounded-full bg-accent-primary px-6 py-3.5 text-sm font-semibold text-[#07070A] transition-all duration-300 hover:bg-accent-hover hover:shadow-[0_0_38px_-8px_rgba(255,184,0,0.65)]"
+                className="group inline-flex items-center justify-center gap-2 rounded-full bg-accent-primary px-6 py-3.5 text-sm font-semibold text-bg-base transition-all duration-300 hover:bg-accent-hover hover:shadow-[0_0_38px_-8px_rgba(255,184,0,0.65)]"
               >
                 {t('landing.hero.ctaPrimary')}
                 <ArrowUpRight

@@ -34,7 +34,7 @@ export const EconomicCalendar: React.FC = () => {
 
       {/* Bingkai iframe */}
       <div className="min-h-0 flex-1 p-2">
-        <div className="h-full w-full overflow-hidden rounded-lg border border-border bg-base">
+        <div className="h-full w-full overflow-hidden rounded-lg border border-border bg-bg-base">
           <iframe
             title={t('tabs.calendar')}
             src={WIDGET_SRC}

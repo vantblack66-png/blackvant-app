@@ -128,7 +128,7 @@ export function TechSecurity() {
               <ol className="space-y-4">
                 {PIPELINE.map((item) => (
                   <li key={item.step} className="relative flex gap-4">
-                    <span className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/[0.12] bg-[#0B0B10] text-white/60">
+                    <span className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/[0.12] bg-[#111A2C] text-white/60">
                       <item.icon size={14} strokeWidth={1.7} />
                     </span>
                     <div className="min-w-0 flex-1 rounded-xl border border-white/[0.06] bg-white/[0.02] px-4 py-3.5">
@@ -227,7 +227,7 @@ export function TechSecurity() {
               ))}
             </div>
 
-            <div className="relative mt-5 rounded-xl border border-white/[0.06] bg-[#0A0A0F]/60 px-4 py-3.5">
+            <div className="relative mt-5 rounded-xl border border-white/[0.06] bg-[#0E1626]/60 px-4 py-3.5">
               <p className="text-[9px] uppercase tracking-[0.18em] text-white/35">
                 {t('landing.tech.security.boundary')}
               </p>

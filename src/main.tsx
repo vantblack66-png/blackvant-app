@@ -24,12 +24,12 @@ function renderBootError(error: unknown): void {
   const wrapper = document.createElement('div');
   wrapper.setAttribute('role', 'alert');
   wrapper.style.cssText =
-    'min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#07070A;color:#F5F5F7;font-family:Inter,system-ui,sans-serif;text-align:center';
+    'min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#0B1120;color:#F5F5F7;font-family:Inter,system-ui,sans-serif;text-align:center';
   wrapper.innerHTML =
     '<div style="max-width:420px">' +
     '<h1 style="font-size:20px;font-weight:600;margin:0">Something went wrong</h1>' +
     '<p style="margin:10px 0 18px;color:rgba(245,245,247,.65);font-size:14px;line-height:1.6">The app could not start. Please reload the page.</p>' +
-    '<button type="button" id="bv-boot-reload" style="background:#FFB800;color:#07070A;border:0;border-radius:8px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer">Reload page</button>' +
+    '<button type="button" id="bv-boot-reload" style="background:#FFB800;color:#0B1120;border:0;border-radius:8px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer">Reload page</button>' +
     '</div>';
 
   rootElement.replaceChildren(wrapper);
