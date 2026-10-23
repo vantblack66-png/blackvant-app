@@ -38,6 +38,19 @@ function escapeXml(value) {
     .replace(/'/g, '&apos;');
 }
 
+/** Sama seperti `slugify()` dalam vite-plugins/blogManifest.ts. */
+function slugify(value) {
+  return value
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9\s-]/g, '')
+    .trim()
+    .replace(/[\s_]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
 function readPosts() {
   if (!fs.existsSync(BLOG_DIR)) return [];
 
@@ -48,8 +61,16 @@ function readPosts() {
       const source = fs.readFileSync(path.join(BLOG_DIR, entry.name), 'utf8');
       const dateMatch = source.match(/^date:\s*["']?(\d{4}-\d{2}-\d{2})["']?\s*$/m);
       const slugMatch = source.match(/^slug:\s*["']?([^"'\n]+)["']?\s*$/m);
+      const titleMatch = source.match(/^title:\s*["']?(.+?)["']?\s*$/m);
+      const rawSlug = (slugMatch?.[1] ?? '').trim();
+      const fallback = entry.name.replace(/\.md$/i, '');
+
       return {
-        slug: (slugMatch?.[1] ?? entry.name.replace(/\.md$/i, '')).trim(),
+        // Selaras dengan `readBlogManifest`: slug frontmatter yang sah menang,
+        // kemudian slugify(title), kemudian nama fail.
+        slug: /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(rawSlug)
+          ? rawSlug
+          : slugify(rawSlug || titleMatch?.[1] || fallback),
         date: dateMatch?.[1] ?? entry.name.slice(0, 10),
       };
     })
