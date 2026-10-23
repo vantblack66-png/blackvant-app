@@ -5,6 +5,23 @@ Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Fixed — K1/K2/K3: Kritikal kewangan (pra-marketing)
+- **K1 `bot_stop`** — harga exit daripada klien tidak lagi boleh mencetak kredit.
+  P&L positif dihadkan oleh `profiles.simulation_profit_credited` (500 kredit
+  seumur hidup), kerugian dikenakan penuh (maksimum modal), dan setiap settlement
+  direkod dalam `bot_settlements` (unik `user_id + bot_started_at`) supaya modal
+  tidak dipulangkan dua kali. Jumlah baris ledger = perubahan treasury.
+- **K2 Affiliate Dodo** — webhook Dodo kini memanggil
+  `apply_affiliate_rewards_provider('dodo', ...)` selepas `dodo_topup`, jadi
+  10% / 3% / 2% / 1% dibayar ke `settlement_vault` dan `profiles.has_topped_up`
+  ditetapkan. Logik dikongsi melalui `apply_affiliate_rewards_core`;
+  `apply_affiliate_rewards` (NOWPayments) kekal tanpa perubahan signature.
+- **K3 Alpha Vault** — `treasury_transfer` menolak semua pindahan keluar dari
+  `alpha_vault` (`transfer_not_allowed`, 42501 → HTTP 403). Hanya VANT Reserve
+  boleh menjadi sumber: `vant_reserve → core_node|alpha_vault`.
+- Ujian baharu: `phase19_bot_stop_hardening` (26), `phase20_affiliate_provider` (27),
+  `phase21_vault_transfer_block` (25); suite Dodo +4 kes webhook.
+
 ### Security — Alpha Vault Outflow Disabled
 - **Transfer form** — selecting `Alpha Vault` as the source no longer offers
   `VANT Reserve` (or any target); the amount and submit controls stay disabled.
@@ -14,8 +31,9 @@ Format berdasarkan [Keep a Changelog](https://keepachangelog.com/).
   an RPC, removing the frontend call path entirely.
 - **Copy** — form note now states: “Credits in Alpha Vault cannot be converted
   back to USD or VANT Reserve.”
-- **Backend follow-up** — `transfer_vault_to_reserve` / `treasury_transfer`
-  still permit this direction server-side and must be revoked separately.
+- **Backend follow-up** — selesai: `20261023120000_block_vault_to_reserve.sql`
+  menolak `alpha_vault → vant_reserve` dan `alpha_vault → core_node` dengan
+  `transfer_not_allowed` (errcode 42501 → HTTP 403).
 
 ### Changed — Affiliate Modal Institutional Redesign
 - **Tier list** — replaced bulky pyramid cards with a vertical, divider-based
