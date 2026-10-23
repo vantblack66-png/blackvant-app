@@ -188,7 +188,10 @@ export const LegalPage: React.FC<LegalPageProps> = ({ kind }) => {
         </div>
 
         <div className="mt-12 border-t border-white/5 pt-6 text-xs text-text-tertiary">
-          <p className="leading-relaxed">{t('landing.footer.disclaimer')}</p>
+          <p className="text-[11px] leading-relaxed text-white/50">
+            {t('landing.footer.independence')}
+          </p>
+          <p className="mt-4 leading-relaxed">{t('landing.footer.disclaimer')}</p>
         </div>
       </div>
     </div>
