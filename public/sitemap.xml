@@ -1,9 +1,16 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://blackvant.space/</loc>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-10-23</lastmod>
+    <changefreq>daily</changefreq>
     <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://blackvant.space/platform</loc>
+    <lastmod>2026-10-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://blackvant.space/about</loc>
@@ -11,10 +18,9 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://blackvant.space/blog</loc>
-    <lastmod>2026-10-23</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
+    <loc>https://blackvant.space/affiliate</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://blackvant.space/privacy</loc>
@@ -27,14 +33,44 @@
     <priority>0.3</priority>
   </url>
   <url>
+    <loc>https://blackvant.space/blog/2026-10-24-btc-gold-analysis</loc>
+    <lastmod>2026-10-24</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://blackvant.space/blog/2026-10-24-news-gold-slips-below-4-000-bitcoin-tests-81k-as-oil-su</loc>
     <lastmod>2026-10-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://blackvant.space/blog/2026-10-24-btc-gold-analysis</loc>
-    <lastmod>2026-10-24</lastmod>
+    <loc>https://blackvant.space/blog/2026-10-23-bitcoin-etf-flows-explained</loc>
+    <lastmod>2026-10-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://blackvant.space/blog/2026-10-22-gold-real-yields-dollar-framework</loc>
+    <lastmod>2026-10-22</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://blackvant.space/blog/2026-10-21-position-sizing-volatile-markets</loc>
+    <lastmod>2026-10-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://blackvant.space/blog/2026-10-20-central-bank-calendar-playbook</loc>
+    <lastmod>2026-10-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://blackvant.space/blog/2026-10-19-bitcoin-dominance-rotation</loc>
+    <lastmod>2026-10-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>

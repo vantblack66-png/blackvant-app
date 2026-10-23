@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { LandingPage } from './pages/LandingPage';
 import { AboutPage } from './pages/AboutPage';
+import { AffiliatePage } from './pages/AffiliatePage';
 import { BlogPage } from './pages/BlogPage';
 import { BlogPostPage } from './pages/BlogPostPage';
 import { DashboardPage } from './pages/DashboardPage';
@@ -31,13 +32,14 @@ function Redirect({ to }: { to: string }) {
 
 /**
  * Penghala ringkas:
- *   /        → LandingPage (awam)
- *   /blog    → BlogPage (awam)
+ *   /          → BlogPage "The Daily Signal" (awam)
  *   /blog/:slug → BlogPostPage (awam)
- *   /login   → AuthScreen
- *   /app     → DashboardPage (protected)
- *   /admin   → AdminPage (protected, role admin sahaja)
- *   lain-lain→ NotFoundScreen
+ *   /platform  → LandingPage (awam)
+ *   /affiliate → AffiliatePage (awam)
+ *   /login     → AuthScreen
+ *   /app       → DashboardPage (protected)
+ *   /admin     → AdminPage (protected, role admin sahaja)
+ *   lain-lain  → NotFoundScreen
  */
 function App() {
   const authStatus = useAuthStore((s) => s.status);
@@ -74,8 +76,13 @@ function App() {
     }
   }, [authStatus, path]);
 
-  // Awam — landing page
+  // Awam — homepage kini blog editorial "The Daily Signal"
   if (path === '/') {
+    return <BlogPage />;
+  }
+
+  // Awam — landing page lama (platform / investor pitch)
+  if (path === '/platform') {
     return <LandingPage />;
   }
 
@@ -84,9 +91,14 @@ function App() {
     return <AboutPage />;
   }
 
-  // Awam — blog editorial
+  // Awam — affiliate programme
+  if (path === '/affiliate') {
+    return <AffiliatePage />;
+  }
+
+  // Laluan blog lama dikekalkan sebagai lencongan ke homepage baharu.
   if (path === '/blog') {
-    return <BlogPage />;
+    return <Redirect to="/" />;
   }
 
   const blogPostMatch = path.match(/^\/blog\/([^/]+)$/);

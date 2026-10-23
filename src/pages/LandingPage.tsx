@@ -23,7 +23,7 @@ export const LandingPage: React.FC = () => {
   useSeo({
     title: t('landing.seo.title'),
     description: t('landing.seo.description'),
-    path: '/',
+    path: '/platform',
   });
 
   return (

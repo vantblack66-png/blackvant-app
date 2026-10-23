@@ -5,13 +5,10 @@ import { useAuthStore } from '../../store/useAuthStore';
 import { useLangStore } from '../../store/useLangStore';
 
 const NAV_LINKS = [
-  { labelKey: 'landing.nav.platform', href: '/#platform' },
-  { labelKey: 'landing.nav.traction', href: '/#traction' },
-  { labelKey: 'landing.nav.technology', href: '/#technology' },
-  { labelKey: 'landing.nav.affiliate', href: '/#affiliate' },
-  { labelKey: 'landing.nav.investors', href: '/#investor' },
-  { labelKey: 'landing.nav.blog', href: '/blog' },
+  { labelKey: 'landing.nav.platform', href: '/platform' },
+  { labelKey: 'landing.nav.blog', href: '/' },
   { labelKey: 'landing.nav.about', href: '/about' },
+  { labelKey: 'landing.nav.affiliate', href: '/affiliate' },
 ];
 
 export function LandingNav() {
@@ -24,8 +21,12 @@ export function LandingNav() {
       ? ''
       : (window.location.pathname.replace(/\/+$/, '') || '/');
 
-  const isActive = (href: string) =>
-    href === '/blog' ? currentPath === '/blog' || currentPath.startsWith('/blog/') : currentPath === href;
+  const isActive = (href: string) => {
+    if (href === '/') {
+      return currentPath === '/' || currentPath.startsWith('/blog/');
+    }
+    return currentPath === href;
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16);
@@ -96,10 +97,10 @@ export function LandingNav() {
             </a>
           )}
           <a
-            href={authenticated ? '/app' : '/login'}
+            href="/app"
             className="group hidden items-center gap-1.5 rounded-full bg-accent-primary px-4 py-2 text-[12px] font-semibold text-[#07070A] transition-all duration-300 hover:bg-accent-hover hover:shadow-[0_0_30px_-6px_rgba(255,184,0,0.55)] sm:text-[13px] md:inline-flex"
           >
-            {authenticated ? t('landing.nav.openTerminal') : t('landing.nav.launchTerminal')}
+            {t('landing.nav.launchTerminal')}
             <ArrowUpRight
               size={14}
               strokeWidth={2.2}
@@ -146,11 +147,11 @@ export function LandingNav() {
                 </a>
               ))}
               <a
-                href={authenticated ? '/app' : '/login'}
+                href="/app"
                 onClick={() => setOpen(false)}
                 className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-full bg-accent-primary px-4 py-3 text-sm font-semibold text-[#07070A]"
               >
-                {authenticated ? t('landing.nav.openTerminal') : t('landing.nav.launchTerminal')}
+                {t('landing.nav.launchTerminal')}
                 <ArrowUpRight size={15} strokeWidth={2.2} />
               </a>
               {!authenticated && (

@@ -4,15 +4,16 @@ import { useLangStore } from '../../store/useLangStore';
 const YEAR = new Date().getFullYear();
 
 const PRODUCT_LINKS = [
-  { labelKey: 'landing.footer.links.platform', href: '/#platform' },
-  { labelKey: 'landing.footer.links.traction', href: '/#traction' },
-  { labelKey: 'landing.footer.links.technology', href: '/#technology' },
-  { labelKey: 'landing.footer.links.investors', href: '/#investor' },
+  { labelKey: 'landing.footer.links.platform', href: '/platform#platform' },
+  { labelKey: 'landing.footer.links.traction', href: '/platform#traction' },
+  { labelKey: 'landing.footer.links.technology', href: '/platform#technology' },
+  { labelKey: 'landing.footer.links.investors', href: '/platform#investor' },
 ];
 
 const COMPANY_LINKS = [
   { labelKey: 'landing.footer.links.aboutUs', href: '/about' },
-  { labelKey: 'landing.footer.links.blog', href: '/blog' },
+  { labelKey: 'landing.footer.links.blog', href: '/' },
+  { labelKey: 'landing.nav.affiliate', href: '/affiliate' },
   {
     labelKey: 'landing.footer.links.requestDemo',
     href: 'mailto:support@blackvant.space?subject=BlackVant%20demo%20request',

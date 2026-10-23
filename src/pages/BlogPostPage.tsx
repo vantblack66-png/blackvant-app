@@ -191,7 +191,7 @@ export function BlogPostPage({ slug }: BlogPostPageProps) {
   }, [post, articleUrl]);
 
   useSeo({
-    title: post ? `${post.title} — BlackVant Markets` : 'BlackVant — Article not found',
+    title: post ? `${post.title} — The Daily Signal` : 'BlackVant — Article not found',
     description: post?.description ?? 'The briefing you are looking for is not available.',
     path: `/blog/${slug}`,
     type: 'article',
@@ -232,11 +232,7 @@ export function BlogPostPage({ slug }: BlogPostPageProps) {
                 className="flex flex-wrap items-center gap-1.5 text-[9px] uppercase tracking-[0.16em] text-white/35"
               >
                 <a href="/" className="transition-colors hover:text-white/65">
-                  BlackVant
-                </a>
-                <ChevronRight size={10} className="text-white/20" aria-hidden="true" />
-                <a href="/blog" className="transition-colors hover:text-white/65">
-                  Markets
+                  The Daily Signal
                 </a>
                 <ChevronRight size={10} className="text-white/20" aria-hidden="true" />
                 <span className="text-accent-primary">{categoryFor(post.tags)}</span>
@@ -324,7 +320,7 @@ export function BlogPostPage({ slug }: BlogPostPageProps) {
                         Try again
                       </button>
                       <a
-                        href="/blog"
+                        href="/"
                         className="rounded-full border border-white/15 px-4 py-2 text-[11px] font-medium text-white/70 transition-colors hover:bg-white/[0.05]"
                       >
                         All briefings
@@ -369,7 +365,7 @@ export function BlogPostPage({ slug }: BlogPostPageProps) {
 
                     <div className="mt-8">
                       <a
-                        href="/blog"
+                        href="/"
                         className="group inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/45 transition-colors hover:text-accent-primary"
                       >
                         <ArrowLeft

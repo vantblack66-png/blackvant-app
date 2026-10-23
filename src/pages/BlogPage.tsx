@@ -48,8 +48,10 @@ function CategoryPill({ children }: { children: ReactNode }) {
 const today = new Date().toISOString().slice(0, 10);
 
 /**
- * Indeks editorial `/blog` — susun atur akhbar kewangan:
- * masthead, lead story, senarai briefing terkini dan topik pasaran.
+ * Homepage `/` — "The Daily Signal", portal berita kewangan BlackVant.
+ *
+ * Susun atur akhbar kewangan: masthead, lead story, briefing terkini,
+ * arkib topik dan CTA ke terminal. Laluan `/blog` lama dilencongkan ke sini.
  */
 export function BlogPage() {
   const posts = getAllPosts();
@@ -58,18 +60,18 @@ export function BlogPage() {
   const tags = getBlogTags();
 
   useSeo({
-    title: 'BlackVant Markets — Crypto, Gold & Macro Briefings',
+    title: 'The Daily Signal — Crypto, Gold & Macro Briefings | BlackVant',
     description:
-      'Independent daily market briefings on Bitcoin, gold and global macro. Clear analysis, verified price context and risk-first commentary from BlackVant.',
-    path: '/blog',
+      'BlackVant Daily Signal - AI-powered market news. Daily crypto, gold and macro briefings with verified price context and risk-first analysis.',
+    path: '/',
     type: 'website',
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'Blog',
-      name: 'BlackVant Markets',
+      name: 'The Daily Signal',
       description:
         'Daily crypto, gold and macro briefings from BlackVant Research.',
-      url: 'https://blackvant.space/blog',
+      url: 'https://blackvant.space/',
       publisher: {
         '@type': 'Organization',
         name: 'BlackVant',
@@ -106,11 +108,11 @@ export function BlogPage() {
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] py-3.5 text-[9px] font-medium uppercase tracking-[0.22em] text-white/40">
                 <span className="inline-flex items-center gap-2 text-white/60">
                   <Radio size={11} className="text-accent-primary" />
-                  BlackVant Markets
+                  The Daily Signal
                 </span>
                 <span className="hidden items-center gap-2 sm:inline-flex">
                   <span className="h-1 w-1 rounded-full bg-accent-primary" aria-hidden="true" />
-                  Independent market intelligence
+                  Independent market intelligence · by BlackVant Research
                 </span>
                 <time dateTime={today} className="font-mono tracking-[0.16em] text-white/35">
                   {formatBlogDateCompact(today)}
@@ -129,7 +131,7 @@ export function BlogPage() {
                     className="flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.28em] text-accent-primary"
                   >
                     <span className="h-px w-7 bg-accent-primary/60" aria-hidden="true" />
-                    The daily signal
+                    The Daily Signal · BlackVant Research
                   </motion.p>
 
                   <motion.h1
