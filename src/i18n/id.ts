@@ -368,26 +368,6 @@ export const id = {
         simulation: 'Simulasi',
         real: 'Real Trading (API)'
       },
-      premium: {
-        badge: 'Fitur Premium',
-        title: 'Real Auto-Trade',
-        description: 'Hubungkan akun Binance Anda sendiri dan biarkan Alpha Vault trading dengan modal nyata.',
-        price: '$19',
-        perMonth: '/bulan',
-        benefit1: 'Akun Binance milik Anda, dana tetap di exchange',
-        benefit2: 'Real P&L langsung dari pasar',
-        benefit3: 'Stop & Withdraw Profits kapan saja',
-        subscribe: 'Subscribe Now',
-        working: 'Membuka checkout...',
-        note: 'Checkout aman. Batalkan kapan saja.',
-        alreadyPaid: 'Sudah bayar?',
-        refresh: 'Perbarui status',
-        status: 'Status langganan',
-        active: 'Premium aktif',
-        inactive: 'Belum langgan',
-        activeUntil: 'Aktif hingga {{date}}',
-        checkout_unavailable: 'Checkout belum tersedia. Coba lagi nanti.'
-      },
       connect: {
         title: 'Hubungkan exchange',
         subtitle: 'Gunakan API key Binance dengan izin Spot Trading. Withdrawal harus tetap nonaktif.',
@@ -407,10 +387,13 @@ export const id = {
         connected: 'Terhubung ke Binance (Hanya Baca/Dagang)',
         connectedAt: 'Terhubung {{date}}',
         disconnect: 'Putuskan',
+        refresh: 'Perbarui status',
         balance: 'Saldo Alpha Vault',
         fee: 'Biaya per trade',
-        feeValue: '5 Kredit',
-        feeNote: '5 kredit dikenakan untuk setiap trade nyata.',
+        feeValue: '30 Kredit',
+        feeNote: '30 kredit dikenakan untuk setiap trade nyata. Tiada langganan.',
+        payPerTrade: 'Biaya per trade: {{value}} kredit. Bayar mengikut penggunaan.',
+        payPerTradeNote: 'Tiada langganan bulanan. Kredit hanya ditolak apabila trade nyata dilaksanakan.',
         noBalance: 'Pindahkan kredit ke Alpha Vault dari Treasury terlebih dahulu.'
       },
       dashboard: {
@@ -466,7 +449,6 @@ export const id = {
         not_connected: 'Hubungkan exchange terlebih dahulu.',
         backend_unavailable: 'Backend trading belum dikonfigurasi.',
         network: 'Tidak ada koneksi. Coba lagi.',
-        checkout_unavailable: 'Checkout belum tersedia. Coba lagi nanti.',
         unknown: 'Terjadi kesalahan tak terduga. Coba lagi.'
       }
     },

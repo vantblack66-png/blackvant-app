@@ -12,7 +12,6 @@ import {
   disconnectExchange,
   fetchAutoTradeStatus,
   fetchOpenPositions,
-  getRealTradingEntitlement,
   REAL_TRADE_FEE_CREDITS,
   settleRealTrade,
   type AutoTradePosition,
@@ -22,13 +21,11 @@ import {
   type RealTradePosition,
   type RealTradeSettlement,
   type RealTradingErrorCode,
-  type RealTradingEntitlement,
 } from '../services/realTradingService';
 import type { AssetSymbol } from '../types/market';
 import type { BotStrategy } from './useActiveBot';
 
 interface UseRealTradingResult {
-  entitlement: RealTradingEntitlement;
   status: AutoTradeStatus | null;
   statusLoading: boolean;
   refreshing: boolean;
@@ -93,32 +90,6 @@ export function useRealTrading(): UseRealTradingResult {
     }
     void refreshAll();
   }, [authUser, refreshAll]);
-
-  // Selepas kembali dari checkout, webhook mungkin sudah aktifkan langganan.
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const premium = new URLSearchParams(window.location.search).get('premium');
-    if (premium === 'success') void refreshAll();
-  }, [refreshAll]);
-
-  const metadataEntitlement = useMemo(() => getRealTradingEntitlement(authUser), [authUser]);
-
-  const entitlement = useMemo<RealTradingEntitlement>(() => {
-    if (status) {
-      const until = status.subscriptionExpiresAt;
-      const untilMs = until ? Date.parse(until) : Number.NaN;
-      // `hasAccess` ialah sumber utama; semak expiry sebagai fallback supaya
-      // pelanggan yang flag profilnya belum dikemas kini tidak terperangkap
-      // di sebalik paywall.
-      const active = status.hasAccess || (Number.isFinite(untilMs) && untilMs > Date.now());
-      return {
-        active,
-        until,
-        preview: metadataEntitlement.preview,
-      };
-    }
-    return metadataEntitlement;
-  }, [status, metadataEntitlement]);
 
   const remoteConnection = useMemo<ExchangeConnection | null>(() => {
     if (!status?.keyConnected) return null;
@@ -210,7 +181,6 @@ export function useRealTrading(): UseRealTradingResult {
   );
 
   return {
-    entitlement,
     status,
     statusLoading,
     refreshing,

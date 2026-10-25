@@ -417,26 +417,6 @@ const en = {
         simulation: 'Simulation',
         real: 'Real Trading (API)'
       },
-      premium: {
-        badge: 'Premium Feature',
-        title: 'Real Auto-Trade',
-        description: 'Connect your own Binance account and let Alpha Vault trade with real capital.',
-        price: '$19',
-        perMonth: '/month',
-        benefit1: 'Your own Binance account, your funds stay on the exchange',
-        benefit2: 'Real P&L straight from the live market',
-        benefit3: 'Stop & Withdraw Profits at any time',
-        subscribe: 'Subscribe Now',
-        working: 'Opening checkout...',
-        note: 'Secure checkout. Cancel anytime.',
-        alreadyPaid: 'Already paid?',
-        refresh: 'Refresh status',
-        status: 'Subscription status',
-        active: 'Premium active',
-        inactive: 'Not subscribed',
-        activeUntil: 'Active until {{date}}',
-        checkout_unavailable: 'Checkout is not available yet. Please try again later.'
-      },
       connect: {
         title: 'Connect your exchange',
         subtitle: 'Use a Binance API key with Spot Trading enabled. Withdrawals must stay disabled.',
@@ -456,10 +436,13 @@ const en = {
         connected: 'Connected to Binance (Read/Trade Only)',
         connectedAt: 'Connected {{date}}',
         disconnect: 'Disconnect',
+        refresh: 'Refresh status',
         balance: 'Alpha Vault balance',
         fee: 'Cost per trade',
-        feeValue: '5 credits',
-        feeNote: '5 credits are charged for every real trade.',
+        feeValue: '30 credits',
+        feeNote: '30 credits are charged for every real trade. No subscription required.',
+        payPerTrade: 'Cost per trade: {{value}} credits. Pay as you go.',
+        payPerTradeNote: 'No monthly subscription. Credits are deducted only when a real trade is executed.',
         noBalance: 'Move credits into Alpha Vault from Treasury first.'
       },
       dashboard: {
@@ -527,7 +510,6 @@ const en = {
         not_connected: 'Connect your exchange first.',
         backend_unavailable: 'Trading backend is not configured.',
         network: 'No connection. Try again.',
-        checkout_unavailable: 'Checkout is not available yet. Please try again later.',
         unknown: 'Unexpected error. Try again.'
       }
     },

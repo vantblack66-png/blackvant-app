@@ -157,21 +157,15 @@ Secrets yang diperlukan (GitHub → Settings → Secrets and variables → Actio
   Kerugian dikenakan penuh dan tidak boleh melebihi modal.
 - Harga entry/exit: Binance REST; P&L live: WebSocket sedia ada.
 - Halaman `/alpha-vault` (protected). Tab **Simulation** tidak menghantar pesanan sebenar.
-- Tab **Real Trading (API)** ialah langganan **$19/bulan**:
+- Tab **Real Trading (API)** menggunakan model **Pay-Per-Trade** (tiada langganan):
   - API Binance mesti hanya mempunyai **Spot Trading** — **jangan aktifkan Withdrawal**.
-  - Kos **5 kredit per trade**; baki Alpha Vault dipaparkan sebelum mula.
+  - Kos **30 kredit per trade**; baki Alpha Vault dipaparkan sebelum mula.
+  - Sambungan exchange dibuka terus selepas kunci API dimasukkan — tiada paywall.
   - `VITE_REAL_TRADING_API_URL` — backend trading selamat (kosong = mod preview).
     Kontrak frontend: `POST /keys` (simpan kunci), `DELETE /keys` (putus),
     `POST /positions/:id/close` (jual + tutup posisi).
-  - `VITE_REAL_TRADING_CHECKOUT_URL` — pautan checkout pilihan; jika kosong,
-    frontend memanggil `POST /api/subscription/checkout`. Endpoint menggunakan
-    Dodo recurring jika `DODO_SUBSCRIPTION_PRODUCT_ID` diset, atau invoice
-    NOWPayments $19/30 hari sebagai fallback. Kontrak: [`SUBSCRIPTION.md`](SUBSCRIPTION.md).
-  - Webhook Dodo/NOWPayments memanggil `activate_auto_trade_subscription`
-    (30 hari, idempotent per `payment_id`) dan menetapkan
-    `profiles.has_auto_trade_access = true`, `subscription_expires_at`.
   - UI membaca `get_auto_trade_status()` dan `auto_trade_positions` (RLS) untuk
-    status langganan, kunci Binance, Real P&L, dan posisi terbuka.
+    status kunci Binance, Real P&L, dan posisi terbuka.
   - Backend penuh (migrasi + Worker + kontrak API + deployment) didokumenkan dalam
     [`AUTOTRADE.md`](AUTOTRADE.md). Ringkasnya:
     - `POST /keys` menyulitkan API key dengan **AES-256-GCM** sebelum simpan;

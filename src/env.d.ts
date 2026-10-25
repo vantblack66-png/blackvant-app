@@ -13,8 +13,6 @@ interface ImportMetaEnv {
   readonly VITE_HERMES_API_URL?: string;
   /** Base URL backend trading selamat (opsional — kosong = mod preview) */
   readonly VITE_REAL_TRADING_API_URL?: string;
-  /** Pautan checkout langganan Real Trading $19/bulan (opsional) */
-  readonly VITE_REAL_TRADING_CHECKOUT_URL?: string;
   /** Base URL proxy Forex (opsional — kosong = same-origin `/api/forex`) */
   readonly VITE_FOREX_API_URL?: string;
   /** Had kredit Twelve Data per minit (opsional — lalai 8) */

@@ -2,20 +2,15 @@
  * Servis Real Trading (Hybrid Model).
  *
  * Frontend hanya memegang kontrak UI. Bila `VITE_REAL_TRADING_API_URL`
- * dikonfigurasi, kelayakan dan sambungan exchange disemak melalui backend
- * trading yang selamat. Tanpanya, sambungan kekal dalam memori tab ini
+ * dikonfigurasi, sambungan exchange disemak melalui backend trading yang selamat. Tanpanya, sambungan kekal dalam memori tab ini
  * (preview) — kunci API tidak pernah disimpan di localStorage.
  */
 
-import type { User } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
-import { createSubscriptionCheckout, createSubscriptionInvoice } from './paymentService';
 import type { AssetSymbol } from '../types/market';
 import type { BotStrategy } from '../hooks/useActiveBot';
 
-export const REAL_TRADING_PRICE_USD = 19;
-export const REAL_TRADE_FEE_CREDITS = 5;
-export const REAL_TRADING_PLAN_ID = 'real-trading';
+export const REAL_TRADE_FEE_CREDITS = 30;
 
 /**
  * Backend auto-trade production. Boleh ditindih dengan
@@ -46,13 +41,6 @@ export type RealTradingErrorCode =
   | 'network'
   | 'unknown';
 
-export interface RealTradingEntitlement {
-  active: boolean;
-  until: string | null;
-  /** true apabila akses dibuka melalui `?preview=real` dalam mod dev */
-  preview: boolean;
-}
-
 export interface ExchangeConnection {
   exchange: 'binance';
   apiKeyMasked: string;
@@ -78,8 +66,6 @@ export interface RealTradeSettlement {
 }
 
 export interface AutoTradeStatus {
-  hasAccess: boolean;
-  subscriptionExpiresAt: string | null;
   keyConnected: boolean;
   keyHint: string | null;
   keyFingerprint: string | null;
@@ -123,85 +109,6 @@ export interface ClosePositionResult {
   closedAt: string | null;
 }
 
-type Metadata = Record<string, unknown>;
-
-function readMetadataDate(meta: Metadata | undefined, keys: string[]): string | null {
-  if (!meta) return null;
-  for (const key of keys) {
-    const raw = meta[key];
-    if (typeof raw === 'string') {
-      const time = Date.parse(raw);
-      if (Number.isFinite(time)) return new Date(time).toISOString();
-    }
-  }
-  return null;
-}
-
-function readMetadataFlag(meta: Metadata | undefined, keys: string[]): boolean {
-  if (!meta) return false;
-  return keys.some((key) => meta[key] === true);
-}
-
-function isDevPreview(): boolean {
-  if (!import.meta.env.DEV || typeof window === 'undefined') return false;
-  return new URLSearchParams(window.location.search).get('preview') === 'real';
-}
-
-/**
- * Kelayakan Real Trading dibaca daripada Supabase Auth metadata.
- * Backend pembayaran menulis `app_metadata.real_trading_until` selepas
- * pembayaran $19 disahkan (webhook NOWPayments).
- */
-export function getRealTradingEntitlement(user: User | null): RealTradingEntitlement {
-  if (isDevPreview()) return { active: true, until: null, preview: true };
-  if (!user) return { active: false, until: null, preview: false };
-
-  const sources = [user.app_metadata, user.user_metadata];
-  const untilKeys = ['real_trading_until', 'premium_until', 'subscription_until'];
-  const flagKeys = ['real_trading', 'premium', 'real_trading_active'];
-
-  for (const meta of sources) {
-    const until = readMetadataDate(meta, untilKeys);
-    if (until) {
-      return { active: Date.parse(until) > Date.now(), until, preview: false };
-    }
-    if (readMetadataFlag(meta, flagKeys)) {
-      return { active: true, until: null, preview: false };
-    }
-    if (meta?.subscription_tier === REAL_TRADING_PLAN_ID) {
-      return { active: true, until: null, preview: false };
-    }
-  }
-
-  return { active: false, until: null, preview: false };
-}
-
-/** Pautan checkout: env override dahulu, kemudian invoice Worker. */
-export async function getSubscriptionCheckoutUrl(
-  userId: string | null,
-): Promise<{ url?: string; error?: string }> {
-  const override = import.meta.env.VITE_REAL_TRADING_CHECKOUT_URL;
-  if (override) {
-    try {
-      const url = new URL(override, window.location.origin);
-      url.searchParams.set('plan', REAL_TRADING_PLAN_ID);
-      url.searchParams.set('price', String(REAL_TRADING_PRICE_USD));
-      if (userId) url.searchParams.set('client_reference_id', userId);
-      return { url: url.toString() };
-    } catch {
-      return { error: 'checkout_unavailable' };
-    }
-  }
-
-  const checkout = await createSubscriptionCheckout();
-  if (checkout.checkout_url) return { url: checkout.checkout_url };
-
-  // Fallback semasa rollout: Worker lama masih menyokong invoice `premium`.
-  const invoice = await createSubscriptionInvoice();
-  if (invoice.invoice_url) return { url: invoice.invoice_url };
-  return { error: checkout.error ?? invoice.error ?? 'checkout_unavailable' };
-}
-
 function isValidBinanceKey(value: string): boolean {
   return /^[A-Za-z0-9]{16,128}$/.test(value);
 }
@@ -239,11 +146,6 @@ export async function fetchAutoTradeStatus(): Promise<AutoTradeStatus | null> {
   const permissions = pick('out_key_permissions', 'key_permissions');
 
   return {
-    hasAccess: Boolean(pick('out_has_access', 'has_access')),
-    subscriptionExpiresAt:
-      typeof pick('out_subscription_expires_at', 'subscription_expires_at') === 'string'
-        ? String(pick('out_subscription_expires_at', 'subscription_expires_at'))
-        : null,
     keyConnected: Boolean(pick('out_key_connected', 'key_connected')),
     keyHint: typeof pick('out_key_hint', 'key_hint') === 'string' ? String(pick('out_key_hint', 'key_hint')) : null,
     keyFingerprint:
