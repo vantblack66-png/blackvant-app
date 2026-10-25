@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRightLeft,
+  ArrowUpRight,
   Coins,
   History,
   Landmark,
@@ -15,6 +16,8 @@ import type { LedgerRow, TreasuryErrorCode, TreasuryRow, WalletKey } from '../ho
 import { formatCredits, formatCurrency } from '../utils/format';
 import { AppHeader } from '../components/AppHeader';
 import { TopUpModal } from '../components/TopUpModal';
+import { WithdrawModal } from '../components/WithdrawModal';
+import { MIN_WITHDRAWAL_USD } from '../services/withdrawalService';
 
 interface Message {
   kind: 'ok' | 'error';
@@ -74,6 +77,7 @@ export const TreasuryPage: React.FC = () => {
   const [message, setMessage] = useState<Message | null>(null);
   const [toast, setToast] = useState<{ id: number; message: string } | null>(null);
   const [topupOpen, setTopupOpen] = useState(false);
+  const [withdrawOpen, setWithdrawOpen] = useState(false);
   const formRef = useRef<HTMLDivElement>(null);
 
   const topupStatus = useMemo(
@@ -341,9 +345,25 @@ export const TreasuryPage: React.FC = () => {
                         </p>
                       )}
                       {wallet.key === 'settlement_vault' && (
-                        <p className="text-[10px] leading-snug text-text-tertiary">
-                          {t('treasury.wallets.settlement_vault.note')}
-                        </p>
+                        <div className="space-y-1.5">
+                          <p className="text-[10px] leading-snug text-text-tertiary">
+                            {t('treasury.wallets.settlement_vault.note')}
+                          </p>
+                          <button
+                            type="button"
+                            disabled={balance < MIN_WITHDRAWAL_USD}
+                            onClick={() => setWithdrawOpen(true)}
+                            className="flex w-full items-center justify-center gap-1.5 rounded-md border border-accent-primary/40 bg-accent-primary/10 px-2 py-1.5 text-[10px] font-semibold text-accent-primary transition-colors hover:bg-accent-primary/15 disabled:cursor-not-allowed disabled:opacity-40"
+                          >
+                            <ArrowUpRight size={11} strokeWidth={2} />
+                            {t('treasury.withdrawal.cta')}
+                          </button>
+                          <p className="text-[10px] leading-snug text-text-tertiary">
+                            {balance < MIN_WITHDRAWAL_USD
+                              ? t('treasury.withdrawal.minNote')
+                              : t('treasury.withdrawal.cardNote')}
+                          </p>
+                        </div>
                       )}
                       {wallet.key === 'alpha_vault' && (
                         <div className="space-y-1.5">
@@ -651,6 +671,12 @@ export const TreasuryPage: React.FC = () => {
       )}
 
       <TopUpModal open={topupOpen} onClose={() => setTopupOpen(false)} />
+      <WithdrawModal
+        open={withdrawOpen}
+        available={treasury?.settlement_vault ?? 0}
+        onClose={() => setWithdrawOpen(false)}
+        onSubmitted={refresh}
+      />
     </div>
   );
 };

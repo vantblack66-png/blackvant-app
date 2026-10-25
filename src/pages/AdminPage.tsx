@@ -1,8 +1,9 @@
-import React, { useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
   CheckCircle2,
+  Clock,
   Coins,
   Crown,
   Database,
@@ -11,6 +12,7 @@ import {
   Loader2,
   LockKeyhole,
   Plus,
+  RefreshCw,
   Search,
   ShieldCheck,
   TrendingUp,
@@ -32,6 +34,16 @@ import type {
   AdminUser,
   AdminWalletKey,
 } from '../services/adminService';
+import {
+  WithdrawalApiError,
+  isWithdrawalApiConfigured,
+  listWithdrawals,
+  markWithdrawalPaid,
+} from '../services/withdrawalService';
+import type {
+  WithdrawalRequest,
+  WithdrawalStatus,
+} from '../services/withdrawalService';
 import { formatCredits, formatCurrency } from '../utils/format';
 
 const WALLETS: ReadonlyArray<{
@@ -112,10 +124,399 @@ function AccessDenied({ disabled }: { disabled: boolean }) {
 }
 
 /* -------------------------------------------------------------------------- */
+/* Withdrawals                                                                 */
+/* -------------------------------------------------------------------------- */
+
+type AdminTab = 'members' | 'withdrawals';
+type WithdrawalFilter = 'pending' | 'paid' | 'all';
+
+const STATUS_META: Record<
+  WithdrawalStatus,
+  { label: string; className: string; icon: React.ReactNode }
+> = {
+  pending: {
+    label: 'Pending',
+    className: 'border-accent-primary/30 bg-accent-primary/10 text-accent-primary',
+    icon: <Clock size={11} />,
+  },
+  paid: {
+    label: 'Paid',
+    className: 'border-up/30 bg-up/10 text-up',
+    icon: <CheckCircle2 size={11} />,
+  },
+  rejected: {
+    label: 'Rejected',
+    className: 'border-down/30 bg-down/10 text-down',
+    icon: <AlertCircle size={11} />,
+  },
+};
+
+function formatDateTime(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '—';
+  return date.toLocaleString('en-US', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+function withdrawError(error: unknown, action: 'load' | 'mark'): string {
+  if (error instanceof WithdrawalApiError) {
+    if (error.status === 401) return 'Session expired. Sign in again to continue.';
+    if (error.status === 403) return 'Admin access only.';
+    if (error.code === 'withdrawal_not_found') {
+      return 'Request not found. Refresh the queue.';
+    }
+    if (error.code === 'invalid_status' || error.code === 'already_processed') {
+      return 'This request can no longer be marked as paid. Refresh the queue.';
+    }
+    return error.message;
+  }
+  if (error instanceof TypeError) {
+    return action === 'mark'
+      ? 'Connection interrupted. The payout may already be marked — refresh before retrying.'
+      : 'Could not reach the withdrawal service. Try again.';
+  }
+  return action === 'mark' ? 'Could not mark the payout as paid.' : 'Could not load withdrawals.';
+}
+
+const AdminTabs: React.FC<{
+  active: AdminTab;
+  onChange: (tab: AdminTab) => void;
+}> = ({ active, onChange }) => {
+  const tabs: ReadonlyArray<{ id: AdminTab; label: string; icon: React.ReactNode }> = [
+    { id: 'members', label: 'Member Search', icon: <Search size={14} /> },
+    { id: 'withdrawals', label: 'Withdrawals', icon: <Landmark size={14} /> },
+  ];
+
+  return (
+    <div
+      role="tablist"
+      aria-label="Admin sections"
+      className="mt-7 flex flex-wrap gap-2 rounded-xl border border-white/10 bg-white/[0.02] p-1.5"
+    >
+      {tabs.map((tab) => {
+        const selected = tab.id === active;
+        return (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={selected}
+            onClick={() => onChange(tab.id)}
+            className={
+              'inline-flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-xs font-semibold transition-colors sm:flex-none ' +
+              (selected
+                ? 'bg-accent-primary text-ink'
+                : 'text-text-secondary hover:bg-white/[0.04] hover:text-text-primary')
+            }
+          >
+            {tab.icon}
+            {tab.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+};
+
+const WithdrawalsPanel: React.FC = () => {
+  const [items, setItems] = useState<WithdrawalRequest[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [filter, setFilter] = useState<WithdrawalFilter>('pending');
+  const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [payingId, setPayingId] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      setItems(await listWithdrawals());
+    } catch (caught) {
+      setError(withdrawError(caught, 'load'));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const handleMarkPaid = async (id: string) => {
+    if (payingId) return;
+    setPayingId(id);
+    setError(null);
+
+    try {
+      const updated = await markWithdrawalPaid(id);
+      setItems((current) => current.map((row) => (row.id === id ? updated : row)));
+      setConfirmId(null);
+    } catch (caught) {
+      setError(withdrawError(caught, 'mark'));
+    } finally {
+      setPayingId(null);
+    }
+  };
+
+  const pendingRows = items.filter((row) => row.status === 'pending');
+  const paidRows = items.filter((row) => row.status === 'paid');
+  const pendingTotal = pendingRows.reduce((total, row) => total + row.amount, 0);
+  const paidTotal = paidRows.reduce((total, row) => total + row.amount, 0);
+
+  const filtered = items.filter((row) => filter === 'all' || row.status === filter);
+
+  const filters: ReadonlyArray<{ id: WithdrawalFilter; label: string; count: number }> = [
+    { id: 'pending', label: 'Pending', count: pendingRows.length },
+    { id: 'paid', label: 'Paid', count: paidRows.length },
+    { id: 'all', label: 'All', count: items.length },
+  ];
+
+  return (
+    <section className="mt-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.3em] text-accent-primary">
+            <span className="h-1.5 w-1.5 rounded-full bg-accent-primary animate-pulse-soft" />
+            Settlement Vault · Payouts
+          </p>
+          <h2 className="mt-2 font-display text-2xl text-text-primary">Withdrawal Requests</h2>
+          <p className="mt-1 max-w-xl text-sm leading-relaxed text-text-secondary">
+            Affiliate commission cash-outs waiting for payout. Mark a request as paid only
+            after the USDT, USDC or bank transfer is confirmed.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className={
+              'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.14em] ' +
+              (isWithdrawalApiConfigured
+                ? 'border-up/30 bg-up/10 text-up'
+                : 'border-accent-primary/25 bg-accent-primary/[0.07] text-accent-primary')
+            }
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-current animate-pulse-soft" />
+            {isWithdrawalApiConfigured ? 'Hermes live' : 'Mock data'}
+          </span>
+          <button
+            type="button"
+            onClick={() => void load()}
+            disabled={loading}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-[11px] font-medium text-text-secondary transition-colors hover:border-accent-primary/30 hover:text-accent-primary disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
+            Refresh
+          </button>
+        </div>
+      </div>
+
+      <div className="mt-5 grid gap-3 sm:grid-cols-3">
+        <div className="rounded-xl border border-accent-primary/25 bg-accent-primary/[0.05] p-4">
+          <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-text-secondary">
+            <Clock size={13} className="text-accent-primary" />
+            Pending requests
+          </div>
+          <p className="mt-2 font-mono text-2xl tabular-nums text-text-primary">
+            {pendingRows.length}
+          </p>
+        </div>
+        <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
+          <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-text-secondary">
+            <Coins size={13} className="text-accent-primary" />
+            Pending payout
+          </div>
+          <p className="mt-2 font-mono text-2xl tabular-nums text-accent-primary">
+            {formatCurrency(pendingTotal)}
+          </p>
+        </div>
+        <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
+          <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-text-secondary">
+            <CheckCircle2 size={13} className="text-up" />
+            Paid out
+          </div>
+          <p className="mt-2 font-mono text-2xl tabular-nums text-text-primary">
+            {formatCurrency(paidTotal)}
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-1.5">
+          {filters.map((item) => {
+            const selected = item.id === filter;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setFilter(item.id)}
+                className={
+                  'inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[11px] font-medium transition-colors ' +
+                  (selected
+                    ? 'border-accent-primary/40 bg-accent-primary/10 text-accent-primary'
+                    : 'border-white/10 text-text-secondary hover:border-white/20 hover:text-text-primary')
+                }
+              >
+                {item.label}
+                <span className="font-mono text-[10px] text-text-tertiary">{item.count}</span>
+              </button>
+            );
+          })}
+        </div>
+        <span className="text-[10px] uppercase tracking-[0.16em] text-text-tertiary">
+          {filtered.length} shown
+        </span>
+      </div>
+
+      {error && (
+        <div
+          role="alert"
+          className="mt-4 flex items-start gap-2 rounded-lg border border-down/30 bg-down/10 px-3 py-2 text-[11px] text-down"
+        >
+          <AlertCircle size={14} className="mt-px shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {loading ? (
+        <div className="mt-4 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.02] px-5 py-8 text-sm text-text-secondary">
+          <Loader2 size={18} className="animate-spin text-accent-primary" />
+          Loading withdrawal requests…
+        </div>
+      ) : filtered.length === 0 ? (
+        <div className="mt-4 rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.04] to-transparent p-8 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-text-tertiary">
+            <Landmark size={20} strokeWidth={1.5} />
+          </div>
+          <h3 className="mt-4 font-display text-lg text-text-primary">
+            {filter === 'pending' ? 'No pending withdrawals' : 'Nothing here yet'}
+          </h3>
+          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-text-secondary">
+            {filter === 'pending'
+              ? 'Every affiliate payout has been processed. New requests will appear here automatically.'
+              : 'Withdrawal requests will appear here once members cash out their affiliate commissions.'}
+          </p>
+        </div>
+      ) : (
+        <ul className="mt-4 space-y-2.5">
+          {filtered.map((item) => {
+            const status = STATUS_META[item.status];
+            const confirming = confirmId === item.id;
+            const paying = payingId === item.id;
+
+            return (
+              <li key={item.id} className="rounded-xl border border-white/10 bg-bg-panel p-4">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="flex min-w-0 items-start gap-3">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-accent-primary/25 bg-accent-primary/10 text-accent-primary">
+                      <Coins size={16} strokeWidth={1.6} />
+                    </span>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-baseline gap-2">
+                        <p className="font-mono text-lg tabular-nums text-accent-primary">
+                          {formatCurrency(item.amount)}
+                        </p>
+                        <span className="rounded-md border border-white/10 bg-white/[0.03] px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-text-secondary">
+                          {item.method}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 truncate text-xs text-text-secondary">
+                        {item.displayName
+                          ? `${item.displayName} · ${item.userEmail ?? item.userId ?? ''}`
+                          : item.userEmail ?? item.userId ?? 'Unknown member'}
+                      </p>
+
+                      {item.method === 'BANK' && item.bankDetails ? (
+                        <div className="mt-1 space-y-0.5 text-[10px] leading-relaxed text-text-tertiary">
+                          <p>
+                            {item.bankDetails.bankName} · {item.bankDetails.accountName}
+                          </p>
+                          <p className="break-all font-mono text-text-secondary">
+                            {item.bankDetails.accountNumber}
+                          </p>
+                        </div>
+                      ) : (
+                        <p className="mt-1 break-all font-mono text-[10px] leading-relaxed text-text-tertiary">
+                          {item.address}
+                        </p>
+                      )}
+
+                      <p className="mt-1 text-[10px] text-text-tertiary">
+                        Requested {formatDateTime(item.createdAt)}
+                        {item.paidAt ? ` · Paid ${formatDateTime(item.paidAt)}` : ''}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-col sm:items-end">
+                    <span
+                      className={
+                        'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.12em] ' +
+                        status.className
+                      }
+                    >
+                      {status.icon}
+                      {status.label}
+                    </span>
+
+                    {item.status === 'pending' &&
+                      (confirming ? (
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => void handleMarkPaid(item.id)}
+                            disabled={paying}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-up px-3 py-2 text-[11px] font-semibold text-ink transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                          >
+                            {paying ? (
+                              <Loader2 size={12} className="animate-spin" />
+                            ) : (
+                              <CheckCircle2 size={12} />
+                            )}
+                            {paying ? 'Marking…' : 'Confirm paid'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmId(null)}
+                            disabled={paying}
+                            className="rounded-lg border border-white/10 px-2.5 py-2 text-[11px] text-text-secondary transition-colors hover:text-text-primary disabled:opacity-50"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setConfirmId(item.id);
+                            setError(null);
+                          }}
+                          className="rounded-lg border border-up/30 bg-up/10 px-3 py-2 text-[11px] font-semibold text-up transition-colors hover:bg-up/15"
+                        >
+                          Mark as Paid
+                        </button>
+                      ))}
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+};
+
+/* -------------------------------------------------------------------------- */
 /* Console                                                                     */
 /* -------------------------------------------------------------------------- */
 
 const AdminConsole: React.FC = () => {
+  const [activeTab, setActiveTab] = useState<AdminTab>('members');
 
   const [query, setQuery] = useState('');
   const [searched, setSearched] = useState(false);
@@ -346,6 +747,10 @@ const AdminConsole: React.FC = () => {
           </div>
         </div>
 
+        <AdminTabs active={activeTab} onChange={setActiveTab} />
+
+        {activeTab === 'members' && (
+          <>
         {/* Search */}
         <section className="mt-7 rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.05] to-white/[0.015] p-4 shadow-2xl shadow-black/20 sm:p-5">
           <form onSubmit={handleSearch} className="flex flex-col gap-3 sm:flex-row">
@@ -773,6 +1178,10 @@ const AdminConsole: React.FC = () => {
             </section>
           </>
         )}
+          </>
+        )}
+
+        {activeTab === 'withdrawals' && <WithdrawalsPanel />}
       </main>
     </div>
   );
