@@ -22,6 +22,7 @@ export const AIPanel: React.FC = () => {
 
   const updatedAt = symbolCandles.length > 0
     ? symbolCandles[symbolCandles.length - 1].time
+    // eslint-disable-next-line react/purity
     : Math.floor(Date.now() / 1000);
 
   const getDirectionColor = (direction: string): string => {
@@ -34,6 +35,7 @@ export const AIPanel: React.FC = () => {
   };
 
   const formatRelativeTime = (timestamp: number): string => {
+    // eslint-disable-next-line react/purity
     const diffInSeconds = Math.floor(Date.now() / 1000) - timestamp;
     
     const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });

@@ -27,6 +27,8 @@ export interface BlogPostManifestItem {
   tags: string[];
   author: string;
   readingMinutes: number;
+  keyTakeaways?: string[];
+  sources?: Array<{ name: string; url: string }>;
 }
 
 interface Frontmatter {
@@ -176,6 +178,31 @@ function asTags(value: string | string[] | undefined): string[] {
   );
 }
 
+/** Parse `keyTakeaways` frontmatter — senarai poin dipisah koma atau baris baru. */
+function parseKeyTakeaways(value: string | string[] | undefined): string[] | undefined {
+  if (!value) return undefined;
+  const items = Array.isArray(value)
+    ? value.filter(Boolean)
+    : String(value).split(/[,\n]/).map((item) => item.trim()).filter(Boolean);
+  return items;
+}
+
+/** Parse `sources` frontmatter — format "Nama: URL" dipisah baris baru atau koma. */
+function parseSources(value: string | string[] | undefined): Array<{ name: string; url: string }> | undefined {
+  if (!value) return undefined;
+  const rawItems = Array.isArray(value)
+    ? value.filter(Boolean)
+    : String(value).split(/[,\n]/).map((item) => item.trim()).filter(Boolean);
+
+  return rawItems
+    .map((item) => {
+      const colon = item.indexOf(':');
+      if (colon === -1) return { name: item, url: '' };
+      return { name: item.slice(0, colon).trim(), url: item.slice(colon + 1).trim() };
+    })
+    .filter((s) => s.url);
+}
+
 /** Baca semua artikel markdown dan pulangkan metadata yang telah disusun. */
 export function readBlogManifest(root: string): BlogPostManifestItem[] {
   const blogDir = path.join(root, 'public', 'blog');
@@ -230,6 +257,8 @@ export function readBlogManifest(root: string): BlogPostManifestItem[] {
       tags: asTags(data.tags),
       author: asString(data.author) || 'BlackVant Research',
       readingMinutes: readingMinutes(body),
+      keyTakeaways: parseKeyTakeaways(data.keyTakeaways),
+      sources: parseSources(data.sources),
     });
   }
 

@@ -1,8 +1,9 @@
 import { MotionConfig } from 'framer-motion';
 import { ArrowUpRight, Coins, Sparkles, Users } from 'lucide-react';
-import { LandingNav } from '../components/landing/LandingNav';
+import { ProductNav } from '../components/layout/ProductNav';
 import { LandingFooter } from '../components/landing/LandingFooter';
 import { Affiliate } from '../components/landing/Affiliate';
+import { SectionHeading } from '../components/landing/SectionHeading';
 import { useSeo } from '../hooks/useSeo';
 import { useAuthStore } from '../store/useAuthStore';
 
@@ -40,7 +41,7 @@ export function AffiliatePage() {
           Skip to programme details
         </a>
 
-        <LandingNav />
+        <ProductNav />
 
         <main>
           <section className="relative overflow-hidden border-b border-white/[0.07]">
@@ -99,6 +100,59 @@ export function AffiliatePage() {
           </section>
 
           <Affiliate />
+
+          {/* FAQ */}
+          <section id="affiliate-faq" className="relative scroll-mt-24 border-t border-white/[0.07]">
+            <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24 lg:py-28">
+              <SectionHeading
+                eyebrow="Frequently asked questions"
+                title="Programme FAQ"
+                description="Commissions, payouts and eligibility — explained plainly."
+              />
+
+              <div className="mt-12 space-y-3 text-[13px] leading-relaxed">
+                {[
+                  {
+                    q: 'How do I earn commissions?',
+                    a: 'Share your unique referral link. You earn AI credits and a cash commission only when a referred user makes a real top-up — sign-ups alone do not qualify.',
+                  },
+                  {
+                    q: 'What are the four tiers?',
+                    a: 'Direct Friends (+90 credits + 10% cash), Squad (+10 credits + 3% cash), Legion (+5 credits + 2% cash) and Empire (+2 credits + 1% cash). Higher tiers require more active referrals and top-ups.',
+                  },
+                  {
+                    q: "Do I get paid for sign-ups?",
+                    a: 'No. Rewards are paid only on successful top-ups by your downline. This keeps payouts honest on both sides.',
+                  },
+                  {
+                    q: 'Can I change my referral code?',
+                    a: 'No. Every account receives a fixed unique referral link that cannot be changed or transferred.',
+                  },
+                  {
+                    q: 'Are commissions guaranteed?',
+                    a: 'No. Commissions depend on real top-ups by referred users and are subject to the programme terms in the app.',
+                  },
+                  {
+                    q: 'Who can join the programme?',
+                    a: 'Any BlackVant account holder. Sign in to access your referral link and affiliate dashboard.',
+                  },
+                ].map(({ q, a }) => (
+                  <details
+                    key={q}
+                    className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-4 sm:p-5"
+                  >
+                    <summary
+                      className="flex items-center justify-between cursor-pointer list-none font-medium text-text-primary"
+                    >
+                      {q}
+                      <span className="shrink-0 text-accent-primary">→</span>
+                    </summary>
+                    <p className="mt-3 text-white/55">{a}</p>
+                  </details>
+                ))}
+              </div>
+            </div>
+          </section>
         </main>
 
         <LandingFooter />

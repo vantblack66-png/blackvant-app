@@ -1,9 +1,12 @@
-# SPA fallback — semua laluan aplikasi dihantar ke index.html.
-# Berfungsi untuk Netlify & Cloudflare Pages (fail ini berada dalam folder output).
+# Redirect 301: www → non-www (kanonik)
+http://www.blackvant.space/*  https://blackvant.space/:splat  301
+https://www.blackvant.space/*  https://blackvant.space/:splat  301
+https://blackvant.space* https://blackvant.space 301!
+
+# SPA fallback — semua laluan aplikasi yang bukan fail statik dihantar ke index.html.
+# Berfungsi untuk Netlify & Cloudflare Pages.
 #
 # Cloudflare Pages hanya menyokong 301/302/303/307/308 (redirect) dan 200
 # (rewrite/proxy). Status 404 TIDAK disokong di sini; jika dimasukkan, seluruh
-# fail _redirects diabaikan. Permintaan aset yang tiada ditangani oleh
-# functions/_middleware.js (lihat pemeriksaan content-type) supaya chunk lama
-# tidak menerima HTML 200.
+# fail _redirects diabaikan.
 /*    /index.html   200

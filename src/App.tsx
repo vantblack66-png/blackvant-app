@@ -1,9 +1,17 @@
 import { useEffect, useRef } from 'react';
 import { LandingPage } from './pages/LandingPage';
+import { HomePage } from './pages/HomePage';
 import { AboutPage } from './pages/AboutPage';
 import { AffiliatePage } from './pages/AffiliatePage';
 import { BlogPage } from './pages/BlogPage';
 import { BlogPostPage } from './pages/BlogPostPage';
+import { KnowledgePage } from './pages/KnowledgePage';
+import { EditorialPolicyPage } from './pages/EditorialPolicyPage';
+import { NeuralMarketEnginePage } from './pages/NeuralMarketEnginePage';
+import { DataSourcesPage } from './pages/DataSourcesPage';
+import { CryptoMarketsPage } from './pages/CryptoMarketsPage';
+import { GoldMarketsPage } from './pages/GoldMarketsPage';
+import { RiskManagementPage } from './pages/RiskManagementPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { TreasuryPage } from './pages/TreasuryPage';
 import { AlphaVaultPage } from './pages/AlphaVaultPage';
@@ -31,84 +39,125 @@ function Redirect({ to }: { to: string }) {
   return <LoadingScreen />;
 }
 
-/**
- * Penghala ringkas:
- *   /          → BlogPage "The Daily Signal" (awam)
- *   /blog/:slug → BlogPostPage (awam)
- *   /platform  → LandingPage (awam)
- *   /affiliate → AffiliatePage (awam)
- *   /login     → AuthScreen
- *   /app       → DashboardPage (protected)
- *   /admin     → AdminPage (protected, role admin sahaja)
- *   lain-lain  → NotFoundScreen
- */
-function App() {
-  const authStatus = useAuthStore((s) => s.status);
-  const initAuth = useAuthStore((s) => s.init);
-  const language = useLangStore((s) => s.language);
-  const theme = useThemeStore((s) => s.theme);
+  /**
+   * Penghala ringkas:
+   *   /          → HomePage (awam, produk pertama)
+   *   /research  → BlogPage "The Daily Signal" (awam, portal editorial)
+   *   /blog      → lencongan ke /research
+   *   /blog/:slug → BlogPostPage (awam)
+   *   /platform  → LandingPage (awam, halaman produk detail)
+   *   /affiliate → AffiliatePage (awam)
+   *   /about     → AboutPage (awam)
+   *   /login     → AuthScreen
+   *   /app       → DashboardPage (terlindungi)
+   *   /admin     → AdminPage (terlindungi, role admin sahaja)
+   *   lain-lain  → NotFoundScreen
+   */
+  function App() {
+    const authStatus = useAuthStore((s) => s.status);
+    const initAuth = useAuthStore((s) => s.init);
+    const language = useLangStore((s) => s.language);
+    const theme = useThemeStore((s) => s.theme);
 
-  useEffect(() => {
-    initAuth();
-  }, [initAuth]);
+    useEffect(() => {
+      initAuth();
+    }, [initAuth]);
 
-  // Kelas `dark` / `light` pada <html> mengawal seluruh tema.
-  useEffect(() => {
-    applyTheme(theme);
-  }, [theme]);
+    // Kelas `dark` / `light` pada <html> mengawal seluruh tema.
+    useEffect(() => {
+      applyTheme(theme);
+    }, [theme]);
 
-  // Atribut lang mesti ikut bahasa aktif (screen reader + SEO)
-  useEffect(() => {
-    document.documentElement.lang = language;
-  }, [language]);
+    // Atribut lang mesti ikut bahasa aktif (screen reader + SEO)
+    useEffect(() => {
+      document.documentElement.lang = language;
+    }, [language]);
 
-  const path = normalizePath(window.location.pathname);
-  const wasUnauthenticated = useRef(false);
+    const path = normalizePath(window.location.pathname);
+    const wasUnauthenticated = useRef(false);
 
-  // Selepas login/daftar → sentiasa ke Trading Dashboard (/app),
-  // termasuk jika AuthScreen dipaparkan di /treasury atau /alpha-vault.
-  useEffect(() => {
-    if (authStatus === 'unauthenticated') {
-      wasUnauthenticated.current = true;
-      return;
+    // Selepas login/daftar → sentiasa ke Trading Dashboard (/app),
+    // termasuk jika AuthScreen dipaparkan di /treasury atau /alpha-vault.
+    useEffect(() => {
+      if (authStatus === 'unauthenticated') {
+        wasUnauthenticated.current = true;
+        return;
+      }
+
+      if (
+        authStatus === 'authenticated' &&
+        wasUnauthenticated.current &&
+        (path === '/treasury' || path === '/alpha-vault')
+      ) {
+        wasUnauthenticated.current = false;
+        window.location.replace('/app');
+      }
+    }, [authStatus, path]);
+
+    // Awam — homepage produk pertama (bukan editorial).
+    if (path === '/') {
+      return <HomePage />;
     }
 
-    if (
-      authStatus === 'authenticated' &&
-      wasUnauthenticated.current &&
-      (path === '/treasury' || path === '/alpha-vault')
-    ) {
-      wasUnauthenticated.current = false;
-      window.location.replace('/app');
+    // Awam — portal editorial "The Daily Signal".
+    if (path === '/research') {
+      return <BlogPage />;
     }
-  }, [authStatus, path]);
 
-  // Awam — homepage kini blog editorial "The Daily Signal"
-  if (path === '/') {
-    return <BlogPage />;
-  }
+    // Awam — halaman produk detail.
+    if (path === '/platform') {
+      return <LandingPage />;
+    }
 
-  // Awam — landing page lama (platform / investor pitch)
-  if (path === '/platform') {
-    return <LandingPage />;
-  }
+    // Awam — about
+    if (path === '/about') {
+      return <AboutPage />;
+    }
 
-  // Awam — about
-  if (path === '/about') {
-    return <AboutPage />;
-  }
+    // Awam — affiliate programme
+    if (path === '/affiliate') {
+      return <AffiliatePage />;
+    }
 
-  // Awam — affiliate programme
-  if (path === '/affiliate') {
-    return <AffiliatePage />;
-  }
+    // Phase 3 — knowledge centre (GEO / E-E-A-T)
+    if (path === '/knowledge') {
+      return <KnowledgePage />;
+    }
 
-  // Laluan blog lama dikekalkan sebagai lencongan ke homepage baharu.
-  if (path === '/blog') {
-    return <Redirect to="/" />;
-  }
+    // Phase 3 — editorial policy (E-E-A-T)
+    if (path === '/editorial-policy') {
+      return <EditorialPolicyPage />;
+    }
 
-  const blogPostMatch = path.match(/^\/blog\/([^/]+)$/);
+    // Phase 3 — methodology pages
+    if (path === '/methodology/neural-market-engine') {
+      return <NeuralMarketEnginePage />;
+    }
+
+    if (path === '/methodology/data-sources') {
+      return <DataSourcesPage />;
+    }
+
+    // Phase 3 — market intelligence pages
+    if (path === '/markets/crypto') {
+      return <CryptoMarketsPage />;
+    }
+
+    if (path === '/markets/gold') {
+      return <GoldMarketsPage />;
+    }
+
+    // Phase 3 — trading education pages
+    if (path === '/education/risk-management') {
+      return <RiskManagementPage />;
+    }
+
+    // Laluan blog lama diarahkan ke portal editorial baharu.
+    if (path === '/blog') {
+      return <Redirect to="/research" />;
+    }
+
+    const blogPostMatch = path.match(/^\/blog\/([^/]+)$/);
   if (blogPostMatch) {
     let slug = blogPostMatch[1];
     try {

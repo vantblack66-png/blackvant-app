@@ -1,18 +1,44 @@
 import type { BlogPostMeta } from '../types/blog';
 
-/**
- * Label topik daripada tag pertama.
- * Contoh: `crypto` → `Crypto`, `central-banks` → `Central Banks`.
- */
+/** Pemetaan singkatan kategori kepada Tajuk Tajuk yang seragam. */
+const CATEGORY_MAP: Record<string, string> = {
+  btc: 'Bitcoin',
+  btcgold: 'Bitcoin & Gold',
+  crypto: 'Crypto',
+  gold: 'Gold',
+  forex: 'Forex',
+  macro: 'Macro',
+  malaysia: 'Malaysia',
+  education: 'Education',
+  trading: 'Trading',
+  altcoins: 'Altcoins',
+  'market structure': 'Market Structure',
+  'market news': 'Markets',
+};
+
+/** Label topik daripada tag pertama, dalam Tajuk Tajuk yang seragam. */
 export function categoryFor(tags: string[]): string {
-  const tag = tags[0]?.trim();
+  const tag = tags[0]?.trim().toLowerCase();
   if (!tag) return 'Markets';
+
+  // Kembalikan pemetaan langsung jika wujud.
+  if (CATEGORY_MAP[tag]) return CATEGORY_MAP[tag];
 
   return tag
     .split(/[-\s]+/)
     .filter(Boolean)
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
+}
+
+/** Buang ayat promosi generik daripada ringkasan artikel. */
+export function stripPromoText(text: string): string {
+  return text
+    .replace(/Read our factual market snapshot and risk notes, then explore tools at blackvant\.space\./g, '')
+    .replace(/Analyze \d+ markets with AI at blackvant\.space\./g, '')
+    .replace(/explore tools at blackvant\.space/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
 }
 
 /** Tarikh editorial dalam UTC supaya tidak beralih sehari mengikut timezone. */

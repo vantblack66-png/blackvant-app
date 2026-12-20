@@ -9,7 +9,7 @@ import {
   Sparkles,
   TrendingUp,
 } from 'lucide-react';
-import { LandingNav } from '../components/landing/LandingNav';
+import { ProductNav } from '../components/layout/ProductNav';
 import { LandingFooter } from '../components/landing/LandingFooter';
 import { EASE, fadeUp, staggerContainer, VIEWPORT } from '../components/landing/motion';
 import { useSeo } from '../hooks/useSeo';
@@ -18,6 +18,7 @@ import {
   formatBlogDate,
   formatBlogDateCompact,
   postUrl,
+  stripPromoText,
 } from '../lib/blog';
 import { getAllPosts, getBlogTags } from '../services/blogService';
 import type { BlogPostMeta } from '../types/blog';
@@ -45,8 +46,6 @@ function CategoryPill({ children }: { children: ReactNode }) {
   );
 }
 
-const today = new Date().toISOString().slice(0, 10);
-
 /**
  * Homepage `/` — "The Daily Signal", portal berita kewangan BlackVant.
  *
@@ -55,6 +54,7 @@ const today = new Date().toISOString().slice(0, 10);
  */
 export function BlogPage() {
   const posts = getAllPosts();
+  const latestPostDate = posts.length > 0 ? posts[0].date : new Date().toISOString().slice(0, 10);
   const featured = posts[0];
   const latest = posts.slice(1);
   const tags = getBlogTags();
@@ -65,18 +65,12 @@ export function BlogPage() {
       'BlackVant Daily Signal - AI-powered market news. Daily crypto, gold and macro briefings with verified price context and risk-first analysis.',
     path: '/',
     type: 'website',
-    jsonLd: {
-      '@context': 'https://schema.org',
-      '@type': 'Blog',
-      name: 'The Daily Signal',
-      description:
-        'Daily crypto, gold and macro briefings from BlackVant Research.',
+    organization: {
+      name: 'BlackVant',
       url: 'https://blackvant.space/',
-      publisher: {
-        '@type': 'Organization',
-        name: 'BlackVant',
-        url: 'https://blackvant.space/',
-      },
+      logo: 'https://blackvant.space/branding/logo-mark.png',
+      email: 'support@blackvant.space',
+      sameAs: [],
     },
   });
 
@@ -93,7 +87,7 @@ export function BlogPage() {
           Skip to stories
         </a>
 
-        <LandingNav />
+        <ProductNav />
 
         <main>
           {/* ══════════ Masthead ══════════ */}
@@ -114,9 +108,9 @@ export function BlogPage() {
                   <span className="h-1 w-1 rounded-full bg-accent-primary" aria-hidden="true" />
                   Independent market intelligence · by BlackVant Research
                 </span>
-                <time dateTime={today} className="font-mono tracking-[0.16em] text-white/35">
-                  {formatBlogDateCompact(today)}
-                </time>
+<time dateTime={latestPostDate} className="font-mono tracking-[0.16em] text-white/35">
+  {formatBlogDateCompact(latestPostDate)}
+</time>
               </div>
 
               <div className="grid gap-10 py-14 sm:py-16 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-16 lg:py-20">
@@ -160,7 +154,7 @@ export function BlogPage() {
                       BlackVant Research
                     </span>
                     <span className="hidden h-3 w-px bg-white/15 sm:block" aria-hidden="true" />
-                    <span>Published daily</span>
+                    <span>Independent market briefings</span>
                     <span className="hidden h-3 w-px bg-white/15 sm:block" aria-hidden="true" />
                     <span>Independent · Not financial advice</span>
                   </motion.div>
@@ -227,9 +221,9 @@ export function BlogPage() {
                         {featured.title}
                       </h2>
 
-                      <p className="mt-5 max-w-2xl text-pretty text-[14.5px] leading-relaxed text-white/55 sm:text-[15px]">
-                        {featured.description}
-                      </p>
+<p className="mt-5 max-w-2xl text-pretty text-[14.5px] leading-relaxed text-white/55 sm:text-[15px]">
+                         {stripPromoText(featured.description)}
+                       </p>
 
                       <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
                         <StoryMeta post={featured} />

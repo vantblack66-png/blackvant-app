@@ -27,6 +27,13 @@ const CORE_PAGES = [
   { path: '/affiliate', changefreq: 'monthly', priority: '0.7' },
   { path: '/privacy', changefreq: 'yearly', priority: '0.3' },
   { path: '/terms', changefreq: 'yearly', priority: '0.3' },
+  { path: '/knowledge', changefreq: 'monthly', priority: '0.7', lastmod: '2026-12-20' },
+  { path: '/editorial-policy', changefreq: 'monthly', priority: '0.7', lastmod: '2026-12-20' },
+  { path: '/methodology/neural-market-engine', changefreq: 'monthly', priority: '0.7', lastmod: '2026-12-20' },
+  { path: '/methodology/data-sources', changefreq: 'monthly', priority: '0.7', lastmod: '2026-12-20' },
+  { path: '/markets/crypto', changefreq: 'weekly', priority: '0.8', lastmod: '2026-12-20' },
+  { path: '/markets/gold', changefreq: 'weekly', priority: '0.8', lastmod: '2026-12-20' },
+  { path: '/education/risk-management', changefreq: 'monthly', priority: '0.7', lastmod: '2026-12-20' },
 ];
 
 function escapeXml(value) {

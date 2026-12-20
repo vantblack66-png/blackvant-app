@@ -2,28 +2,39 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { useAuthStore } from '../../store/useAuthStore';
-import { useLangStore } from '../../store/useLangStore';
-import { ThemeToggle } from '../ThemeToggle';
 
-const NAV_LINKS = [
-  { labelKey: 'landing.nav.platform', href: '/platform' },
-  { labelKey: 'landing.nav.blog', href: '/' },
-  { labelKey: 'landing.nav.about', href: '/about' },
-  { labelKey: 'landing.nav.affiliate', href: '/affiliate' },
+interface NavItem {
+  label: string;
+  href: string;
+}
+
+const NAV_LINKS: NavItem[] = [
+  { label: 'Product', href: '/platform' },
+  { label: 'Research', href: '/research' },
+  { label: 'Markets', href: '/#markets' },
+  { label: 'About', href: '/about' },
+  { label: 'Partners', href: '/affiliate' },
 ];
 
-export function LandingNav() {
-  const { t } = useLangStore();
+/**
+ * Product-first navigation used across public pages.
+ *
+ * Editorial (Research / Markets) is separated from product (Product / About)
+ * and Partners is a supporting growth channel, not a primary identity.
+ */
+export function ProductNav() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const authenticated = useAuthStore((s) => s.status === 'authenticated');
+  const authenticated = useAuthStore(
+    (s) => s.status === 'authenticated',
+  );
   const currentPath =
     typeof window === 'undefined'
       ? ''
       : (window.location.pathname.replace(/\/+$/, '') || '/');
 
   const isActive = (href: string) => {
-    if (href === '/') {
+    if (href === '/' || href === '/#markets') {
       return currentPath === '/' || currentPath.startsWith('/blog/');
     }
     return currentPath === href;
@@ -45,6 +56,9 @@ export function LandingNav() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open]);
 
+  const signInLabel = 'Sign In';
+  const terminalLabel = 'Launch Terminal';
+
   return (
     <header
       className={`sticky top-0 z-50 pt-[env(safe-area-inset-top)] transition-colors duration-300 ${
@@ -57,7 +71,7 @@ export function LandingNav() {
         <a
           href="/"
           className="group flex shrink-0 items-center gap-2.5"
-          aria-label={t('landing.nav.home')}
+          aria-label="BlackVant home"
         >
           <img
             src="/branding/logo-mark-160.webp"
@@ -73,7 +87,7 @@ export function LandingNav() {
           </span>
         </a>
 
-        <nav className="hidden items-center gap-1 md:flex" aria-label={t('landing.nav.primary')}>
+        <nav className="hidden items-center gap-1 md:flex" aria-label="Primary navigation">
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
@@ -83,26 +97,25 @@ export function LandingNav() {
                 isActive(link.href) ? 'bg-white/[0.05] text-text-primary' : 'text-white/55'
               }`}
             >
-              {t(link.labelKey)}
+              {link.label}
             </a>
           ))}
         </nav>
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          <ThemeToggle />
           {!authenticated && (
             <a
               href="/login"
               className="hidden rounded-full px-3.5 py-2 text-[13px] text-white/60 transition-colors hover:text-text-primary sm:inline-flex"
             >
-              {t('landing.nav.signIn')}
+              {signInLabel}
             </a>
           )}
           <a
             href="/app"
             className="group hidden items-center gap-1.5 rounded-full bg-accent-primary px-4 py-2 text-[12px] font-semibold text-ink transition-all duration-300 hover:bg-accent-hover hover:shadow-[0_0_30px_-6px_rgba(255,184,0,0.55)] sm:text-[13px] md:inline-flex"
           >
-            {t('landing.nav.launchTerminal')}
+            {terminalLabel}
             <ArrowUpRight
               size={14}
               strokeWidth={2.2}
@@ -114,8 +127,8 @@ export function LandingNav() {
             type="button"
             onClick={() => setOpen((value) => !value)}
             aria-expanded={open}
-            aria-controls="landing-mobile-menu"
-            aria-label={open ? t('landing.nav.closeMenu') : t('landing.nav.openMenu')}
+            aria-controls="product-mobile-menu"
+            aria-label={open ? 'Close menu' : 'Open menu'}
             className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-white/70 transition-colors hover:bg-white/[0.06] hover:text-text-primary md:hidden"
           >
             {open ? <X size={17} /> : <Menu size={17} />}
@@ -126,14 +139,14 @@ export function LandingNav() {
       <AnimatePresence initial={false}>
         {open && (
           <motion.div
-            id="landing-mobile-menu"
+            id="product-mobile-menu"
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.3, ease: 'easeOut' }}
             className="overflow-hidden border-t border-white/[0.06] md:hidden"
           >
-            <nav className="mx-auto flex max-w-7xl flex-col px-5 py-4" aria-label={t('landing.nav.mobile')}>
+            <nav className="mx-auto flex max-w-7xl flex-col px-5 py-4" aria-label="Mobile navigation">
               {NAV_LINKS.map((link) => (
                 <a
                   key={link.href}
@@ -144,7 +157,7 @@ export function LandingNav() {
                     isActive(link.href) ? 'text-accent-primary' : 'text-white/65'
                   }`}
                 >
-                  {t(link.labelKey)}
+                  {link.label}
                   <ArrowUpRight size={14} className="text-white/25" />
                 </a>
               ))}
@@ -153,7 +166,7 @@ export function LandingNav() {
                 onClick={() => setOpen(false)}
                 className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-full bg-accent-primary px-4 py-3 text-sm font-semibold text-ink"
               >
-                {t('landing.nav.launchTerminal')}
+                {terminalLabel}
                 <ArrowUpRight size={15} strokeWidth={2.2} />
               </a>
               {!authenticated && (
@@ -162,7 +175,7 @@ export function LandingNav() {
                   onClick={() => setOpen(false)}
                   className="mt-2 rounded-full border border-white/10 px-4 py-3 text-center text-sm font-medium text-text-primary transition-colors hover:bg-white/[0.05]"
                 >
-                  {t('landing.nav.signIn')}
+                  {signInLabel}
                 </a>
               )}
             </nav>

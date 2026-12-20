@@ -27,8 +27,18 @@ export interface SeoOptions {
   image?: string;
   /** Waktu terbit ISO 8601 untuk artikel. */
   publishedTime?: string;
+  /** Waktu kemas kini ISO 8601 untuk artikel. */
+  modifiedTime?: string;
   /** Structured data JSON-LD (schema.org). */
   jsonLd?: Record<string, unknown>;
+  /** Data Organization untuk JSON-LD `Organization` (halaman utama). */
+  organization?: {
+    name: string;
+    url: string;
+    logo?: string;
+    email?: string;
+    sameAs?: string[];
+  };
 }
 
 /** Set atau kemas kini <meta> dalam <head> */
@@ -56,7 +66,9 @@ export function useSeo({
   type = 'website',
   image = DEFAULT_IMAGE,
   publishedTime,
+  modifiedTime,
   jsonLd,
+  organization,
 }: SeoOptions): void {
   useEffect(() => {
     const url = `${ORIGIN}${path}`;
@@ -75,19 +87,52 @@ export function useSeo({
 
     if (type === 'article' && publishedTime) {
       setMeta('meta[property="article:published_time"]', 'content', publishedTime);
-      setMeta('meta[property="article:modified_time"]', 'content', publishedTime);
+      setMeta('meta[property="article:modified_time"]', 'content', modifiedTime ?? publishedTime);
     } else {
       document.head
         .querySelectorAll('meta[property="article:published_time"], meta[property="article:modified_time"]')
         .forEach((element) => element.remove());
     }
 
+    // Bangun JSON-LD Organization kalau disediakan dan tiada jsonLd override.
+    let finalJsonLd = jsonLd;
+    if (!finalJsonLd && organization) {
+      finalJsonLd = {
+        '@context': 'https://schema.org',
+        '@type': 'Organization',
+        name: organization.name,
+        url: organization.url,
+        logo: organization.logo ? {
+          '@type': 'ImageObject',
+          url: organization.logo,
+        } : undefined,
+        email: organization.email,
+        sameAs: organization.sameAs,
+        contactPoint: {
+          '@type': 'ContactPoint',
+          telephone: '',
+          contactType: 'customer support',
+          email: organization.email,
+          availableLanguage: ['en', 'ms'],
+        },
+      };
+      // Buang nilai undefined
+      if (finalJsonLd) {
+        const json = finalJsonLd as Record<string, unknown>;
+        Object.keys(json).forEach((key) => {
+          if (json[key] === undefined) {
+            delete json[key];
+          }
+        });
+      }
+    }
+
     const existingJsonLd = document.getElementById('bv-jsonld') as HTMLScriptElement | null;
-    if (jsonLd) {
+    if (finalJsonLd) {
       const script = existingJsonLd ?? document.createElement('script');
       script.id = 'bv-jsonld';
       script.type = 'application/ld+json';
-      script.textContent = JSON.stringify(jsonLd);
+      script.textContent = JSON.stringify(finalJsonLd);
       if (!existingJsonLd) document.head.appendChild(script);
     } else {
       existingJsonLd?.remove();
@@ -104,7 +149,7 @@ export function useSeo({
       // Elakkan JSON-LD lama terlekat apabila navigasi SPA ke halaman lain.
       document.getElementById('bv-jsonld')?.remove();
     };
-  }, [title, description, path, noindex, type, image, publishedTime, jsonLd]);
+  }, [title, description, path, noindex, type, image, publishedTime, modifiedTime, jsonLd, organization]);
 }
 
 /** Tajuk lalai untuk dashboard (kawasan app, tidak diindeks) */

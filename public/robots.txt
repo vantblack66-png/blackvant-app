@@ -5,5 +5,22 @@ Disallow: /app
 Disallow: /treasury
 Disallow: /alpha-vault
 Disallow: /login
+Disallow: /admin
+
+# AI training crawlers — opt-out for model training
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
 
 Sitemap: https://blackvant.space/sitemap.xml

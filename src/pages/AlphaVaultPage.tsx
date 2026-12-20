@@ -10,7 +10,7 @@ import { useMetalData } from '../hooks/useMetalData';
 import { useForexData } from '../hooks/useForexData';
 import { formatCredits as formatCreditsUtil } from '../utils/format';
 import { AppHeader } from '../components/AppHeader';
-import { MARKETS, RISK_CLASS, STRATEGIES } from '../components/alpha-vault/config';
+import { RISK_CLASS, STRATEGIES } from '../components/alpha-vault/config-constants';
 import { RealTradingPanel } from '../components/alpha-vault/RealTradingPanel';
 import type { AssetSymbol } from '../types/market';
 
@@ -45,6 +45,7 @@ export const AlphaVaultPage: React.FC = () => {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<BotErrorCode | null>(null);
   const [settlement, setSettlement] = useState<BotSettlement | null>(null);
+  const [durationMinutes, setDurationMinutes] = useState(0);
 
   const candles = useMarketStore((s) => s.candles);
 

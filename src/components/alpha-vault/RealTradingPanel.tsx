@@ -27,7 +27,7 @@ import {
   type RealTradingErrorCode,
 } from '../../services/realTradingService';
 import { formatCredits as formatCreditsUtil, formatCurrency } from '../../utils/format';
-import { REAL_TRADING_MARKETS, REAL_TRADING_SYMBOLS, RISK_CLASS, STRATEGIES } from './config';
+import { REAL_TRADING_MARKETS, REAL_TRADING_SYMBOLS, RISK_CLASS, STRATEGIES } from './config-constants';
 
 interface RealTradingPanelProps {
   alphaBalance: number;
@@ -308,6 +308,7 @@ export const RealTradingPanel: React.FC<RealTradingPanelProps> = ({
   const formatDuration = (startIso: string): string => {
     const started = new Date(startIso).getTime();
     if (!Number.isFinite(started)) return '—';
+    // eslint-disable-next-line react/purity
     const minutes = Math.max(0, Math.floor((Date.now() - started) / 60_000));
     if (minutes < 60) return `${minutes}m`;
     const hours = Math.floor(minutes / 60);

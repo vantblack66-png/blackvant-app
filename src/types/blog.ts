@@ -10,4 +10,8 @@ export interface BlogPostMeta {
   tags: string[];
   author: string;
   readingMinutes: number;
+  /** Poin utama untuk Key Takeawaks (opsional, diambil daripada frontmatter). */
+  keyTakeaways?: string[];
+  /** Sumber rujukan data pasaran (opsional, diambil daripada frontmatter). */
+  sources?: Array<{ name: string; url: string }>;
 }

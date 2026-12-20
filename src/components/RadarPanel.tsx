@@ -35,6 +35,7 @@ export const RadarPanel: React.FC = () => {
   };
 
   const formatTimeAgo = (timestamp: number): string => {
+    // eslint-disable-next-line react/purity
     const diff = Math.floor(Date.now() / 1000) - timestamp;
     if (diff < 60) return 'Just now';
     if (diff < 3600) return `${Math.floor(diff / 60)} min ago`;

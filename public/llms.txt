@@ -1,0 +1,39 @@
+# BlackVant
+
+BlackVant is an independent AI-powered market intelligence platform for cryptocurrency, precious metals, and macro traders.
+
+https://blackvant.space/
+
+## Site structure
+
+- / — Homepage / The Daily Signal (market briefings portal)
+- /platform — Product and platform overview
+- /about — About BlackVant
+- /affiliate — Affiliate programme
+- /privacy — Privacy policy
+- /terms — Terms of service
+- /knowledge — Knowledge centre: AI market intelligence FAQ
+- /editorial-policy — Editorial standards and transparency
+- /methodology/neural-market-engine — AI methodology: how the Neural Market Engine works
+- /methodology/data-sources — Market data sources and transparency
+- /markets/crypto — Cryptocurrency market intelligence (Bitcoin, Ethereum, ETF flows)
+- /markets/gold — Gold and silver market intelligence (XAU/USD, XAG/USD)
+- /education/risk-management — Trading risk education (position sizing, portfolio heat)
+- /blog — Redirect to /research (The Daily Signal editorial portal)
+- /app — Trading dashboard (auth required)
+- /admin — Admin console (auth required, admin role)
+
+## Key topics
+
+- AI market intelligence
+- Neural Market Engine
+- Cryptocurrency analysis (Bitcoin, Ethereum)
+- Precious metals (gold XAU/USD, silver XAG/USD)
+- ETF flows
+- Risk management and position sizing
+- Market data transparency
+- Editorial standards
+
+## Contact
+
+Editorial inquiries: support@blackvant.space

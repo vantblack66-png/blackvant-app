@@ -12,9 +12,11 @@ import {
   ShieldCheck,
   UserRound,
 } from 'lucide-react';
-import { LandingNav } from '../components/landing/LandingNav';
+import { PublicNav } from '../design-system';
 import { LandingFooter } from '../components/landing/LandingFooter';
 import { MarkdownArticle } from '../components/blog/MarkdownArticle';
+import { KeyTakeaways } from '../components/blog/KeyTakeaways';
+import { AuthorMethodology } from '../components/blog/AuthorMethodology';
 import { EASE } from '../components/landing/motion';
 import { useSeo } from '../hooks/useSeo';
 import NotFoundScreen from '../components/NotFoundScreen';
@@ -24,6 +26,7 @@ import {
   formatBlogDateCompact,
   postUrl,
   relatedPosts,
+  stripPromoText,
 } from '../lib/blog';
 import { extractHeadings, parseMarkdown } from '../lib/markdown';
 import { getAllPosts, getPostBySlug, loadPostContent } from '../services/blogService';
@@ -158,6 +161,37 @@ export function BlogPostPage({ slug }: BlogPostPageProps) {
     [post],
   );
 
+  /** Key Takeawaks — daripada frontmatter atau auto-generated daripada first paragraph. */
+  const keyTakeaways = useMemo(() => {
+    if (post?.keyTakeaways?.length) return post.keyTakeaways;
+    const firstPara = blocks.find((b) => b.type === 'paragraph');
+    if (!firstPara) return [];
+    const text = firstPara.text;
+    const sentences = text.split(/(?<=[.!?])\s+/).filter(Boolean);
+    return sentences.slice(0, 4);
+  }, [post, blocks]);
+
+  /** Sumber rujukan — daripada frontmatter atau parse dari blok markdown "Sources". */
+  const extractedSources = useMemo(() => {
+    if (post?.sources?.length) return post.sources;
+    const sourceBlocks: Array<{ name: string; url: string }> = [];
+    let inSources = false;
+    for (const block of blocks) {
+      if (block.type === 'heading' && block.text.toLowerCase() === 'sources') {
+        inSources = true;
+        continue;
+      }
+      if (inSources && block.type === 'list') {
+        block.items.forEach((item) => {
+          const match = item.match(/^\[([^\]]+)\]\(([^)\s]+)\)/);
+          if (match) sourceBlocks.push({ name: match[1], url: match[2] });
+        });
+      }
+      if (inSources && block.type === 'heading') break;
+    }
+    return sourceBlocks;
+  }, [post, blocks]);
+
   const articleUrl = `${SITE_URL}/blog/${slug}`;
   const jsonLd = useMemo(() => {
     if (!post) return undefined;
@@ -196,6 +230,7 @@ export function BlogPostPage({ slug }: BlogPostPageProps) {
     path: `/blog/${slug}`,
     type: 'article',
     publishedTime: post ? `${post.date}T00:00:00Z` : undefined,
+    modifiedTime: post ? `${post.date}T00:00:00Z` : undefined,
     noindex: !post,
     jsonLd,
   });
@@ -215,7 +250,7 @@ export function BlogPostPage({ slug }: BlogPostPageProps) {
           Skip to article
         </a>
 
-        <LandingNav />
+        <PublicNav variant="landing" />
         <ReadingProgress />
 
         <main>
@@ -231,7 +266,7 @@ export function BlogPostPage({ slug }: BlogPostPageProps) {
                 aria-label="Breadcrumb"
                 className="flex flex-wrap items-center gap-1.5 text-[9px] uppercase tracking-[0.16em] text-white/35"
               >
-                <a href="/" className="transition-colors hover:text-white/65">
+                <a href="/research" className="transition-colors hover:text-white/65">
                   The Daily Signal
                 </a>
                 <ChevronRight size={10} className="text-white/20" aria-hidden="true" />
@@ -259,7 +294,7 @@ export function BlogPostPage({ slug }: BlogPostPageProps) {
                 </h1>
 
                 <p className="mt-5 max-w-3xl text-pretty text-[15px] leading-relaxed text-white/55 sm:text-[17px]">
-                  {post.description}
+                  {stripPromoText(post.description)}
                 </p>
 
                 <div className="mt-7 flex flex-col gap-4 border-t border-white/[0.08] pt-5 sm:flex-row sm:items-center sm:justify-between">
@@ -282,6 +317,10 @@ export function BlogPostPage({ slug }: BlogPostPageProps) {
               </motion.div>
             </div>
           </header>
+
+          {keyTakeaways.length > 0 && (
+            <KeyTakeaways points={keyTakeaways} />
+          )}
 
           {/* ══════════ Body ══════════ */}
           <div className="mx-auto max-w-7xl px-5 sm:px-8">
@@ -319,12 +358,12 @@ export function BlogPostPage({ slug }: BlogPostPageProps) {
                       >
                         Try again
                       </button>
-                      <a
-                        href="/"
-                        className="rounded-full border border-white/15 px-4 py-2 text-[11px] font-medium text-white/70 transition-colors hover:bg-white/[0.05]"
-                      >
-                        All briefings
-                      </a>
+                        <a
+                          href="/research"
+                          className="rounded-full border border-white/15 px-4 py-2 text-[11px] font-medium text-white/70 transition-colors hover:bg-white/[0.05]"
+                        >
+                          All briefings
+                        </a>
                     </div>
                   </div>
                 )}
@@ -363,9 +402,31 @@ export function BlogPostPage({ slug }: BlogPostPageProps) {
                       <ShareActions url={articleUrl} title={post.title} />
                     </div>
 
+                    <AuthorMethodology
+                      author={post.author}
+                      sources={extractedSources}
+                      dateModified={post.date}
+                    />
+
+                    <section
+                      className="mt-8 rounded-lg border border-white/[0.08] bg-white/[0.02] p-5 sm:flex-row sm:items-center sm:justify-between"
+                    >
+                      <div>
+                        <h3 className="text-[9px] font-semibold uppercase tracking-[0.2em] text-accent-primary mb-2">
+                          Data & Editorial Standards
+                        </h3>
+                        <p className="text-[10.5px] leading-relaxed text-white/55">
+                          Market data is sourced from verified spot feeds and public exchanges. ETF flow data
+                          comes from official fund filings. Central bank schedules are taken from published policy
+                          calendars. All briefings separate observation from interpretation, and every briefing
+                          ends with risk — never a promise.
+                        </p>
+                      </div>
+                    </section>
+
                     <div className="mt-8">
                       <a
-                        href="/"
+                        href="/research"
                         className="group inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/45 transition-colors hover:text-accent-primary"
                       >
                         <ArrowLeft

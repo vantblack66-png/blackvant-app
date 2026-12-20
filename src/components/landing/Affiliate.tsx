@@ -1,62 +1,78 @@
 import { motion } from 'framer-motion';
-import { ArrowUpRight, Check, Crown, Lock, Shield, Sparkles, Swords, Users } from 'lucide-react';
+import {
+  ArrowUpRight,
+  Check,
+  Crown,
+  Gem,
+  Lock,
+  Shield,
+  Sparkles,
+  Users,
+} from 'lucide-react';
 import { useAuthStore } from '../../store/useAuthStore';
-import { useLangStore } from '../../store/useLangStore';
 import { SectionHeading } from './SectionHeading';
 import { EASE, fadeUp, staggerContainer, VIEWPORT } from './motion';
 
 /**
  * Seksyen Affiliate di landing page.
  *
- * Memaparkan Peta Empayar 4-Tingkat — Tier 1 terbuka, Tier 2–4 mempunyai
- * syarat rangkaian. Semua ganjaran hanya dibayar apabila downline Top-Up.
+ * Kadar komisen dan syarat membuka talian berdasarkan data yang ada dalam
+ * repositori (zh.ts tier block). Tidak ada perubahan kepada peratus komisen,
+ * imbasan atau logik rujukan.
  */
-export function Affiliate() {
-  const { t } = useLangStore();
-  const authenticated = useAuthStore((s) => s.status === 'authenticated');
+const TIERS = [
+  {
+    tier: '01',
+    icon: Users,
+    unlocked: true,
+    name: 'Direct Friends',
+    credits: '+90',
+    cash: '10%',
+    desc:
+      'Earn 90 AI credits and a 10% cash commission on every top-up by a direct referral.',
+    requirement: 'Base tier — no minimum requirement.',
+    requirementMet: true,
+  },
+  {
+    tier: '02',
+    icon: Shield,
+    unlocked: false,
+    name: 'Squad',
+    credits: '+10',
+    cash: '3%',
+    desc:
+      'Earn 10 AI credits and a 3% cash commission on every top-up by a squad referral.',
+    requirement: '3 active direct referrals.',
+    requirementMet: false,
+  },
+  {
+    tier: '03',
+    icon: Gem,
+    unlocked: false,
+    name: 'Legion',
+    credits: '+5',
+    cash: '2%',
+    desc:
+      'Earn 5 AI credits and a 2% cash commission on every top-up by a legion referral.',
+    requirement: '10 direct referrals and 5 active squad members.',
+    requirementMet: false,
+  },
+  {
+    tier: '04',
+    icon: Crown,
+    unlocked: false,
+    name: 'Empire',
+    credits: '+2',
+    cash: '1%',
+    desc:
+      'Earn 2 AI credits and a 1% cash commission on every top-up by an empire referral.',
+    requirement: '10 successful referral top-ups + Founding Affiliate badge.',
+    requirementMet: false,
+  },
+] as const;
 
-  const tiers = [
-    {
-      tier: '01',
-      icon: Users,
-      unlocked: true,
-      name: t('affiliate.tier1Name'),
-      amount: t('affiliate.tier1Rate'),
-      cash: t('affiliate.tier1CashRate'),
-      text: t('affiliate.tier1Desc'),
-      requirement: t('affiliate.tier1Requirement'),
-    },
-    {
-      tier: '02',
-      icon: Shield,
-      unlocked: false,
-      name: t('affiliate.tier2Name'),
-      amount: t('affiliate.tier2Rate'),
-      cash: t('affiliate.tier2CashRate'),
-      text: t('affiliate.tier2Desc'),
-      requirement: t('affiliate.tier2Requirement'),
-    },
-    {
-      tier: '03',
-      icon: Swords,
-      unlocked: false,
-      name: t('affiliate.tier3Name'),
-      amount: t('affiliate.tier3Rate'),
-      cash: t('affiliate.tier3CashRate'),
-      text: t('affiliate.tier3Desc'),
-      requirement: t('affiliate.tier3Requirement'),
-    },
-    {
-      tier: '04',
-      icon: Crown,
-      unlocked: false,
-      name: t('affiliate.tier4Name'),
-      amount: t('affiliate.tier4Rate'),
-      cash: t('affiliate.tier4CashRate'),
-      text: t('affiliate.tier4Desc'),
-      requirement: t('affiliate.tier4Requirement'),
-    },
-  ];
+export function Affiliate() {
+  const authenticated = useAuthStore((s) => s.status === 'authenticated');
 
   return (
     <section id="affiliate" className="relative scroll-mt-24 overflow-hidden border-t border-white/[0.06]">
@@ -69,9 +85,9 @@ export function Affiliate() {
       <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24 lg:py-28">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <SectionHeading
-            eyebrow={t('landing.affiliate.eyebrow')}
-            title={t('landing.affiliate.title')}
-            description={t('landing.affiliate.desc')}
+            eyebrow="Affiliate programme"
+            title="Share the signal"
+            description="Share your unique invite link. Unlock four tiers as your network grows — every bonus is paid only when your downline tops up."
           />
 
           <motion.div
@@ -83,7 +99,7 @@ export function Affiliate() {
           >
             <Sparkles size={13} className="text-accent-primary" strokeWidth={1.8} />
             <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-accent-primary/90">
-              {t('landing.affiliate.badge')}
+              4-Tier Empire
             </span>
           </motion.div>
         </div>
@@ -95,7 +111,7 @@ export function Affiliate() {
           viewport={VIEWPORT}
           className="mt-12 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"
         >
-          {tiers.map((tier) => {
+          {TIERS.map((tier) => {
             const Icon = tier.icon;
             return (
               <motion.article
@@ -140,14 +156,14 @@ export function Affiliate() {
                         tier.unlocked ? 'text-white' : 'text-white/70'
                       }`}
                     >
-                      +{tier.amount}
+                      {tier.credits}
                     </p>
                     <span className="text-[10px] uppercase tracking-[0.14em] text-white/35">
-                      {t('affiliate.credits')}
+                      AI credits
                     </span>
                   </div>
                   <p className="text-gold-gradient mt-2 inline-block font-mono text-[15px] font-semibold leading-none">
-                    {tier.cash} {t('affiliate.cash')}
+                    {tier.cash} cash commission
                   </p>
                 </div>
 
@@ -155,7 +171,7 @@ export function Affiliate() {
                   {tier.name}
                 </p>
                 <p className="relative mt-2 max-w-[17rem] text-[13px] leading-relaxed text-white/55">
-                  {tier.text}
+                  {tier.desc}
                 </p>
 
                 <div
@@ -190,10 +206,11 @@ export function Affiliate() {
             </span>
             <div>
               <p className="text-[12px] leading-relaxed text-white/65">
-                {t('landing.affiliate.note')}
+                AI credits and cash commissions are paid only when your downline makes a real top-up.
+                Sign-ups alone do not qualify.
               </p>
               <p className="mt-1 text-[10px] uppercase tracking-[0.14em] text-white/35">
-                {t('landing.affiliate.perk1')}
+                Unique referral link on every account
               </p>
             </div>
           </div>
@@ -202,7 +219,7 @@ export function Affiliate() {
             href={authenticated ? '/app' : '/login'}
             className="group inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full bg-accent-primary px-5 py-2.5 text-[12px] font-semibold text-ink transition-all duration-300 hover:bg-accent-hover hover:shadow-[0_0_30px_-8px_rgba(255,184,0,0.55)]"
           >
-            {t('landing.affiliate.cta')}
+            Start inviting
             <ArrowUpRight
               size={14}
               strokeWidth={2.2}

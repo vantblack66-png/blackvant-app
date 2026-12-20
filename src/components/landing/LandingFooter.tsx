@@ -12,7 +12,7 @@ const PRODUCT_LINKS = [
 
 const COMPANY_LINKS = [
   { labelKey: 'landing.footer.links.aboutUs', href: '/about' },
-  { labelKey: 'landing.footer.links.blog', href: '/' },
+  { labelKey: 'landing.footer.links.blog', href: '/research' },
   { labelKey: 'landing.nav.affiliate', href: '/affiliate' },
   {
     labelKey: 'landing.footer.links.requestDemo',
