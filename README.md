@@ -91,7 +91,7 @@ Letakkan isi `dist/` ke mana-mana host statik. SPA rewrite sudah disediakan:
 
 ### Auto-deploy (GitHub Actions)
 
-Setiap `push` ke `main` → `npm ci` → `npm run build` → `wrangler pages deploy` ke projek `blackvant`.
+Setiap `push` ke `main` → `npm ci` → `npm run build` → `wrangler pages deploy` ke projek `blackvant-app`.
 
 Secrets yang diperlukan (GitHub → Settings → Secrets and variables → Actions):
 
